@@ -2064,3 +2064,31 @@ parent...") and not its implementation, which is keyed on the registered script 
 that rewording a label is safe (the comment above `const REG` says so). The second verifier read the
 code and corrected it; the string was then renamed in the same commit. Same mechanism as (1): a
 claim about behaviour taken from a description of the code rather than from the code.
+
+## SC-61 — my mechanical rewrite of inline styles flattened a conditional attribute into an unconditional class
+
+**What happened (2026-11-17, inline-style theme pass).** I moved ~100 inline `style=""` font-size/colour
+declarations into `.tx-*` text roles with a script that found each `style="..."`, walked back to the
+enclosing `<tag` and forward to its `>`, and appended the role to the tag's `class`. One site was
+`<div class="hist-session"${idx === 0 ? ' style="border-color:var(--accent);"' : ''}>`: the style
+attribute was not IN the tag, it was inside a quoted branch of a `${...}` ternary. The script attached
+`tx-bd-accent` to the static `class` and emptied the ternary, so every exercise-history row would have
+worn the "latest session" accent border, not just the first. I caught it reading the diff, before any
+test ran. The computed-style diff I was relying on as proof would NOT have caught it: no captured state
+rendered an exercise history with more than one session, so the only row it saw was the one that
+should carry the border.
+
+**The mechanism.** The rewrite assumed every `style="` is an attribute of the tag it sits in. In a JS
+template literal an attribute can live inside a string that is itself an expression, and then the
+tag-level edit changes WHEN the attribute applies, not just where its declarations live. And a
+render-diff proof only covers the states it rendered; a branch no state reaches is unproven, however
+green the diff.
+
+> **THE RULE — SC-61.** Before a mechanical rewrite of markup inside template literals, list every
+> match that sits inside a `${...}` expression (grep for the attribute preceded by a quote inside a
+> ternary or concatenation) and convert those by hand, preserving the condition. When a render diff is
+> the proof, name the template branches no captured state reached and check those by reading.
+
+**Enforced by:** judgment — not mechanically checkable in general. `scripts/inline-style-smoke.mjs`
+[I1] now scans `${...}` fragments inside style attributes, so a conditional INLINE colour is visible to
+the gate, but nothing checks that a class added by a rewrite kept its condition.

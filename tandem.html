@@ -1207,9 +1207,10 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
    To give a NEW element the look: add its class to the family list. Do not write a
    new border/radius/background/shadow for a card anywhere else.
 
-   Not covered, said plainly: 264 inline style="" attributes in the markup and JS
-   templates (71 set a font-size, 111 a colour or background) bypass any stylesheet,
-   this one included. They are the remaining screen-by-screen surface.
+   Inline styles: the font-size and colour declarations that used to sit in style=""
+   attributes now live in family 7 (text & colour roles). What is still inline is layout,
+   plus runtime colours a stylesheet cannot know (theme/plate swatches, per-goal and trend
+   colours); scripts/inline-style-smoke.mjs lists each with its reason and fails on new ones.
    ═══════════════════════════════════════════════════════════════════════════════ */
 :root{
   /* surface card */
@@ -1256,6 +1257,63 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 .ob-next-btn:not(:disabled),.ob-build-btn,.auth-send-btn,.profile-save-btn,.session-timer-start,.sum-cta,.bnav-btn.primary{
   background:var(--th-primary-bg);color:var(--th-primary-fg);border-radius:var(--th-pill-radius);
   box-shadow:var(--th-primary-shadow);border-color:transparent;}
+/* 7 — text & colour roles. These were inline style="" attributes in the markup and JS
+   templates (font-size / colour / weight / line-height), moved here 2026-11-17 so a theme
+   edit reaches them. Layout (margin, padding, display, width) stayed inline: display and
+   width are toggled from JS, and none of it is a look decision.
+   Why :is(#th-inline-rank, .x): an inline style outranks every stylesheet rule, including
+   state rules (.selected, :hover) and descendant rules. Wrapping the class in :is() with an
+   id gives each role id-level specificity, so moving a declaration out of style="" changes
+   nothing about which rule wins. No element may carry id="th-inline-rank".
+   Naming: tx-<size>-w<weight>-lh<line-height>-<colour token>-bg-<background>, parts omitted
+   when unset. Use a role here instead of a new inline font-size or colour:
+   scripts/inline-style-smoke.mjs fails the build on one. */
+:is(#th-inline-rank,.tx-accent){color:var(--accent);}
+:is(#th-inline-rank,.tx-accent2){color:var(--accent2);}
+:is(#th-inline-rank,.tx-amber){color:var(--amber);}
+:is(#th-inline-rank,.tx-bd-accent){border-color:var(--accent);}
+:is(#th-inline-rank,.tx-green){color:var(--green);}
+:is(#th-inline-rank,.tx-muted){color:var(--muted);}
+:is(#th-inline-rank,.tx-muted2){color:var(--muted2);}
+:is(#th-inline-rank,.tx-red){color:var(--red);}
+:is(#th-inline-rank,.tx-text){color:var(--text);}
+:is(#th-inline-rank,.tx-w300-muted){font-weight:300;color:var(--muted);}
+:is(#th-inline-rank,.tx-w600-amber){font-weight:600;color:var(--amber,#e8a33d);}
+:is(#th-inline-rank,.tx-w700-accent){font-weight:700;color:var(--accent);}
+:is(#th-inline-rank,.tx-white){color:#fff;}
+:is(#th-inline-rank,.tx-white-bg-red){color:#fff;background:var(--red);}
+:is(#th-inline-rank,.tx-9-muted2){font-size:9px;color:var(--muted2);}
+:is(#th-inline-rank,.tx-10-muted){font-size:10px;color:var(--muted);}
+:is(#th-inline-rank,.tx-10-muted2){font-size:10px;color:var(--muted2);}
+:is(#th-inline-rank,.tx-11){font-size:11px;}
+:is(#th-inline-rank,.tx-11-lh18-muted){font-size:11px;line-height:1.8;color:var(--muted);}
+:is(#th-inline-rank,.tx-11-lh18-muted2){font-size:11px;line-height:1.8;color:var(--muted2);}
+:is(#th-inline-rank,.tx-11-muted){font-size:11px;color:var(--muted);}
+:is(#th-inline-rank,.tx-11-muted2){font-size:11px;color:var(--muted2);}
+:is(#th-inline-rank,.tx-11-w300-lh145-muted){font-size:11px;font-weight:300;line-height:1.45;color:var(--muted);}
+:is(#th-inline-rank,.tx-11-w300-muted){font-size:11px;font-weight:300;color:var(--muted);}
+:is(#th-inline-rank,.tx-12){font-size:12px;}
+:is(#th-inline-rank,.tx-12-accent){font-size:12px;color:var(--accent);}
+:is(#th-inline-rank,.tx-12-accent2){font-size:12px;color:var(--accent2);}
+:is(#th-inline-rank,.tx-12-lh16-muted2){font-size:12px;line-height:1.6;color:var(--muted2);}
+:is(#th-inline-rank,.tx-12-muted){font-size:12px;color:var(--muted);}
+:is(#th-inline-rank,.tx-12-w300-muted2){font-size:12px;font-weight:300;color:var(--muted2);}
+:is(#th-inline-rank,.tx-13){font-size:13px;}
+:is(#th-inline-rank,.tx-13-lh15-muted){font-size:13px;line-height:1.5;color:var(--muted);}
+:is(#th-inline-rank,.tx-13-lh17){font-size:13px;line-height:1.7;}
+:is(#th-inline-rank,.tx-13-lh18-muted2){font-size:13px;line-height:1.8;color:var(--muted2);}
+:is(#th-inline-rank,.tx-13-muted){font-size:13px;color:var(--muted);}
+:is(#th-inline-rank,.tx-13-text){font-size:13px;color:var(--text);}
+:is(#th-inline-rank,.tx-13-text-bg-s1){font-size:13px;color:var(--text);background:var(--s1);}
+:is(#th-inline-rank,.tx-13-w500-tnum-accent2){font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--accent2);}
+:is(#th-inline-rank,.tx-14){font-size:14px;}
+:is(#th-inline-rank,.tx-14-text){font-size:14px;color:var(--text);}
+:is(#th-inline-rank,.tx-14-text-bg-s1){font-size:14px;color:var(--text);background:var(--s1);}
+:is(#th-inline-rank,.tx-15-w700){font-size:15px;font-weight:700;}
+:is(#th-inline-rank,.tx-17-lh1){font-size:17px;line-height:1;}
+:is(#th-inline-rank,.tx-26-lh1){font-size:26px;line-height:1;}
+:is(#th-inline-rank,.tx-28-w600){font-size:28px;font-weight:600;}
+:is(#th-inline-rank,.tx-30-gradient){font-size:30px;background:linear-gradient(135deg,#fff 0%,var(--accent2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
 </style>
 </head>
 <body>
@@ -1278,7 +1336,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
     <div class="logo-text">TANDEM</div>
   </div>
   <div style="display:flex;align-items:center;gap:6px;">
-    <button id="profileBtn" class="nav-pill" onclick="openProfileModal()" title="Profile & Settings" aria-label="Profile and settings" data-icon="user" style="padding:6px 10px;line-height:1;border:none;display:inline-flex;align-items:center;font-size:17px;"></button>
+    <button id="profileBtn" class="nav-pill tx-17-lh1" onclick="openProfileModal()" title="Profile & Settings" aria-label="Profile and settings" data-icon="user" style="padding:6px 10px;border:none;display:inline-flex;align-items:center;"></button>
     <button class="qa-badge-btn" id="qaBadgeBtn" onclick="openQAPanel()" title="QA Review" aria-label="QA Review"><span data-icon="activity"></span><span class="qa-unread" id="qaUnread"></span></button>
     <div class="nav-right" id="navRight">
       <div class="sync-dot" id="syncDot" title="Not synced"></div>
@@ -1513,7 +1571,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
             <div class="ob-field-label">Weeks</div>
             <input class="ob-input" type="number" inputmode="numeric" id="ob-weeks" placeholder="12" min="4" max="24" style="text-align:left;padding-left:18px;" oninput="obUpdateNextState()">
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:8px;font-weight:300;">12 weeks is the sweet spot for meaningful transformation. 4 minimum, 24 maximum.</div>
+          <div class="tx-11-w300-muted" style="margin-top:8px;">12 weeks is the sweet spot for meaningful transformation. 4 minimum, 24 maximum.</div>
         </div>
 
         <div class="ob-section">
@@ -1525,7 +1583,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
             <div class="day-dot" onclick="selectDays(5,this)">5</div>
             <div class="day-dot" onclick="selectDays(6,this)">6</div>
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:8px;font-weight:300;">Pick the number you can genuinely commit to every week — not your best-case scenario.</div>
+          <div class="tx-11-w300-muted" style="margin-top:8px;">Pick the number you can genuinely commit to every week — not your best-case scenario.</div>
         </div>
 
         <div class="ob-section">
@@ -1534,7 +1592,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
             <div class="ob-field-label">First Workout</div>
             <input class="ob-input" type="date" id="ob-start-date" style="text-align:left;padding-left:18px;" oninput="this.removeAttribute('data-autofilled')">
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:8px;font-weight:300;">The day your first workout falls on becomes Day 1 of your program.</div>
+          <div class="tx-11-w300-muted" style="margin-top:8px;">The day your first workout falls on becomes Day 1 of your program.</div>
         </div>
       </div>
 
@@ -1611,18 +1669,18 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 
         <!-- Injuries -->
         <div class="ob-section">
-          <span class="ob-label">Injuries or Limitations <span style="font-weight:300;color:var(--muted);">(optional)</span></span>
+          <span class="ob-label">Injuries or Limitations <span class="tx-w300-muted">(optional)</span></span>
           <input class="ob-input" type="text" id="ob-injuries"
             placeholder="e.g. bad knees, lower back, shoulder impingement"
             style="width:100%;box-sizing:border-box;">
-          <div style="font-size:11px;color:var(--muted);margin-top:6px;font-weight:300;">
+          <div class="tx-11-w300-muted" style="margin-top:6px;">
             Your coach will avoid programming movements that aggravate these areas.
           </div>
         </div>
 
         <!-- Secondary Goal -->
         <div class="ob-section">
-          <span class="ob-label">Secondary Goal <span style="font-weight:300;color:var(--muted);">(optional)</span></span>
+          <span class="ob-label">Secondary Goal <span class="tx-w300-muted">(optional)</span></span>
           <div class="ob-toggle-row two">
             <div class="ob-toggle" onclick="selectSecondaryGoal('run_5k',this)">
               <div class="ob-toggle-label">Run a 5K</div>
@@ -1646,7 +1704,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
         <div class="ob-card-sub">This is how you show up in the competition. You can always change it later.</div>
 
         <span class="ob-label">Your color</span>
-        <div style="font-size:12px;color:var(--muted2);margin-bottom:16px;font-weight:300;">This is how you show up in the competition</div>
+        <div class="tx-12-w300-muted2" style="margin-bottom:16px;">This is how you show up in the competition</div>
 
         <!-- Wave 0: swatches render from THEME_PALETTE (one palette, one home) -->
         <div class="color-swatches" id="colorSwatches" data-swatch-row="onboard"></div>
@@ -1702,7 +1760,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
       <div style="padding:0 18px;display:flex;flex-direction:column;gap:12px;margin-top:12px;">
         <button class="ob-build-btn" onclick="resumePath('build')">Build My Own Program</button>
         <button class="btn-secondary" id="obGateLibraryBtn" style="margin-top:0;" onclick="resumePath('library')">Choose a <span id="obGateGoalLabel">Program</span></button>
-        <div id="obGateGuestNote" class="ob-screen-hidden" style="font-size:11px;color:var(--muted);text-align:center;">Sign in to browse authored programs</div>
+        <div id="obGateGuestNote" class="ob-screen-hidden tx-11-muted" style="text-align:center;">Sign in to browse authored programs</div>
       </div>
       <div class="ob-nav">
         <button class="ob-back-btn" onclick="backToGoalFromGate()">‹</button>
@@ -1727,7 +1785,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
           <div class="ob-card-title">Choose a Program</div>
           <div class="ob-card-sub">Authored, published programs matching your goal.</div>
           <div id="obLibPickerList" style="display:flex;flex-direction:column;gap:10px;">
-            <span style="font-size:12px;color:var(--muted)">Loading…</span>
+            <span class="tx-12-muted">Loading…</span>
           </div>
         </div>
 
@@ -1825,11 +1883,11 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
           </div>
 
           <div class="ob-section">
-            <span class="ob-label">Injuries or Limitations <span style="font-weight:300;color:var(--muted);">(optional)</span></span>
+            <span class="ob-label">Injuries or Limitations <span class="tx-w300-muted">(optional)</span></span>
             <input class="ob-input" type="text" id="ob-lib-injuries"
               placeholder="e.g. bad knees, lower back, shoulder impingement"
               style="width:100%;box-sizing:border-box;">
-            <div style="font-size:11px;color:var(--muted);margin-top:6px;font-weight:300;">
+            <div class="tx-11-w300-muted" style="margin-top:6px;">
               Your coach will avoid programming movements that aggravate these areas.
             </div>
           </div>
@@ -1849,7 +1907,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
               <div class="ob-field-label">First Workout</div>
               <input class="ob-input" type="date" id="ob-lib-start-date" style="text-align:left;padding-left:18px;" oninput="this.removeAttribute('data-autofilled')">
             </div>
-            <div style="font-size:11px;color:var(--muted);margin-top:8px;font-weight:300;">The day your first workout falls on becomes Day 1 of your program.</div>
+            <div class="tx-11-w300-muted" style="margin-top:8px;">The day your first workout falls on becomes Day 1 of your program.</div>
           </div>
 
           <div class="review-grid" id="obLibSummary" style="margin-top:16px;">
@@ -1882,7 +1940,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
         <polygon points="16,23 28,23 22,54 10,54" fill="#fff"/>
         <polygon points="34,25 46,25 40,54 28,54" fill="#fff"/>
       </svg>
-      <div style="font-family:var(--font-display);font-size:30px;background:linear-gradient(135deg,#fff 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">TANDEM</div>
+      <div class="tx-30-gradient" style="font-family:var(--font-display);">TANDEM</div>
     </div>
     <div class="hero-band" data-hero="auth" role="img" aria-label="Athlete training">
       <div class="hero-scrim"></div>
@@ -1907,7 +1965,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
           <div class="auth-sent-sub">We sent a sign-in code to <strong id="authSentEmail"></strong>.<br>Check your inbox (and spam).</div>
         </div>
         <span class="auth-field-label" style="margin-top:14px;">Sign-in code</span>
-        <input class="auth-input" type="text" inputmode="numeric" id="authOTPCode" placeholder="00000000" maxlength="8" autocomplete="one-time-code" style="text-align:center;font-family:var(--font-mono);font-size:28px;font-weight:600;letter-spacing:.3em;">
+        <input class="auth-input tx-28-w600" type="text" inputmode="numeric" id="authOTPCode" placeholder="00000000" maxlength="8" autocomplete="one-time-code" style="text-align:center;font-family:var(--font-mono);letter-spacing:.3em;">
         <button class="auth-send-btn" onclick="verifyOTP()">Verify →</button>
         <button class="auth-skip" style="margin-top:4px;" onclick="resetAuthView()">← Back</button>
         <button class="auth-skip" onclick="skipAuth()" style="margin-top:4px;">Continue without signing in</button>
@@ -2200,17 +2258,17 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
        before Finish doesn't lose it) and is sent to workout_sessions.notes
        at Finish — see finishSession() and saveExerciseToCloud(). -->
   <div class="session-notes-wrap" style="margin:12px 16px 0;">
-    <label for="sessionNotesInput" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">Session notes</label>
-    <textarea id="sessionNotesInput" rows="2" oninput="onSessionNotesInput()"
+    <label class="tx-12-muted" for="sessionNotesInput" style="display:block;margin-bottom:4px;">Session notes</label>
+    <textarea class="tx-13-text-bg-s1" id="sessionNotesInput" rows="2" oninput="onSessionNotesInput()"
       placeholder="How'd it feel? Anything to remember for next time."
-      style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--s1);color:var(--text);font-family:var(--font-body);font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+      style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:var(--font-body);resize:vertical;box-sizing:border-box;"></textarea>
   </div>
 
   <!-- Finish Banner -->
   <div class="finish-banner hero-host" id="finishBanner" style="margin:12px 16px 0;">
     <div class="hero-fill" data-hero="complete" aria-hidden="true"></div>
     <div class="finish-title">Session Complete <span data-icon="flame"></span></div>
-    <div class="finish-sub" id="finishSub">Log your weight. Drink water. Sauna 15–20 min.<br><span style="color:var(--accent);">All data saved. Next session targets updated.</span></div>
+    <div class="finish-sub" id="finishSub">Log your weight. Drink water. Sauna 15–20 min.<br><span class="tx-accent">All data saved. Next session targets updated.</span></div>
   </div>
 
 </div>
@@ -2264,9 +2322,9 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
       <div class="pl-item"><div class="pl-swatch" style="background:#8e44ad"></div>5</div>
       <div class="pl-item"><div class="pl-swatch" style="background:#95a5a6"></div>2.5</div>
     </div>
-    <div style="font-family:var(--font-body);font-size:10px;color:var(--muted2);margin-bottom:5px;">Plates per side →</div>
-    <div class="plate-display" id="plateDisplay"><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">Enter weight above</span></div>
-    <div id="plateBreakdown" style="font-family:var(--font-mono);font-size:11px;color:var(--muted2);line-height:1.8;"></div>
+    <div class="tx-10-muted2" style="font-family:var(--font-body);margin-bottom:5px;">Plates per side →</div>
+    <div class="plate-display" id="plateDisplay"><span class="tx-11-muted" style="font-family:var(--font-mono)">Enter weight above</span></div>
+    <div class="tx-11-lh18-muted2" id="plateBreakdown" style="font-family:var(--font-mono);"></div>
   </div>
 </div>
 
@@ -2334,7 +2392,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal('skip')">✕</button>
     <div class="modal-title">Skip <span id="skipDayLabel">this workout</span>?</div>
-    <div style="font-size:13px;color:var(--muted);margin:-4px 0 16px;line-height:1.5;">
+    <div class="tx-13-lh15-muted" style="margin:-4px 0 16px;">
       No judgment. Pick how you want it handled.
     </div>
 
@@ -2348,8 +2406,8 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
          not dropped (Kerwin's BUG-93 ruling). The reassurance was real; only the mechanism
          was fake. Choosing a DIFFERENT session on purpose is a separate feature, filed. -->
     <div style="padding:14px;margin-bottom:10px;border:1px solid var(--s3);border-radius:11px;">
-      <div style="font-size:14px;color:var(--text);margin-bottom:3px;">Just leave it</div>
-      <div style="font-size:11px;color:var(--muted);font-weight:300;line-height:1.45;">
+      <div class="tx-14-text" style="margin-bottom:3px;">Just leave it</div>
+      <div class="tx-11-w300-lh145-muted">
         Nothing is lost. Your next session picks this workout back up — the program waits for
         you rather than moving past you.
       </div>
@@ -2358,8 +2416,8 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
     <!-- Red destructive frame, but typography matches the neutral card above
          (.clear-btn's mono/uppercase is meant for one-line labels, not prose). -->
     <button class="clear-btn" style="width:100%;text-align:left;padding:14px;font-family:var(--font-body);text-transform:none;letter-spacing:0;" onclick="skipAhead()">
-      <div style="font-size:14px;color:var(--text);margin-bottom:3px;">Skip ahead</div>
-      <div style="font-size:11px;color:var(--muted);font-weight:300;line-height:1.45;">
+      <div class="tx-14-text" style="margin-bottom:3px;">Skip ahead</div>
+      <div class="tx-11-w300-lh145-muted">
         Forfeit this one and move to the next session. It won't come back around, and it
         doesn't count toward your training week.
       </div>
@@ -2383,14 +2441,14 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
     <div class="modal-handle"></div>
     <button class="modal-close" onclick="closeModal('goal')">✕</button>
     <div class="modal-title">Your Program</div>
-    <div id="goalSummary" style="font-size:13px;color:var(--muted2);line-height:1.8;"></div>
+    <div class="tx-13-lh18-muted2" id="goalSummary"></div>
     <!-- Navigation actions are affirmative → secondary pills; Rebuild discards the
          current program → it alone keeps the destructive .clear-btn primitive. -->
     <button class="btn-secondary" style="margin-top:14px;" onclick="closeModal('goal');openProgramLibrary()">Browse Program Library</button>
     <button class="btn-secondary" onclick="closeModal('goal');openOneOff()">Build Me a Workout</button>
     <button class="btn-secondary" onclick="closeModal('goal');openTemplateBuilder()">Build Custom Template</button>
     <button class="clear-btn" style="margin-top:8px;" onclick="resetProgram()">← Rebuild Program</button>
-    <div id="goalSyncInfo" style="margin-top:12px;font-size:11px;color:var(--muted);text-align:center;line-height:1.8;"></div>
+    <div class="tx-11-lh18-muted" id="goalSyncInfo" style="margin-top:12px;text-align:center;"></div>
   </div>
 </div>
 
@@ -2431,7 +2489,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
     <div id="oneoffSavePrompt" style="display:none;margin-top:14px;">
       <div class="oneoff-step-cap">Save this as a template?</div>
       <input type="text" id="oneoffSaveName" class="modal-input" placeholder="Name this workout (e.g. Arms — Heavy)" style="margin-top:8px;">
-      <div style="margin-top:10px;font-family:var(--font-body);font-size:11px;color:var(--muted);">How'd it feel? (1-7)</div>
+      <div class="tx-11-muted" style="margin-top:10px;font-family:var(--font-body);">How'd it feel? (1-7)</div>
       <div id="oneoffRatingRow" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;"></div>
       <button class="profile-save-btn" onclick="saveOneOffTemplate()">Save Template</button>
       <button class="oneoff-btn-secondary" onclick="closeModal('oneoff')">Skip</button>
@@ -2534,17 +2592,17 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
     <div class="modal-sub">Record what you actually did — exercise, reps, weight.</div>
     <div style="margin-top:14px;">
       <label class="profile-input-label" style="display:block;margin-bottom:6px;">Date</label>
-      <input type="date" id="journalDate" onchange="renderJournalDateNote()" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--s1);color:var(--text);font-family:var(--font-mono);font-size:14px;box-sizing:border-box;">
-      <div id="journalDateNote" class="modal-sub" style="margin-top:6px;font-size:11px;"></div>
+      <input class="tx-14-text-bg-s1" type="date" id="journalDate" onchange="renderJournalDateNote()" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:var(--font-mono);box-sizing:border-box;">
+      <div id="journalDateNote" class="modal-sub tx-11" style="margin-top:6px;"></div>
     </div>
     <div style="margin-top:14px;">
       <label class="profile-input-label" style="display:block;margin-bottom:6px;">What did you do?</label>
       <div id="journalRows"></div>
-      <button class="btn-secondary" style="padding:9px;font-size:13px;" onclick="addJournalRow()">+ Add exercise</button>
+      <button class="btn-secondary tx-13" style="padding:9px;" onclick="addJournalRow()">+ Add exercise</button>
     </div>
     <div style="margin-top:14px;">
       <label class="profile-input-label" style="display:block;margin-bottom:6px;">Notes (optional)</label>
-      <textarea id="journalNotes" rows="2" placeholder="However you want to remember it." style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--s1);color:var(--text);font-family:var(--font-body);font-size:13px;resize:vertical;box-sizing:border-box;"></textarea>
+      <textarea class="tx-13-text-bg-s1" id="journalNotes" rows="2" placeholder="However you want to remember it." style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);font-family:var(--font-body);resize:vertical;box-sizing:border-box;"></textarea>
     </div>
     <button class="profile-save-btn" id="journalSaveBtn" style="margin-top:14px;" onclick="saveJournal()">Save Workout</button>
   </div>
@@ -2558,8 +2616,8 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
     <button class="modal-close" onclick="closeModal('library')">✕</button>
     <div class="modal-title">Program Library</div>
     <div class="modal-sub">Authored, periodized programs. Adopting one replaces your generated plan — you can switch back anytime.</div>
-    <div id="libraryList" style="display:flex;flex-direction:column;gap:10px;"><span style="font-family:var(--font-body);font-size:11px;color:var(--muted)">Loading…</span></div>
-    <div id="libraryCurrent" style="margin-top:12px;font-size:11px;color:var(--muted);text-align:center;line-height:1.8;"></div>
+    <div id="libraryList" style="display:flex;flex-direction:column;gap:10px;"><span class="tx-11-muted" style="font-family:var(--font-body)">Loading…</span></div>
+    <div class="tx-11-lh18-muted" id="libraryCurrent" style="margin-top:12px;text-align:center;"></div>
   </div>
 </div>
 
@@ -2575,9 +2633,9 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
       <label class="profile-input-label" for="builderWeeks">Duration (weeks)</label>
       <input type="number" id="builderWeeks" class="modal-input" min="4" max="12" value="12" style="width:64px;">
     </div>
-    <div id="builderStatus" style="font-family:var(--font-body);font-size:11px;color:var(--muted);margin-bottom:8px;"></div>
+    <div class="tx-11-muted" id="builderStatus" style="font-family:var(--font-body);margin-bottom:8px;"></div>
     <div id="builderDays"></div>
-    <button class="btn-secondary" style="margin-bottom:10px;padding:9px;font-size:13px;" onclick="addBuilderDay()">+ Add Day</button>
+    <button class="btn-secondary tx-13" style="margin-bottom:10px;padding:9px;" onclick="addBuilderDay()">+ Add Day</button>
     <button class="profile-save-btn" id="builderSaveBtn" onclick="saveCustomTemplate(this)">Build Template</button>
     <datalist id="builderExerciseList"></datalist>
   </div>
@@ -2783,7 +2841,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 
     <!-- Sign Out -->
     <div class="profile-section" style="text-align:center;">
-      <div id="profileUserEmail" style="font-size:11px;color:var(--muted);margin-bottom:10px;"></div>
+      <div class="tx-11-muted" id="profileUserEmail" style="margin-bottom:10px;"></div>
       <button class="clear-btn signout-btn" onclick="signOut()">Sign out</button>
     </div>
   </div>
@@ -3922,12 +3980,12 @@ function templateCardHTML(t, actionHTML) {
   return `
     <div style="border:1px solid var(--border2);border-radius:12px;padding:14px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-        <div style="font-weight:700;font-size:15px;">${escHtml(t.name)}</div>
-        <div style="font-family:var(--font-body);font-size:10px;color:var(--muted2);white-space:nowrap;">${escHtml(templateGoalChip(t))}</div>
+        <div class="tx-15-w700">${escHtml(t.name)}</div>
+        <div class="tx-10-muted2" style="font-family:var(--font-body);white-space:nowrap;">${escHtml(templateGoalChip(t))}</div>
       </div>
-      ${t.tagline ? `<div style="font-size:12px;color:var(--accent);margin-top:2px;">${escHtml(t.tagline)}</div>` : ''}
-      <div style="font-family:var(--font-body);font-size:10px;color:var(--muted);margin-top:6px;">${escHtml(t.duration_weeks)} wks · ${escHtml(t.days_per_week)} days/wk · ${escHtml((t.split_type || '').replace(/_/g, ' '))} · ${escHtml(t.difficulty)}</div>
-      ${t.description ? `<div style="font-size:12px;color:var(--muted2);line-height:1.6;margin-top:8px;">${escHtml(t.description)}</div>` : ''}
+      ${t.tagline ? `<div class="tx-12-accent" style="margin-top:2px;">${escHtml(t.tagline)}</div>` : ''}
+      <div class="tx-10-muted" style="font-family:var(--font-body);margin-top:6px;">${escHtml(t.duration_weeks)} wks · ${escHtml(t.days_per_week)} days/wk · ${escHtml((t.split_type || '').replace(/_/g, ' '))} · ${escHtml(t.difficulty)}</div>
+      ${t.description ? `<div class="tx-12-lh16-muted2" style="margin-top:8px;">${escHtml(t.description)}</div>` : ''}
       ${actionHTML}
     </div>`;
 }
@@ -3937,18 +3995,18 @@ async function openProgramLibrary() {
   const list = document.getElementById('libraryList');
   const cur = document.getElementById('libraryCurrent');
   cur.innerHTML = AUTHORED_SOURCES.includes(cfg.programSource)
-    ? `Currently running: <strong style="color:var(--accent)">${escHtml((LS.get('tandem_adopted_program')?.template?.name) || 'adopted program')}</strong> · <a href="#" onclick="revertToGenerated();return false;" style="color:var(--muted2)">switch back to generated</a>`
+    ? `Currently running: <strong class="tx-accent">${escHtml((LS.get('tandem_adopted_program')?.template?.name) || 'adopted program')}</strong> · <a class="tx-muted2" href="#" onclick="revertToGenerated();return false;">switch back to generated</a>`
     : 'Currently running your generated program.';
-  if (!sb) { list.innerHTML = '<span style="font-size:12px;color:var(--muted)">Library needs a connection — try again online.</span>'; return; }
+  if (!sb) { list.innerHTML = '<span class="tx-12-muted">Library needs a connection — try again online.</span>'; return; }
   try {
     const data = await fetchPublishedTemplates(null);
-    if (!data.length) { list.innerHTML = '<span style="font-size:12px;color:var(--muted)">No published programs yet.</span>'; return; }
+    if (!data.length) { list.innerHTML = '<span class="tx-12-muted">No published programs yet.</span>'; return; }
     list.innerHTML = data.map(t => templateCardHTML(t,
       `<button class="tool-btn" style="width:100%;margin-top:10px;padding:9px;" onclick="adoptTemplate('${t.id}', this)">Adopt this program</button>`
     )).join('');
   } catch (e) {
     console.warn('[library] load failed', e);
-    list.innerHTML = '<span style="font-size:12px;color:var(--muted)">Couldn\'t load the library — see console.</span>';
+    list.innerHTML = '<span class="tx-12-muted">Couldn\'t load the library — see console.</span>';
   }
 }
 
@@ -4010,13 +4068,13 @@ async function renderOnboardLibraryPicker(goal) {
   const nextBtn = document.getElementById('obLibNextBtn');
   if (nextBtn) { nextBtn.style.display = 'block'; nextBtn.textContent = 'Next →'; nextBtn.disabled = true; }
   const list = document.getElementById('obLibPickerList');
-  list.innerHTML = '<span style="font-size:12px;color:var(--muted)">Loading…</span>';
-  if (!sb) { list.innerHTML = '<span style="font-size:12px;color:var(--muted)">Library needs a connection — try again online, or <a href="#" onclick="resumePath(\'build\');return false;" style="color:var(--accent)">Build My Own instead</a>.</span>'; return; }
+  list.innerHTML = '<span class="tx-12-muted">Loading…</span>';
+  if (!sb) { list.innerHTML = '<span class="tx-12-muted">Library needs a connection — try again online, or <a class="tx-accent" href="#" onclick="resumePath(\'build\');return false;">Build My Own instead</a>.</span>'; return; }
   try {
     const data = await fetchPublishedTemplates(goal);
     obLibTemplates = data;
     if (!data.length) {
-      list.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">No published programs for ${TEMPLATE_GOAL_LABEL[goal] || goal} yet.</div>
+      list.innerHTML = `<div class="tx-12-muted" style="margin-bottom:12px;">No published programs for ${TEMPLATE_GOAL_LABEL[goal] || goal} yet.</div>
         <button class="ob-build-btn" onclick="resumePath('build')">Build My Own instead</button>`;
       return;
     }
@@ -4025,7 +4083,7 @@ async function renderOnboardLibraryPicker(goal) {
     )).join('');
   } catch (e) {
     console.warn('[onboard library] load failed', e);
-    list.innerHTML = '<span style="font-size:12px;color:var(--muted)">Couldn\'t load the library — see console.</span>';
+    list.innerHTML = '<span class="tx-12-muted">Couldn\'t load the library — see console.</span>';
   }
 }
 
@@ -4507,13 +4565,13 @@ function renderBuilderDays() {
             <input type="number" class="modal-input" min="0" value="${x.rest}" style="width:60px;" title="Rest (sec)" oninput="builderState.days[${di}].exercises[${xi}].rest=parseInt(this.value)||0">
             <button class="clear-btn" style="width:auto;padding:6px 8px;margin-top:0;" onclick="removeBuilderExercise(${di},${xi})">✕</button>
             ${x.exercise_id ? (x.suggestion
-              ? `<div style="width:100%;font-family:var(--font-body);font-size:11px;color:var(--muted);padding-left:2px;">Last logged: ${x.suggestion}</div>`
+              ? `<div class="tx-11-muted" style="width:100%;font-family:var(--font-body);padding-left:2px;">Last logged: ${x.suggestion}</div>`
               : x.suggestionLoading
-                ? `<div style="width:100%;font-family:var(--font-body);font-size:11px;color:var(--muted);padding-left:2px;">Checking your history…</div>`
+                ? `<div class="tx-11-muted" style="width:100%;font-family:var(--font-body);padding-left:2px;">Checking your history…</div>`
                 : '') : ''}
           </div>`).join('')}
       </div>
-      <button class="btn-secondary" style="width:auto;margin-top:8px;padding:6px 14px;font-size:12px;" onclick="addBuilderExercise(${di})">+ Add Exercise</button>
+      <button class="btn-secondary tx-12" style="width:auto;margin-top:8px;padding:6px 14px;" onclick="addBuilderExercise(${di})">+ Add Exercise</button>
     </div>`).join('');
 }
 
@@ -4869,12 +4927,12 @@ function renderBaselineEstimates() {
   const sexKey = (selectedSex === 'female') ? 'female' : 'male';
   wrap.innerHTML = OB_ESTIMATE_LISTS[sexKey].map(name => `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);">
-      <div style="font-size:13px;color:var(--text);">${exDisplayName(name)}</div>
+      <div class="tx-13-text">${exDisplayName(name)}</div>
       <div style="display:flex;align-items:center;gap:6px;">
         <input class="ob-input" type="number" inputmode="decimal" min="0" step="5" placeholder="—"
           data-est-name="${name}" value="${prior[name] || ''}"
           style="width:80px;text-align:center;margin:0;">
-        <span style="font-size:11px;color:var(--muted2);">lbs</span>
+        <span class="tx-11-muted2">lbs</span>
       </div>
     </div>`).join('');
 }
@@ -5189,7 +5247,7 @@ function populateReview() {
       <div class="review-item-label">Your Color</div>
       <div class="review-item-value" style="display:flex;align-items:center;gap:8px;">
         <span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:${selectedThemeColor || '#1B5E38'};flex-shrink:0;"></span>
-        <span style="font-size:13px;font-family:var(--font-mono);">${(selectedThemeColor || '#1B5E38').toUpperCase()}</span>
+        <span class="tx-13" style="font-family:var(--font-mono);">${(selectedThemeColor || '#1B5E38').toUpperCase()}</span>
       </div>
     </div>
   `;
@@ -5497,7 +5555,7 @@ function renderTracker() {
   const _overdue = getOverdueDays();
   if (_overdue) {
     const _badge = document.createElement('span');
-    _badge.style.cssText = 'color:var(--amber,#e8a33d);font-weight:600;';
+    _badge.className = 'tx-w600-amber';
     _badge.textContent = ` · Overdue — ${_overdue} day${_overdue === 1 ? '' : 's'} since last session`;
     _wn.appendChild(_badge);
   }
@@ -5505,16 +5563,16 @@ function renderTracker() {
 
   // Goal modal summary
   document.getElementById('goalSummary').innerHTML = `
-    <strong style="color:var(--text)">Goal:</strong> ${cfg.goal.replace('_',' ')}<br>
-    <strong style="color:var(--text)">Days/week:</strong> ${cfg.days}<br>
-    <strong style="color:var(--text)">Program length:</strong> ${cfg.weeks} weeks<br>
-    <strong style="color:var(--text)">Current week:</strong> ${currentWeek}<br>
-    <strong style="color:var(--text)">Current phase:</strong> ${phase.name}<br>
-    <strong style="color:var(--text)">This week's reps:</strong> ${effectiveReps(phase, currentWeek, cfg.weeks)} (Phase range: ${phase.reps})<br>
-    <strong style="color:var(--text)">Compound rest:</strong> ${phase.restComp} sec<br>
-    <strong style="color:var(--text)">Accessory rest:</strong> ${phase.restAcc} sec<br>
-    <strong style="color:var(--text)">Load progression (compounds):</strong> +${progressionPct(phase, true)}%<br>
-    <strong style="color:var(--text)">Load progression (accessories):</strong> +${progressionPct(phase, false)}%
+    <strong class="tx-text">Goal:</strong> ${cfg.goal.replace('_',' ')}<br>
+    <strong class="tx-text">Days/week:</strong> ${cfg.days}<br>
+    <strong class="tx-text">Program length:</strong> ${cfg.weeks} weeks<br>
+    <strong class="tx-text">Current week:</strong> ${currentWeek}<br>
+    <strong class="tx-text">Current phase:</strong> ${phase.name}<br>
+    <strong class="tx-text">This week's reps:</strong> ${effectiveReps(phase, currentWeek, cfg.weeks)} (Phase range: ${phase.reps})<br>
+    <strong class="tx-text">Compound rest:</strong> ${phase.restComp} sec<br>
+    <strong class="tx-text">Accessory rest:</strong> ${phase.restAcc} sec<br>
+    <strong class="tx-text">Load progression (compounds):</strong> +${progressionPct(phase, true)}%<br>
+    <strong class="tx-text">Load progression (accessories):</strong> +${progressionPct(phase, false)}%
     ${(() => {
       // "Days out of 7" schedule (Kerwin 2026-07-23) — render the 7-day CALENDAR
       // cycle so the user SEES which days are training vs rest (e.g. 4-day =
@@ -5532,19 +5590,19 @@ function renderTracker() {
       // BUG-159 follow-up (Kerwin 2026-09-24): the same rhythm strip as Home, above the
       // per-day list — one builder (rhythmStripParts) owns the markup for both surfaces.
       const r = rhythmStripParts(s);
-      const strip = `<br><br><strong style="color:var(--text)">Week rhythm:</strong>`
-        + ` <span style="font-family:var(--font-body);font-size:11px;color:var(--muted2);">${r.shape}</span>`
+      const strip = `<br><br><strong class="tx-text">Week rhythm:</strong>`
+        + ` <span class="tx-11-muted2" style="font-family:var(--font-body);">${r.shape}</span>`
         + `<div class="dash-rhythm" style="margin:8px 0 2px;">${r.segsHtml}</div>`;
       const rows = s.cadence.map((key, i) => {
         const isRest = key === 'rest';
         const isToday = i === s.todayIndex;
         const name = isRest ? 'Rest' : s.labelFor(key);
-        return `<div style="display:flex;gap:8px;${isToday ? 'font-weight:700;color:var(--accent);' : isRest ? 'color:var(--muted);' : 'color:var(--text);'}">`
+        return `<div class="${isToday ? 'tx-w700-accent' : isRest ? 'tx-muted' : 'tx-text'}" style="display:flex;gap:8px;">`
           + `<span style="width:52px;">Day ${i + 1}</span><span>${name}${isToday ? ' · today' : ''}</span></div>`;
       }).join('');
       return strip
-        + `<br><strong style="color:var(--text)">Your 7-day schedule:</strong>`
-        + `<div style="margin-top:6px;font-size:13px;line-height:1.7;">${rows}</div>`;
+        + `<br><strong class="tx-text">Your 7-day schedule:</strong>`
+        + `<div class="tx-13-lh17" style="margin-top:6px;">${rows}</div>`;
     })()}
   `;
 
@@ -5839,16 +5897,16 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
             <div class="ex-check"></div>
             <div class="ex-info">
               <div class="ex-name"><span id="en-${ex.id}">${exDisplayName(ex.name)}</span><span class="ex-badge badge-${ex.badge}" id="eb-${ex.id}">${ex.badge}</span>${pr1rm ? `<span class="ex-1rm-tag" onclick="event.stopPropagation();quickCalc(${pr1rm})">est. 1RM ~${pr1rm}</span>` : ''}</div>
-              <div class="ex-reps" style="font-family:var(--font-body);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--accent2);margin-top:3px;">
+              <div class="ex-reps tx-13-w500-tnum-accent2" style="font-family:var(--font-body);margin-top:3px;">
                 ${ex.isCore
                 ? `${ex.sets} × ${ex.repRange || ex.r}${ex.unit === 'reps' ? ' reps' : 's hold'} · ${ex.authoredRest ?? phase.restAcc}s rest`
                 : `${ex.sets} × ${tierRows ? tierRows.map(t => t.reps).join('·') : (ex.repRange || anchorReps)} reps · ${ex.authoredRest ?? (ex.compound ? phase.restComp : phase.restAcc)}s rest`}
               </div>
               <div class="po-chip ${rec.arrow}" style="margin-top:4px;">${arrowIcon} ${rec.label}</div>
               <div class="po-reason">${rec.reason}</div>
-              ${ex.technique && TECHNIQUE_TIPS[ex.technique] ? `<div class="po-reason" style="color:var(--accent2);margin-top:3px;"><strong>${TECHNIQUE_TIPS[ex.technique].name}:</strong> ${TECHNIQUE_TIPS[ex.technique].tip}</div>` : ''}
-              ${ex.substitutedFrom ? `<div class="po-reason" style="color:var(--amber);margin-top:3px;"><strong>Swapped:</strong> the program calls for ${ex.substitutedFrom}, which your equipment or injury profile rules out. This trains the same muscle.</div>` : ''}
-              <div class="po-reason swap-note" id="swapnote-${ex.id}" style="color:var(--amber);margin-top:3px;${ex.userSwappedFrom ? '' : 'display:none;'}">${ex.userSwappedFrom ? `<strong>Your swap:</strong> replaces ${exDisplayName(ex.userSwappedFrom)}. <span style="text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation();clearExSwap('${escNoteKey(ex.userSwappedFrom)}');applySwap('${ex.id}','${escNoteKey(ex.userSwappedFrom)}')">Undo</span>` : ''}</div>
+              ${ex.technique && TECHNIQUE_TIPS[ex.technique] ? `<div class="po-reason tx-accent2" style="margin-top:3px;"><strong>${TECHNIQUE_TIPS[ex.technique].name}:</strong> ${TECHNIQUE_TIPS[ex.technique].tip}</div>` : ''}
+              ${ex.substitutedFrom ? `<div class="po-reason tx-amber" style="margin-top:3px;"><strong>Swapped:</strong> the program calls for ${ex.substitutedFrom}, which your equipment or injury profile rules out. This trains the same muscle.</div>` : ''}
+              <div class="po-reason swap-note tx-amber" id="swapnote-${ex.id}" style="margin-top:3px;${ex.userSwappedFrom ? '' : 'display:none;'}">${ex.userSwappedFrom ? `<strong>Your swap:</strong> replaces ${exDisplayName(ex.userSwappedFrom)}. <span style="text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation();clearExSwap('${escNoteKey(ex.userSwappedFrom)}');applySwap('${ex.id}','${escNoteKey(ex.userSwappedFrom)}')">Undo</span>` : ''}</div>
             </div>
             <div class="ex-expand">▾</div>
           </div>
@@ -5893,11 +5951,11 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
                 <div class="ex-video-frame" id="vid-${ex.id}"></div>` : ''}</div>
           </div>
           <div class="ex-notes-wrap">
-            ${exNoteStamp(ex.name) ? `<div class="ex-note-stamp" style="font-size:11px;color:var(--muted);margin-bottom:4px;">Your note · ${exNoteStamp(ex.name)}</div>` : ''}
+            ${exNoteStamp(ex.name) ? `<div class="ex-note-stamp tx-11-muted" style="margin-bottom:4px;">Your note · ${exNoteStamp(ex.name)}</div>` : ''}
             <textarea class="ex-notes" placeholder="Notes — feel, pain level, weight adjustments..."
               oninput="saveExNote('${escNoteKey(ex.name)}', this.value)"
             >${escNoteHtml(exNoteFor(ex.name))}</textarea>
-            <div class="ex-note-swap" style="font-size:12px;color:var(--accent2);margin-top:4px;cursor:pointer;"
+            <div class="ex-note-swap tx-12-accent2" style="margin-top:4px;cursor:pointer;"
               onclick="event.stopPropagation();openSwapPicker('${ex.id}')">Swap this for me →</div>
           </div>
         </div>
@@ -7169,7 +7227,7 @@ function calcPlates() {
   const disp   = document.getElementById('plateDisplay');
   const brkd   = document.getElementById('plateBreakdown');
   if (!target || target <= barW) {
-    disp.innerHTML = '<span style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted)">Weight must exceed bar weight</span>';
+    disp.innerHTML = '<span class="tx-11-muted" style="font-family:JetBrains Mono,monospace">Weight must exceed bar weight</span>';
     brkd.innerHTML = '';
     return;
   }
@@ -7177,11 +7235,11 @@ function calcPlates() {
   const used = [];
   PL.forEach(p => { const c = Math.floor(rem/p); if(c>0){used.push({p,c}); rem=Math.round((rem-c*p)*100)/100;} });
   let html = `<div class="bar-icon">BAR</div>`;
-  used.forEach(({p,c}) => { for(let i=0;i<c;i++) html+=`<div class="plate" style="width:${PW[p]}px;height:${PH[p]}px;background:${PC[p]};color:#fff;">${p}</div>`; });
+  used.forEach(({p,c}) => { for(let i=0;i<c;i++) html+=`<div class="plate tx-white" style="width:${PW[p]}px;height:${PH[p]}px;background:${PC[p]};">${p}</div>`; });
   disp.innerHTML = html;
   brkd.innerHTML = rem > 0.01
-    ? `<span style="color:var(--red)">${svgIcon('alert')} Closest: ${target-rem*2} lbs</span>`
-    : `<span style="color:var(--green)">✓ ${target} lbs = ${barW}lb bar + </span>` + used.map(({p,c})=>`${c}×${p}lb`).join(' + ') + ' per side';
+    ? `<span class="tx-red">${svgIcon('alert')} Closest: ${target-rem*2} lbs</span>`
+    : `<span class="tx-green">✓ ${target} lbs = ${barW}lb bar + </span>` + used.map(({p,c})=>`${c}×${p}lb`).join(' + ') + ' per side';
 }
 
 function quickPlatesFor(id) {
@@ -7198,7 +7256,7 @@ function buildPRModal() {
   const prs = LS.get('tandem_prs') || {};
   const list = document.getElementById('prList');
   const sorted = Object.entries(prs).sort((a,b)=>b[1]-a[1]);
-  if (!sorted.length) { list.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">No PRs logged yet.<br>Log sets to start tracking.</div>'; return; }
+  if (!sorted.length) { list.innerHTML = '<div class="tx-13-muted" style="text-align:center;padding:20px;">No PRs logged yet.<br>Log sets to start tracking.</div>'; return; }
   list.innerHTML = sorted.map(([id,pr],i) => `
     <div class="pr-item">
       <div class="pr-rank">${i+1}</div>
@@ -7236,7 +7294,7 @@ function historyExLabel(key, sets) {
 function buildHistoryModal() {
   const hist = LS.get('tandem_history') || [];
   const list = document.getElementById('historyList');
-  if (!hist.length) { list.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">No sessions logged yet.</div>'; return; }
+  if (!hist.length) { list.innerHTML = '<div class="tx-13-muted" style="text-align:center;padding:20px;">No sessions logged yet.</div>'; return; }
   list.innerHTML = hist.map(s => {
     const exEntries = Object.entries(s.exercises||{}).map(([id,sets]) => {
       if(!sets?.length) return '';
@@ -7254,7 +7312,7 @@ function buildHistoryModal() {
     // in `s.exercises` right here, which is exactly why the row must say so — it is the
     // only remaining copy. No pictograph glyph (Kerwin 2026-09-30); plain words.
     const unsynced = Number(s.setsUnsynced) > 0
-      ? `<span class="hist-badge" style="background:var(--red);color:#fff;" title="These sets are stored on this device only. Open the workout and tap Save on an exercise to retry the push.">${s.setsUnsynced} set${s.setsUnsynced === 1 ? '' : 's'} not synced${Number(s.volumeUnaccounted) > 0 ? ` · ${Number(s.volumeUnaccounted).toLocaleString()} lbs` : ''}</span>`
+      ? `<span class="hist-badge tx-white-bg-red" title="These sets are stored on this device only. Open the workout and tap Save on an exercise to retry the push.">${s.setsUnsynced} set${s.setsUnsynced === 1 ? '' : 's'} not synced${Number(s.volumeUnaccounted) > 0 ? ` · ${Number(s.volumeUnaccounted).toLocaleString()} lbs` : ''}</span>`
       : '';
     // BUG-144: a cloud-restored row carries session_date and no `date`; render it through
     // historyDisplayDate() (the one format owner) at local midnight; a row with neither field still renders empty.
@@ -7554,7 +7612,7 @@ function renderStrengthTrend(matches) {
   })).filter(p => p.rm > 0);
 
   if (pts.length < 2) {
-    return `<div style="font-size:12px;color:var(--muted);padding:10px 2px 14px;">
+    return `<div class="tx-12-muted" style="padding:10px 2px 14px;">
       ${pts.length ? 'One session logged — no trend yet. Log this lift again to start a line.' : ''}
     </div>`;
   }
@@ -7579,14 +7637,14 @@ function renderStrengthTrend(matches) {
   return `
   <div style="padding:2px 2px 14px;">
     <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:2px;">
-      <span style="font-family:var(--font-display);font-size:26px;color:${color};line-height:1;">
-        ${up ? '+' : ''}${delta}<span style="font-size:14px;"> lbs</span>
+      <span class="tx-26-lh1" style="font-family:var(--font-display);color:${color};">
+        ${up ? '+' : ''}${delta}<span class="tx-14"> lbs</span>
       </span>
-      <span style="font-family:var(--font-body);font-size:10px;color:var(--muted2);">
+      <span class="tx-10-muted2" style="font-family:var(--font-body);">
         ${up ? '+' : ''}${pct}% · EST 1RM · ${pts.length} SESSIONS
       </span>
     </div>
-    <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+    <div class="tx-11-muted" style="margin-bottom:8px;">
       ${first.rm} lbs on ${first.date} &nbsp;→&nbsp; ${last.rm} lbs on ${last.date}
     </div>
     <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="display:block;overflow:visible;">
@@ -7595,7 +7653,7 @@ function renderStrengthTrend(matches) {
             stroke-linejoin="round" stroke-linecap="round"/>
       ${dots}
     </svg>
-    <div style="display:flex;justify-content:space-between;font-family:var(--font-body);font-size:9px;color:var(--muted2);margin-top:3px;">
+    <div class="tx-9-muted2" style="display:flex;justify-content:space-between;font-family:var(--font-body);margin-top:3px;">
       <span>${first.date}</span><span>${last.date}</span>
     </div>
   </div>`;
@@ -7615,10 +7673,10 @@ function openExerciseHistory(id, name) {
   const list = document.getElementById('exhistoryList');
 
   if (!matches.length) {
-    list.innerHTML = '<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">No history yet for this exercise.</div>';
+    list.innerHTML = '<div class="tx-13-muted" style="text-align:center;padding:20px;">No history yet for this exercise.</div>';
   } else {
     const fmtSets = sets => sets.map(x => `${x.w}×${x.r}${x.est1rm ? ' (' + x.est1rm + 'e)' : ''}`).join('  ');
-    list.innerHTML = renderStrengthTrend(matches) + matches.map((m, idx) => `<div class="hist-session"${idx === 0 ? ' style="border-color:var(--accent);"' : ''}>
+    list.innerHTML = renderStrengthTrend(matches) + matches.map((m, idx) => `<div class="hist-session${idx === 0 ? ' tx-bd-accent' : ''}">
       <div class="hist-date"><span>${idx === 0 ? 'Last logged — ' : ''}${m.date}</span><span class="hist-badge">Wk${m.week}${m.goal ? ' · ' + String(m.goal).replace('_',' ') : ''}</span></div>
       <div class="hist-sets">${fmtSets(m.sets)}</div>
     </div>`).join('');
@@ -8343,7 +8401,7 @@ function openLogDetail(name) {
   list.innerHTML = `
     <div class="log-detail-head">
       <div><div class="log-big">${last ? Math.round(last.v) : '—'}</div><div class="log-sub" style="margin-top:4px;">${unit}</div></div>
-      <div style="text-align:right;">${logDeltaHtml(logDelta(pts))}<div class="log-sub" style="margin-top:4px;font-size:11px;">first vs last · ${logEsc(document.querySelector('#logFilters .log-chip.active')?.textContent || '')}</div></div>
+      <div style="text-align:right;">${logDeltaHtml(logDelta(pts))}<div class="log-sub tx-11" style="margin-top:4px;">first vs last · ${logEsc(document.querySelector('#logFilters .log-chip.active')?.textContent || '')}</div></div>
     </div>
     <div class="log-bars">${bars}</div>
     <div class="log-axis"><span>${logEsc(pts[0]?.label || '')}</span><span>${logEsc(last?.label || '')}</span></div>
@@ -8556,10 +8614,10 @@ function updateSyncUserInfo() {
     const identity = currentUser.email || currentUser.phone || 'signed in';
     const badge = `<div class="auth-user-badge"><div class="aub-dot"></div><div class="aub-email">${identity}</div><button class="auth-signout" onclick="signOut()">Sign out</button></div>`;
     if (info) info.innerHTML = badge;
-    if (goalInfo) goalInfo.innerHTML = `<span style="color:var(--green)">●</span> Synced as ${identity}<br><button class="auth-signout" onclick="signOut()">Sign out</button>`;
+    if (goalInfo) goalInfo.innerHTML = `<span class="tx-green">●</span> Synced as ${identity}<br><button class="auth-signout" onclick="signOut()">Sign out</button>`;
   } else {
-    if (info) info.innerHTML = `<div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Not signed in — data stays local only.</div>`;
-    if (goalInfo) goalInfo.innerHTML = `<span style="color:var(--muted)">●</span> Not signed in <button class="auth-signout" onclick="closeModal('goal');showView('auth')">Sign in</button>`;
+    if (info) info.innerHTML = `<div class="tx-11-muted" style="margin-bottom:4px;">Not signed in — data stays local only.</div>`;
+    if (goalInfo) goalInfo.innerHTML = `<span class="tx-muted">●</span> Not signed in <button class="auth-signout" onclick="closeModal('goal');showView('auth')">Sign in</button>`;
   }
 }
 
@@ -9742,7 +9800,7 @@ function renderOneOff(focus) {
     cardio: goalKey === 'fat_burn',
   });
   const host = document.getElementById('oneoffDay');
-  if (!day) { oneOffState.day = null; host.innerHTML = `<span style="font-family:var(--font-body);font-size:11px;color:var(--muted)">No focus by that name.</span>`; return; }
+  if (!day) { oneOffState.day = null; host.innerHTML = `<span class="tx-11-muted" style="font-family:var(--font-body)">No focus by that name.</span>`; return; }
   oneOffState.day = day; // finishOneOff() hands this to reconcileWorking1RMs
   // buildDayHTML needs a phase — it drives the rep display through effectiveReps().
   // Use the user's CURRENT phase at the PICKED goal, the same
@@ -9956,19 +10014,20 @@ function addJournalRow(prefill) {
   row.className = 'journal-row';
   row.dataset.idx = i;
   row.style.cssText = 'display:grid;grid-template-columns:1fr 54px 54px 68px 56px 28px;gap:6px;align-items:center;margin-bottom:6px;';
-  const cell = 'padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--s1);color:var(--text);font-size:13px;box-sizing:border-box;width:100%;';
+  // background/colour/size live in the .tx-13-text-bg-s1 text role (THEME LAYER family 7); layout stays here
+  const cell = 'padding:8px;border-radius:8px;border:1px solid var(--border);box-sizing:border-box;width:100%;';
   // RPE options come from RPE_ANCHORS, the same table the in-workout picker reads — the
   // scale is defined once (see its citation) so the journal can never offer a value the
   // logger doesn't, or carry a different anchor for the same number.
   const rpeOpts = Object.keys(RPE_ANCHORS).map(v =>
     `<option value="${v}" title="RPE ${v} — ${RPE_ANCHORS[v].effort}; ${RPE_ANCHORS[v].rir}">${v}</option>`).join('');
   row.innerHTML =
-    `<input type="text" class="j-name" placeholder="Exercise" value="${escHtml(prefill?.name || '')}" style="${cell}font-family:var(--font-body);">` +
-    `<input type="number" class="j-sets" min="1" max="20" step="1" placeholder="sets" value="${prefill?.sets ?? ''}" style="${cell}font-family:var(--font-mono);">` +
-    `<input type="number" class="j-reps" min="1" max="100" step="1" placeholder="reps" value="${prefill?.reps ?? ''}" style="${cell}font-family:var(--font-mono);">` +
-    `<input type="number" class="j-weight" min="0" step="0.5" placeholder="lbs" value="${prefill?.weight ?? ''}" style="${cell}font-family:var(--font-mono);">` +
-    `<select class="j-rpe" aria-label="Rate of perceived exertion" style="${cell}font-family:var(--font-mono);text-align:center;text-align-last:center;cursor:pointer;"><option value="" title="Not rated">RPE</option>${rpeOpts}</select>` +
-    `<button class="modal-close" style="position:static;width:28px;height:28px;font-size:14px;" title="Remove" onclick="this.closest('.journal-row').remove()">✕</button>`;
+    `<input type="text" class="j-name tx-13-text-bg-s1" placeholder="Exercise" value="${escHtml(prefill?.name || '')}" style="${cell}font-family:var(--font-body);">` +
+    `<input type="number" class="j-sets tx-13-text-bg-s1" min="1" max="20" step="1" placeholder="sets" value="${prefill?.sets ?? ''}" style="${cell}font-family:var(--font-mono);">` +
+    `<input type="number" class="j-reps tx-13-text-bg-s1" min="1" max="100" step="1" placeholder="reps" value="${prefill?.reps ?? ''}" style="${cell}font-family:var(--font-mono);">` +
+    `<input type="number" class="j-weight tx-13-text-bg-s1" min="0" step="0.5" placeholder="lbs" value="${prefill?.weight ?? ''}" style="${cell}font-family:var(--font-mono);">` +
+    `<select class="j-rpe tx-13-text-bg-s1" aria-label="Rate of perceived exertion" style="${cell}font-family:var(--font-mono);text-align:center;text-align-last:center;cursor:pointer;"><option value="" title="Not rated">RPE</option>${rpeOpts}</select>` +
+    `<button class="modal-close tx-14" style="position:static;width:28px;height:28px;" title="Remove" onclick="this.closest('.journal-row').remove()">✕</button>`;
   host.appendChild(row);
 }
 
