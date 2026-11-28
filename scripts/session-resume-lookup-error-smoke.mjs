@@ -115,7 +115,28 @@ const reset = (page) => page.evaluate(() => {
   LSraw.del('tandem_active_session_id'); LSraw.del('tandem_session_start_time');
   renderTracker();
 });
-const tapStart = async (page) => { await page.click('#sessionTimerRow .session-timer-start'); await page.waitForTimeout(300); };
+// BUG-284: no fixed sleep after the tap. Every branch waits on a POSITIVE signal that the
+// start under test has FINISHED before any state is read, so a slow run can neither fail
+// falsely (a mint not landed yet) nor pass vacuously (a "nothing happened" read too early).
+const tapStart = (page) => page.click('#sessionTimerRow .session-timer-start');
+// After the terminal signal, hold a settle window before reading. A signal proves the start
+// REACHED its end; it cannot prove nothing happens after it (a late second insert, or a mint
+// that lands just after the error toast — the independent verifier proved a 50 ms-late mint
+// slipped past a read taken at the signal). Every read is therefore strictly later than the
+// old click+300 ms read, so no timing case is weaker than before.
+const SETTLE_MS = 500;
+const settle = (page) => page.waitForTimeout(SETTLE_MS);
+// Success branches show no toast (the start path toasts only in its catch), so their
+// terminal signal is the stored pointer becoming a stub-minted id ('sess-N').
+const waitForMint = async (page, timeout = 5000) => {
+  try {
+    await page.waitForFunction(() => /^sess-\d+$/.test(LSraw.get('tandem_active_session_id') || ''), null, { timeout });
+  } catch (e) {
+    if (!(e && e.name === 'TimeoutError')) throw e;
+    const key = await page.evaluate(() => LSraw.get('tandem_active_session_id'));
+    throw new Error(`BUG-284: start never finished minting within ${timeout} ms (key=${key}) — state not read`);
+  }
+};
 
 (async () => {
   const server = await startServer();
@@ -127,13 +148,13 @@ const tapStart = async (page) => { await page.click('#sessionTimerRow .session-t
     const b = await boot(page);
     if (!b.startBtn || !b.exCards) { console.log('FIXTURE BROKEN — assertions would be vacuous'); process.exit(2); }
 
-    await reset(page); await tapStart(page);
+    await reset(page); await tapStart(page); await waitForMint(page); await settle(page);
     const base = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id') }));
     check('[S1]', base.ins === 1 && !!base.key, `baseline mints exactly one row (inserts=${base.ins})`);
 
     await reset(page);
     await page.evaluate(() => { LSraw.set('tandem_active_session_id', 'ghost-id'); renderTracker(); });
-    await tapStart(page);
+    await tapStart(page); await waitForMint(page); await settle(page);
     const stale = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id') }));
     check('[S2]', stale.ins === 1 && stale.key && stale.key !== 'ghost-id', `stale id (server says no row) still mints one new row (inserts=${stale.ins}, key=${stale.key})`);
 
@@ -141,10 +162,11 @@ const tapStart = async (page) => { await page.click('#sessionTimerRow .session-t
     await page.evaluate(() => { window.__open['real-open'] = { id: 'real-open', notes: null };
       LSraw.set('tandem_active_session_id', 'real-open'); window.__lookupError = true; renderTracker(); });
     // BUG-278: blank the toast first, then wait for THIS action's terminal text (fail closed),
-    // instead of trusting the 300 ms inside tapStart to have been long enough.
+    // instead of trusting a fixed sleep to have been long enough.
     await blankToast(page);
     await tapStart(page);
     await waitForToast(page, /could not start/i, { mode: 'throw' });
+    await settle(page);
     const blip = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id'),
       toast: (document.getElementById('prToast')?.textContent || '').trim() }));
     check('[S3]', blip.ins === 0 && blip.key === 'real-open', `lookup ERROR mints nothing and keeps the stored id (inserts=${blip.ins}, key=${blip.key})`);
@@ -158,7 +180,7 @@ const tapStart = async (page) => { await page.click('#sessionTimerRow .session-t
     await reset(page);
     await page.evaluate(() => { LSraw.set('tandem_active_session_id', 'not-a-uuid');
       window.__lookupError = { code: '22P02', message: 'invalid input syntax for type uuid' }; renderTracker(); });
-    await tapStart(page);
+    await tapStart(page); await waitForMint(page); await settle(page);
     const bad = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id') }));
     check('[S6]', bad.ins === 1 && bad.key && bad.key !== 'not-a-uuid', `22P02 malformed id self-heals: one new row, bad pointer replaced (inserts=${bad.ins}, key=${bad.key})`);
 
@@ -166,7 +188,12 @@ const tapStart = async (page) => { await page.click('#sessionTimerRow .session-t
     await page.evaluate(() => { window.__open['real-open'] = { id: 'real-open', notes: null };
       LSraw.set('tandem_active_session_id', 'real-open');
       window.__lookupError = { code: '42501', message: 'permission denied' }; renderTracker(); });
+    // BUG-284: [S7] asserts that nothing happened, so it must first see the start FINISH:
+    // the error branch's terminal toast, waited on fail-closed exactly as [S3] does.
+    await blankToast(page);
     await tapStart(page);
+    await waitForToast(page, /could not start/i, { mode: 'throw' });
+    await settle(page);
     const rls = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id') }));
     check('[S7]', rls.ins === 0 && rls.key === 'real-open', `RLS 42501 stays unknown: no mint, id kept (inserts=${rls.ins}, key=${rls.key})`);
   } finally { await browser.close(); server.close(); }

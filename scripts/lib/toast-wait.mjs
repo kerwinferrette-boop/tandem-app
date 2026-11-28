@@ -48,7 +48,10 @@ export async function waitForToast(page, pattern, { mode = 'throw', timeout = 50
       return !!t && new RegExp(src, flags).test((t.textContent || '').trim());
     }, { sel: selector, src: pattern.source, flags: pattern.flags }, { timeout });
   } catch (e) {
-    if (!/timeout/i.test(String(e && e.message))) throw e; // a real error is never a "not arrived"
+    // Playwright's TimeoutError, by class name — not a /timeout/i match on the message, which
+    // any unrelated error mentioning "timeout" would also satisfy (BUG-284). A real error is
+    // never a "not arrived".
+    if (!(e && e.name === 'TimeoutError')) throw e;
     arrived = false;
   }
   const text = await page.evaluate((sel) => (document.querySelector(sel)?.textContent || '').trim(), selector);
