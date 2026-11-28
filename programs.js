@@ -5349,27 +5349,32 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
     // longer guaranteed to be the cardio finisher.
     const legsCardio = (la.blocks.find(b=>b.cardio) || lb.blocks.find(b=>b.cardio) || {exs:[]}).exs[0] || null;
     const legsCore = la.blocks.find(b => !b.cardio && (b.label||'').toLowerCase().includes('core')) || null;
-    const legsBlocks = [
-      // BUG: la.blocks[0].exs[1] is the hinge day's SECOND compound — it belongs in the
-      // Compound Block, not tacked onto the accessory tail after isolations (R3 mis-order).
-      // BUG-165 / D30: merging two lower days can stack two compounds of one movement
-      // pattern (hinge day's 2nd compound Step-Up + quad day's Back Squat = squat twice).
-      // Keep both days' primaries in the generator's own order; a later compound joins only
-      // if its pattern is not already in the block. No precedence is invented here: the
-      // source (D30 / council R2) says same-pattern compounds are inadmissible, and the
-      // primaries are the lifts the generator already placed first on each day.
-      { label:'Compound Block', exs: (() => {
-        const seen = new Set();
-        return [ la.blocks[0].exs[0], lb.blocks[0].exs[0], la.blocks[0].exs[1] ].filter(Boolean).filter(ex => {
-          if (!ex.compound) return true;
-          const pat = movementPatternOf({ name: ex.name });
-          if (!pat) return true;
-          if (seen.has(pat)) return false;
-          seen.add(pat); return true;
-        });
-      })() },
-      { label:'Accessory Block', exs:[ accOf(la, 0), accOf(lb, 0) ].filter(Boolean) },
-    ];
+    // BUG: la.blocks[0].exs[1] is the hinge day's SECOND compound — it belongs in the
+    // Compound Block, not tacked onto the accessory tail after isolations (R3 mis-order).
+    // BUG-165 / D30: merging two lower days can stack two compounds of one movement
+    // pattern (hinge day's 2nd compound Step-Up + quad day's Back Squat = squat twice).
+    // Keep both days' primaries in the generator's own order; a later compound joins only
+    // if its pattern is not already in the block. No precedence is invented here: the
+    // source (D30 / council R2) says same-pattern compounds are inadmissible, and the
+    // primaries are the lifts the generator already placed first on each day.
+    const legsBlocks = [];
+    {
+      const seen = new Set();
+      let droppedForPattern = false;
+      const compounds = [ la.blocks[0].exs[0], lb.blocks[0].exs[0], la.blocks[0].exs[1] ].filter(Boolean).filter(ex => {
+        const pat = ex.compound ? movementPatternOf({ name: ex.name }) : null;
+        if (pat && seen.has(pat)) { droppedForPattern = true; return false; }
+        if (pat) seen.add(pat);
+        return true;
+      });
+      // Kerwin's standing ruling (muscle_tag_rescope, cited by the BUG-231 ceiling gate): a
+      // muscle short of slots gets a RELATED LIFT, never more sets on the lift present. So the
+      // dropped compound's slot is not simply lost — the hinge day's next accessory (its
+      // hamstring lift in every tier) joins the accessory block instead.
+      const acc = [ accOf(la, 0), accOf(lb, 0), droppedForPattern ? accOf(la, 1) : null ].filter(Boolean)
+        .filter((ex, i, arr) => arr.findIndex(o => o.name === ex.name) === i);
+      legsBlocks.push({ label:'Compound Block', exs: compounds }, { label:'Accessory Block', exs: acc });
+    }
     if (legsCore) legsBlocks.push({ ...legsCore, exs:[...legsCore.exs] });
     if (legsCardio) legsBlocks.push({ label:'Zone 2 · 22 min', cardio:true, exs:[ {...legsCardio, duration:22} ] });
     return dedupeConsecutiveDays([
