@@ -3039,8 +3039,10 @@ let d29Checked = 0;
 // whose build2()/ppl()/build5()/build6() day-recombination and
 // pruneInjuries()/applyGoalVolume()/applySupersets()/applyDeload() pipeline can
 // still reintroduce a clash this comparator-level invariant cannot see across
-// (measured: 432/630 combos in real getProgram() output, filed as BUG-165, a
-// distinct architectural follow-up, not part of what D30 asserts). One
+// (measured 432/630 at 2026-09-24; 370/1050 at 9a075cd on 2026-11-28, of which
+// BUG-165's ppl() fix removed the 30 injury-free days, leaving 160 injury-combo
+// days from pruneInjuries; gated in scripts/movement-pattern-smoke.mjs, not part
+// of what D30 asserts here). One
 // disclosed, allowlisted exception: 'home' tier has no non-horizontal_pull
 // back/pull compound in EXERCISE_BANK at all (even bodyweight Pull-Up/Chin-Up
 // are tier:'hotel_gym'), so a soft, never-hard-excludes comparator cannot fix
