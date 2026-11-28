@@ -70,10 +70,14 @@
 // injury-free combos, every one the 3-day ppl() Legs day stacking the hinge
 // day's 2nd compound (a squat-pattern Step-Up / Bodyweight Squat) onto the quad
 // day's squat primary; 340 in injury combos. BUG-165's backend half (that ppl()
-// merge) is fixed and now ASSERTED below: 0 clashing days in any injury-free
-// combo. The remaining 160 days are all in injury combos and come from
-// pruneInjuries()' static substitution — the injury filter, Safety-tier, parked
-// for Kerwin, not touched here. That residual is RATCHETED: it may fall, never
+// merge) is ASSERTED below: 0 clashing days in any injury-free combo. The
+// remaining 160 days are all in injury combos. CORRECTED 2026-11-28, same cycle,
+// by measurement: they do NOT come from pruneInjuries() (it only deletes). With
+// no recombination and no prune at all, buildDynamicProgram() under the same
+// injury inputs already emits 200 clashing days — the injury filter bans the
+// non-clashing candidates, so the generator has none left (KNOWN GAP #1's class;
+// see the 2026-10-26 diagnosis on the BUG-165 story). That residual is
+// RATCHETED: it may fall, never
 // rise above PIPELINE_INJURY_CEILING without a reason in the commit body.
 //
 // Run: node scripts/movement-pattern-smoke.mjs
@@ -196,7 +200,7 @@ check(`buildDynamicProgram (called directly): 0 UNEXPECTED same-pattern-compound
 
 // ── 3. getProgram() full pipeline — see KNOWN GAP #2 above (BUG-165) ──
 // Injury-free combos: ASSERTED, 0 clashing days. Injury combos: ratcheted ceiling.
-const PIPELINE_INJURY_CEILING = 160; // measured at BUG-165's fix; lower it when pruneInjuries is fixed
+const PIPELINE_INJURY_CEILING = 160; // measured at BUG-165's fix; lower it when injury-filtered bank coverage improves
 let pipelineChecked = 0, pipelineClashDays = 0, pipelineThrew = 0;
 let noInjuryChecked = 0, injuryChecked = 0, injuryClashDays = 0;
 const noInjuryClashes = [];
@@ -220,7 +224,7 @@ for (const { args, combo } of combos()) {
 check(`getProgram() full pipeline produced a program for every combo (${pipelineThrew} threw / were not arrays)`, pipelineThrew === 0);
 check(`getProgram() full pipeline swept the injury-free slice (${noInjuryChecked} combos, expected > 0)`, noInjuryChecked > 0 && injuryChecked > 0);
 check(`getProgram() full pipeline: 0 same-pattern-compound clashing days in injury-free combos (BUG-165) — found ${noInjuryClashes.length}`, noInjuryClashes.length === 0);
-check(`getProgram() full pipeline: injury-combo clashing days ${injuryClashDays} <= ratchet ${PIPELINE_INJURY_CEILING} (pruneInjuries residual, parked)`, injuryClashDays <= PIPELINE_INJURY_CEILING);
+check(`getProgram() full pipeline: injury-combo clashing days ${injuryClashDays} <= ratchet ${PIPELINE_INJURY_CEILING} (injury-filter bank-coverage residual)`, injuryClashDays <= PIPELINE_INJURY_CEILING);
 
 // ── Report ───────────────────────────────────────────────
 console.log('── movement-pattern-smoke (D30 / BUG-151) ──');
@@ -228,7 +232,7 @@ for (const c of oneOffUnexpected.slice(0, 10)) console.log(`  UNEXPECTED getSing
 for (const c of weeklyUnexpected.slice(0, 10)) console.log(`  UNEXPECTED buildDynamicProgram clash: ${JSON.stringify(c)}`);
 console.log(`  (disclosed home-tier gap matched: ${oneOffKnownGap.length} one-off, ${weeklyKnownGap.length} weekly)`);
 for (const c of noInjuryClashes.slice(0, 10)) console.log(`  UNEXPECTED getProgram() injury-free clash: ${JSON.stringify(c)}`);
-console.log(`  getProgram() full pipeline (BUG-165): ${pipelineClashDays} clashing days across ${pipelineChecked} persona combos — ${noInjuryClashes.length} in ${noInjuryChecked} injury-free combos (asserted 0), ${injuryClashDays} in ${injuryChecked} injury combos (ratchet <= ${PIPELINE_INJURY_CEILING}, pruneInjuries residual)`);
+console.log(`  getProgram() full pipeline (BUG-165): ${pipelineClashDays} clashing days across ${pipelineChecked} persona combos — ${noInjuryClashes.length} in ${noInjuryChecked} injury-free combos (asserted 0), ${injuryClashDays} in ${injuryChecked} injury combos (ratchet <= ${PIPELINE_INJURY_CEILING}, injury-filter bank-coverage residual)`);
 
 if (failures > 0) {
   console.error(`\n${failures} check(s) FAILED: ${fails.join('; ')}`);
