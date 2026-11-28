@@ -2311,3 +2311,50 @@ path in the brief and forbid the shared defaults. Before citing a log, check tha
 name the sha/worktree I expect.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-72 — SC-51 again: I built BUG-165 from the Bug Log prompt without reading the story that already held the answer, then attributed a residual to a function I never measured
+
+**What happened (2026-11-28, scheduled Builder, BUG-165).** I read the Bug Log row's Claude Code
+Prompt, measured the clash count myself (370), and built two fix attempts for the 3-day Legs day.
+Both failed the gates (attempt 1: BUG-231's 6-set ceiling; attempt 2: D8's Maintenance MAV cap and 7
+other checks). Only then did I read the linked tracker story. Its 2026-10-26 Evidence already said
+the 3-day Legs clash is structurally unavoidable without dropping a compound (all candidates are
+hinge or squat), that the injury residual is the generator's bank coverage under the injury filter
+and NOT `pruneInjuries()` (which only deletes), and that the open question is a doctrine ruling for
+Kerwin. Meanwhile I had written "the remaining 160 come from pruneInjuries()" into the smoke's
+comments, DOCTRINE.md, a commit and a draft decision card, without measuring it. Measuring it
+(`buildDynamicProgram()` alone, same injury inputs, no prune: 200 clashing days) proved it false.
+All of this stayed on a branch; nothing false reached main. Corrected on the branch in e53d885.
+
+**The mechanism.** The Bug Log prompt is the TPM's scope-lock; the story's Evidence is where a prior
+cycle's measurements live. I treated the prompt as the whole record. And I named a cause from the
+prompt's own list of suspects instead of running the A/B that separates them.
+
+> **THE RULE — SC-72 (tightens SC-51).** Before the first edit on any row, read BOTH the Bug Log row
+> AND every linked User Story's Evidence, newest first, and say in the cycle log what the latest
+> Evidence entry concluded. Before writing which code path causes a residual, run the A/B that
+> removes that path and show the number moves.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-73 — Replacing a fixed sleep with a "finished" signal made one read EARLIER than before, and I called the change "unchanged"
+
+**What happened (2026-11-28, scheduled Builder, BUG-284).** I replaced `click + 300 ms` with waits on
+positive signals (stored id minted; error toast). For [S7] the toast arrives in a few ms, so the read
+moved from ~300 ms to ~5 ms after the click. The independent verifier proved a mint landing 50 ms
+after the toast was caught by the old script and missed by mine. My commit body also said "what any
+assertion concludes is unchanged"; [S7] had in fact become stricter (it now requires the toast).
+Both were found before the push; the shipped commit 804e4eb adds a 500 ms settle after every
+signal and states the change in strictness.
+
+**The mechanism.** A signal proves an action reached its end, not that nothing happens after it. I
+reasoned only about the "too early" failure the bug named and never asked whether any read moved
+earlier. And "unchanged" was a universal I did not check (SC-70's shape).
+
+> **THE RULE — SC-73.** When a sleep is replaced by a signal wait, every read must be no earlier
+> than the old read (signal + settle), unless a mutation proves a late effect is still caught.
+> Never write "unchanged" about an assertion's meaning without listing what now passes or fails
+> differently.
+
+**Enforced by:** judgment, not mechanically checkable. This cycle's late-mint mutation is the test
+shape: inject an effect just after the signal and confirm the gate still goes red.
