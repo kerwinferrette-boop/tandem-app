@@ -5352,7 +5352,22 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
     const legsBlocks = [
       // BUG: la.blocks[0].exs[1] is the hinge day's SECOND compound — it belongs in the
       // Compound Block, not tacked onto the accessory tail after isolations (R3 mis-order).
-      { label:'Compound Block', exs:[ la.blocks[0].exs[0], lb.blocks[0].exs[0], la.blocks[0].exs[1] ].filter(Boolean) },
+      // BUG-165 / D30: merging two lower days can stack two compounds of one movement
+      // pattern (hinge day's 2nd compound Step-Up + quad day's Back Squat = squat twice).
+      // Keep both days' primaries in the generator's own order; a later compound joins only
+      // if its pattern is not already in the block. No precedence is invented here: the
+      // source (D30 / council R2) says same-pattern compounds are inadmissible, and the
+      // primaries are the lifts the generator already placed first on each day.
+      { label:'Compound Block', exs: (() => {
+        const seen = new Set();
+        return [ la.blocks[0].exs[0], lb.blocks[0].exs[0], la.blocks[0].exs[1] ].filter(Boolean).filter(ex => {
+          if (!ex.compound) return true;
+          const pat = movementPatternOf({ name: ex.name });
+          if (!pat) return true;
+          if (seen.has(pat)) return false;
+          seen.add(pat); return true;
+        });
+      })() },
       { label:'Accessory Block', exs:[ accOf(la, 0), accOf(lb, 0) ].filter(Boolean) },
     ];
     if (legsCore) legsBlocks.push({ ...legsCore, exs:[...legsCore.exs] });
