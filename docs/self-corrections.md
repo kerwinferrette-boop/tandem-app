@@ -2358,3 +2358,23 @@ earlier. And "unchanged" was a universal I did not check (SC-70's shape).
 
 **Enforced by:** judgment, not mechanically checkable. This cycle's late-mint mutation is the test
 shape: inject an effect just after the signal and confirm the gate still goes red.
+
+## SC-74 — SC-70 a day later: I wrote "every count or absence read waits" after changing one helper, without listing the reads
+
+**What happened (2026-11-29, scheduled Builder, BUG-285).** I put the quiescence wait inside the
+shared `settle()` helper and wrote in 4b11c71's body that "each count or absence read first waits
+until both are empty". [S5] does not call `settle()`: it reads straight after a direct
+`startOrResumeSession()` call, as it did in 804e4eb. The independent verifier found it. A
+mutation that defers a mint only after [S5]'s call proved the gap: 4b11c71 caught it only through
+a leak into [S6], and 501295b now catches it at [S5].
+
+**The mechanism.** I counted the change at the helper and stated the result at the call sites.
+"Every read" was a claim about the call sites, and I never enumerated them (SC-70's shape, aimed
+at the call sites of my own helper instead of at a verifier's list).
+
+> **THE RULE — SC-74.** Before writing that "every X now does Y" because a shared helper changed,
+> list every X (here, every `page.evaluate` read that a check() consumes) and name the ones that do
+> not go through the helper. A helper's change covers only its callers.
+
+**Enforced by:** judgment, not mechanically checkable. The verifier's "try another value of the
+axis" step caught it; keep that step.
