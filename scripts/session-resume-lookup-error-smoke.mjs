@@ -215,6 +215,9 @@ const waitForMint = async (page, timeout = 5000) => {
 
     const rejected = await page.evaluate(async () => {
       try { await startOrResumeSession(); return false; } catch (e) { return true; } });
+    // BUG-285 (verifier, 2026-11-29): [S5] asserts "no mint" too, so it waits for quiescence like
+    // every other count read. Before this it read immediately after the direct call.
+    await settle(page);
     const after = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id') }));
     check('[S5]', rejected && after.ins === 0 && after.key === 'real-open', `startOrResumeSession rejects on lookup error, no mint (rejected=${rejected}, inserts=${after.ins})`);
 
