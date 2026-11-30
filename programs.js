@@ -1537,8 +1537,13 @@ const EXERCISE_BANK = {
     name:'Seated Calf Raise', videoId:'JbyjNymZsfQ',
     muscleGroups:{primary:['soleus','calf'],secondary:['gastrocnemius']},
     emphasis:['lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'Bent-knee position slackens the gastrocnemius, isolating the soleus underneath. The soleus is slow-twitch dominant — it responds best to high reps (15–25). A thick soleus widens the calf visually from all angles.',
-    cues:['Pad just above the knee, not on the kneecap','Full stretch at the bottom','Rise to maximum height; pause one count','High reps are more effective here than heavy weight']},
+    // Source: Kinoshita M, Maeo S, Kobayashi Y, et al. (2023) Triceps surae muscle hypertrophy is greater after
+    // standing versus seated calf-raise training. Front Physiol 14:1272106, DOI 10.3389/fphys.2023.1272106,
+    // PMC10753835. 12-wk within-subject MRI trial, n=14 untrained adults, 5x10 @70% 1RM twice weekly. Lateral
+    // gastrocnemius +12.4% standing vs +1.7% seated, medial +9.2% vs +0.6%; seated gastrocnemius gains n.s.;
+    // soleus +2.1% vs +2.9% (P=0.410, no difference). Replaces an uncited 'slow-twitch, best with 15-25 reps' claim.
+    why:'With the knee bent the gastrocnemius goes slack, so this raise works mainly the soleus underneath. In a 12-week trial it grew the gastrocnemius very little and grew the soleus about the same as standing raises did, so the standing calf raise stays the main calf builder and this one adds variety and soleus-focused work.',
+    cues:['Pad just above the knee, not on the kneecap','Full stretch at the bottom','Rise to maximum height; pause one count']},
   'leg-press-calf-raise':{
     name:'Leg Press Calf Raise', videoId:null,
     muscleGroups:{primary:['gastrocnemius','calf'],secondary:['soleus']},
@@ -4661,7 +4666,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Seated leg curl places the hamstring at a stretched starting length — greater hypertrophy signal than lying curl alone. This completes the hamstring picture: RDL covers the hip-extension function, seated curl covers the knee-flexion function from a lengthened position.',
                cues:['Sit upright. Back against pad.','Full extension at start — earn the stretch.','3-sec eccentric. This is the growth signal.','Do not let hips lift off seat — that is the glute stealing the work.']},
               {id:'bm-calf1',name:'Standing Calf Raise', badge:'isolation', sets:4, w:170, r:20, rest:45, compound:false,
-               why:'Calves are slow-twitch dominant — they respond to volume, not heavy loading. High reps, short rest, full range.',
+               why:'Straight-knee calf raises keep the gastrocnemius long, and in a 12-week trial (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Work through the full range to keep that stretch.',
                cues:['Full hang at bottom, 1-sec pause. Full rise at top, 1-sec pause.','Alternate toe angles across sets for full development.']},
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
@@ -4882,7 +4887,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Unilateral work at its finest. Each leg works independently — catches imbalances. The balance demand recruits stabilizers that bilateral movements miss. Per-leg, the stimulus matches a heavy squat.',
                cues:['Rear foot elevated, laces down.','Front foot far enough for vertical shin at bottom.','Descend straight down — elevator, not lean.']},
               {id:'tr-calf',  name:'Standing Calf Raise', badge:'isolation', sets:3, w:160, r:20, rest:60, compound:false,
-               why:'Calves are slow-twitch dominant — they only respond to volume. High reps, full range, paired with split squats to keep heart rate elevated.',
+               why:'Straight-knee calf raises keep the gastrocnemius long, and in a 12-week trial (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Full range, paired with split squats to keep heart rate elevated.',
                cues:['Full hang at bottom, 1-sec pause.','Full rise at top, 1-sec pause.','No bouncing. Own every inch of the range.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
