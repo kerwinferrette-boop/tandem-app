@@ -1256,6 +1256,36 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 .ob-next-btn:not(:disabled),.ob-build-btn,.auth-send-btn,.profile-save-btn,.session-timer-start,.sum-cta,.bnav-btn.primary{
   background:var(--th-primary-bg);color:var(--th-primary-fg);border-radius:var(--th-pill-radius);
   box-shadow:var(--th-primary-shadow);border-color:transparent;}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   UNSLOP — sign-in screen (#view-auth), 2026-11-29
+   Unslop audit (Damir Sokolovsky, CC BY 4.0) applied to the sign-in screen
+   only. Every rule here is scoped to #view-auth, or to the page while the
+   auth view is active, so no other screen changes. The theme block above
+   still owns cards, fields, pills and primary buttons everywhere else.
+   ═══════════════════════════════════════════════════════════════════════ */
+/* 1 — Spacing: on the 4px grid (logo gap 18 -> 16, sub gap 22 -> 24) */
+#view-auth .auth-logo{margin-bottom:16px;}
+#view-auth .auth-sub{margin-bottom:24px;}
+/* 2 — Color: no colored glow on the primary button, a soft top highlight
+   instead (the theme token keeps the glow for every other primary button) */
+#view-auth .auth-send-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
+#view-auth .auth-send-btn:not(:disabled):hover{transform:none;background:var(--accent2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
+/* 5 — Type: display text at 600, not 800; sub at 400, not 300 (300 is not
+   in the loaded font files); labels and the guest action at 12px, not 10px */
+#view-auth .auth-heading{font-weight:600;}
+#view-auth .auth-sub{font-weight:400;}
+#view-auth .auth-field-label{font-size:12px;}
+#view-auth .auth-skip{font-size:12px;}
+#view-auth .auth-send-btn{font-weight:600;}
+#view-auth .auth-sent-title{font-weight:600;}
+/* 6 — Layout: the app nav duplicates the logo and shows two dead controls
+   (profile, QA) before sign-in, so it hides while the auth view is active */
+.page:has(#view-auth.active) .top-nav{display:none;}
+/* 9 — Motion: name the transitioned properties; no hover lift */
+#view-auth .auth-send-btn{transition:background-color .15s ease,box-shadow .15s ease,transform .15s ease;}
+#view-auth .auth-skip{transition:border-color .15s ease,color .15s ease;}
 </style>
 </head>
 <body>
@@ -1871,7 +1901,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
         <polygon points="16,23 28,23 22,54 10,54" fill="#fff"/>
         <polygon points="34,25 46,25 40,54 28,54" fill="#fff"/>
       </svg>
-      <div style="font-family:var(--font-display);font-size:30px;background:linear-gradient(135deg,#fff 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">TANDEM</div>
+      <div style="font-family:var(--font-display);font-size:30px;font-weight:500;color:var(--text);">TANDEM</div>
     </div>
     <div class="hero-band" data-hero="auth" role="img" aria-label="Athlete training">
       <div class="hero-scrim"></div>
@@ -1881,7 +1911,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
       </div>
     </div>
     <div class="auth-heading">Sync your training</div>
-    <div class="auth-sub">Sign in to track your training. Sessions, PRs and progressive overload are saved to your account and follow you across devices. You can look around without an account, but nothing will be saved.</div>
+    <div class="auth-sub">Sessions, PRs and progressive overload save to your account and follow you across devices.</div>
     <div class="auth-form">
       <div id="authFormInner">
         <span class="auth-field-label">Your email</span>
@@ -1892,14 +1922,14 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
       <div id="authOTPState">
         <div class="auth-sent">
           <div class="auth-sent-icon" data-icon="key"></div>
-          <div class="auth-sent-title">Enter Your Code</div>
+          <div class="auth-sent-title">Enter your code</div>
           <div class="auth-sent-sub">We sent a sign-in code to <strong id="authSentEmail"></strong>.<br>Check your inbox (and spam).</div>
         </div>
         <span class="auth-field-label" style="margin-top:14px;">Sign-in code</span>
         <input class="auth-input" type="text" inputmode="numeric" id="authOTPCode" placeholder="00000000" maxlength="8" autocomplete="one-time-code" style="text-align:center;font-family:var(--font-mono);font-size:28px;font-weight:600;letter-spacing:.3em;">
         <button class="auth-send-btn" onclick="verifyOTP()">Verify →</button>
         <button class="auth-skip" style="margin-top:4px;" onclick="resetAuthView()">← Back</button>
-        <button class="auth-skip" onclick="skipAuth()" style="margin-top:4px;">Continue without signing in</button>
+        <button class="auth-skip" onclick="skipAuth()" style="margin-top:4px;">Look around without saving</button>
       </div>
     </div>
     <div style="height:20px;"></div>
