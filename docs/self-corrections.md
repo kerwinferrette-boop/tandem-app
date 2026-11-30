@@ -2378,3 +2378,27 @@ at the call sites of my own helper instead of at a verifier's list).
 
 **Enforced by:** judgment, not mechanically checkable. The verifier's "try another value of the
 axis" step caught it; keep that step.
+
+## SC-75 — SC-70 a third time: my sibling sweep was cut off by `| head`, and I wrote a leftover count into a commit body from it
+
+**What happened (2026-11-30, scheduled Builder, BUG-287).** The row's step 1 ordered a claim-level
+sibling sweep for /slow[- ]?twitch/i and /high reps/i. I ran `grep -niE "high reps" programs.js
+tandem.html | head`, which stopped at 10 lines, and searched only those two spellings. I then wrote
+into 16cb834's body that exactly two leftovers remained (a leg-press cue and fb-calf1's why). The
+pre-ship council (three of five advisors said DO NOT SHIP) flagged that the app would contradict itself
+on screen. The query that shows the population, `grep -nE "slow[- ]?twitch|responds? to volume|built with
+volume"`, returned **7** calf lines on main, not 3 + 2: bmf-calf1 and trf-calf were never seen. Fixed
+before push in cd96369; nothing false reached main.
+
+**The mechanism.** A truncating pipe on a population query, plus a sweep keyed on the spellings the
+prompt handed me instead of on the claim ("calves only grow from volume"). The count I wrote was the
+size of my view, not of the set.
+
+> **THE RULE — SC-75 (tightens SC-70).** A sweep whose result I will state as a count is never piped
+> through `head`/`tail`; print the count (`grep -c` or `| wc -l`) alongside the lines. Key it on the
+> CLAIM, with every spelling I can name for it (here: slow-twitch, respond(s) to volume, built with
+> volume, high reps), and say which spellings were searched when I report the number.
+
+**Enforced by:** for this claim, mechanically — `scripts/calf-why-provenance-smoke.mjs` [a] covers
+why AND cue lines and all four spellings, proven red by mutations Ma2/Ma3 in cd96369. In general,
+judgment — not mechanically checkable.
