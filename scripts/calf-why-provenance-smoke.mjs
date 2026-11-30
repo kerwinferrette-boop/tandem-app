@@ -9,9 +9,15 @@
 //
 // Four assertions, each must hold:
 //   [a] no line of any calf entry (bank or static, why or cues) claims a fibre type or that
-//       calves grow only from volume / high reps; >= 29 calf entries walked; no slow-twitch
+//       calves grow only from volume / high reps; the walk's entry count must equal a
+//       newline-tolerant name: count (22 on 2026-11-30); no slow-twitch
 //       claim on any non-comment line of programs.js or tandem.html. (Entity-keyed after two
 //       spelling-keyed sweeps missed instances — SC-70, SC-75.)
+//       KNOWN LIMIT (independent verifier, 2026-11-30): the claim test is a word list, so a NEW
+//       phrasing ("calves need 20+ reps", "oxidative fibres", "volume wins") passes. It guards the
+//       wordings found on main, not the claim in every wording; the stronger rule — any calf
+//       why/cue naming volume, rep counts or a fibre type must carry a citation on its entry —
+//       is filed as a follow-up row.
 //   [b] seated-calf-raise's why does not match /high reps|15.25/i and none of its cues
 //       matches /high reps/i
 //   [c] the seated-calf-raise SOURCE block — from the end of the previous bank entry (the
