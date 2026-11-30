@@ -1568,7 +1568,7 @@ const EXERCISE_BANK = {
     muscleGroups:{primary:['gastrocnemius','calf'],secondary:['soleus']},
     emphasis:['lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
     why:'The fixed Smith bar lets a lifter load standing calf raises heavily and safely with just a block under the toes — a straight-knee plantarflexion that fully recruits both gastrocnemius heads when a dedicated calf machine is unavailable.',
-    cues:['Balls of the feet on a block or plate, bar across the upper traps','Full stretch at the bottom — heels drop below the block','Rise to maximum height on the toes; pause one count','Slow 3-count descent — build calves with controlled volume']},
+    cues:['Balls of the feet on a block or plate, bar across the upper traps','Full stretch at the bottom — heels drop below the block','Rise to maximum height on the toes; pause one count','Slow 3-count descent']},
 
   // ── CORE ──────────────────────────────────────────────
   'dead-bug':{
@@ -4740,7 +4740,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Glute medius stabilizes every lower body movement. When it is weak, the knees and lower back compensate. Training it directly makes everything else better.',
                cues:['Slight forward lean — loads glute med, not TFL.','Full range, hold at end.','Control the return.']},
               {id:'bm-calf2',name:'Seated Calf Raise', badge:'isolation', sets:4, w:90, r:20, rest:45, compound:false,
-               why:'Soleus — only accessible with bent knee. Larger than most realize. High volume is the only stimulus it responds to.',
+               why:'With the knee bent the gastrocnemius goes slack, so this raise works mainly the soleus underneath.',
                cues:['Pad above knee on lower quad.','Full stretch and rise. Pause at both ends.']},
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
@@ -5015,7 +5015,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Direct quad hypertrophy support — the muscle that expresses squat strength.',
                cues:['Pad at the base of the shin.','1-sec squeeze at full extension.','Controlled return.']},
               {id:'st-calf2', name:'Standing Calf Raise', badge:'isolation', sets:3, w:180, r:10, rest:90, compound:false,
-               why:'Second weekly calf exposure — volume is what calves respond to.',
+               why:'Second weekly calf exposure.',
                cues:['Full stretch at the bottom.','Full rise, 1-sec squeeze.','No bouncing.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
@@ -5812,7 +5812,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Glute medius stabilizes every lower body movement.',
                cues:['Forward lean — loads glute med, not TFL.','Full range, hold at end. Control return.']},
               {id:'bmf-calf2', name:'Seated Calf Raise', badge:'isolation', sets:4, w:45, r:20, rest:45, compound:false,
-               why:'Soleus — only accessible with bent knee. High volume is the only stimulus it responds to.',
+               why:'With the knee bent the gastrocnemius goes slack, so this raise works mainly the soleus underneath.',
                cues:['Full stretch and rise. Pause at both ends.']},
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
@@ -6084,7 +6084,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Direct quad hypertrophy support — the muscle that expresses squat strength.',
                cues:['Pad at the base of the shin.','1-sec squeeze.','Controlled return.']},
               {id:'stf-calf2', name:'Standing Calf Raise', badge:'isolation', sets:3, w:120, r:10, rest:90, compound:false,
-               why:'Second weekly calf exposure — volume is what calves respond to.',
+               why:'Second weekly calf exposure.',
                cues:['Full stretch.','Full rise, 1-sec squeeze.','No bouncing.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[

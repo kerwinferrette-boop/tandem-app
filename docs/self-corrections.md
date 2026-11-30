@@ -2402,3 +2402,14 @@ size of my view, not of the set.
 **Enforced by:** for this claim, mechanically — `scripts/calf-why-provenance-smoke.mjs` [a] covers
 why AND cue lines and all four spellings, proven red by mutations Ma2/Ma3 in cd96369. In general,
 judgment — not mechanically checkable.
+
+**Addendum, same day — SC-75's own population number was wrong.** The independent verifier on cd96369
+found five MORE lines carrying the same claim in other words ("High volume is the only stimulus it
+responds to" x2, "volume is what calves respond to" x2, "build calves with controlled volume"). The
+"7 lines" written above and in cd96369's body was again a spelling-keyed grep, i.e. the exact failure
+this entry names. The real population, enumerated by ENTITY (every calf entry's why and cues: 22
+entries, 6 bank + 16 static), was 13 claim lines on main. I also first wrote a floor of 29 calf
+entries from a Python walk that counted each bank entry twice (key line and name line) — SC-65's trap;
+the committed guard instead cross-checks its line walk against a newline-tolerant `name:` count.
+**Tightened rule:** a sweep for a claim enumerates the ENTITIES the claim can live on and reads each
+one; a regex over spellings is a guard, never the population.

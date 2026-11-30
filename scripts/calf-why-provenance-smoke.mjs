@@ -8,9 +8,10 @@
 // seated (bent-knee) raises, while soleus growth did not differ.
 //
 // Four assertions, each must hold:
-//   [a] no non-comment line in programs.js carrying `why:'` or `cues:[` matches
-//       /slow[- ]?twitch|responds? to volume|built with volume/i (the same uncited claim in
-//       its other spellings — the pre-ship council found more after the first sweep)
+//   [a] no line of any calf entry (bank or static, why or cues) claims a fibre type or that
+//       calves grow only from volume / high reps; >= 29 calf entries walked; no slow-twitch
+//       claim on any non-comment line of programs.js or tandem.html. (Entity-keyed after two
+//       spelling-keyed sweeps missed instances — SC-70, SC-75.)
 //   [b] seated-calf-raise's why does not match /high reps|15.25/i and none of its cues
 //       matches /high reps/i
 //   [c] the seated-calf-raise SOURCE block — from the end of the previous bank entry (the
@@ -33,11 +34,41 @@ const { EXERCISE_BANK } = vm.runInNewContext(`(function(){ ${src}; return { EXER
 
 const fails = [];
 
-// [a] every why line, comments excluded
-const offenders = src.split('\n')
-  .map((l, i) => ({ l, n: i + 1 }))
-  .filter(({ l }) => !/^\s*\/\//.test(l) && (l.includes("why:'") || l.includes('cues:[')) && /slow[- ]?twitch|responds? to volume|built with volume/i.test(l));
-for (const o of offenders) fails.push(`[a] programs.js:${o.n} why/cue carries an uncited slow-twitch / volume-only calf claim`);
+// [a] keyed on the ENTITY, not on spellings (SC-75): every line of every calf entry — an
+// EXERCISE_BANK key containing "calf", or a static {id:...} entry whose name contains "Calf" —
+// from its opening line to the next entry, why AND cues (single- or multi-line). Each such line
+// must not claim a calf / soleus fibre type or that calves grow only from volume / high reps.
+// The claim in every wording found on main 2026-11-30: "slow-twitch dominant", "respond(s) to
+// volume", "built with volume", "build calves with controlled volume", "volume is what calves
+// respond to", "High volume is the only stimulus it responds to", "high reps (15-25)".
+// "at maintenance volume" (a prescription label, not a physiology claim) stays legal.
+const CLAIM = /twitch|type[ -]?(i|1)\b|fib(re|er)[ -]?type|endurance muscle|(respond|stimulus|build|built|grow)[^.;'\]]{0,40}\bvolume|\bvolume\b[^.;'\]]{0,40}(respond|stimulus|build|grow)|high[- ]reps?|lots of reps|only responds?/i;
+const lines = src.split('\n');
+const isEntryStart = (l) => /^\s*'[a-z0-9-]+':\{/.test(l) || /\{id:'/.test(l);
+let calfEntries = 0;
+for (let i = 0; i < lines.length; i++) {
+  const l = lines[i];
+  const bankKey = (l.match(/^\s*'([a-z0-9-]*calf[a-z0-9-]*)':\{/) || [])[1];
+  // a calf-named key in another table (e.g. a canonical-lift map) is not a bank entry
+  const isCalf = (bankKey && Object.prototype.hasOwnProperty.call(EXERCISE_BANK, bankKey)) || (/\{id:'/.test(l) && /name:'[^']*Calf/.test(l));
+  if (!isCalf) continue;
+  calfEntries++;
+  for (let j = i; j < lines.length && (j === i || !isEntryStart(lines[j])); j++) {
+    const t = lines[j];
+    if (/^\s*\/\//.test(t)) continue;           // citation comments are allowed to name the old claim
+    if (CLAIM.test(t)) fails.push(`[a] programs.js:${j + 1} calf entry carries an uncited fibre-type / volume-only / high-rep claim`);
+  }
+}
+// Fail closed on the population itself (SC-65): the line walk must agree with a second count
+// derived differently — every `name:'...Calf...'` in the whole source, whitespace (newlines
+// included) allowed after `name:`, so an entry the line walk cannot see is still counted here.
+// On main 2026-11-30 that is 22 (6 EXERCISE_BANK + 16 static); no other table names a calf lift.
+const nameCount = [...src.matchAll(/name:\s*'[^']*Calf[^']*'/g)].length;
+if (calfEntries !== nameCount || calfEntries === 0) fails.push(`[a] calf entity walk found ${calfEntries} entries but the source names ${nameCount} calf lifts — the walk lost or invented entries`);
+// Fibre-type wording anywhere else in either file (non-comment lines).
+for (const [file, text] of [['programs.js', src], ['tandem.html', readFileSync(resolve(here, '../tandem.html'), 'utf8')]]) {
+  text.split('\n').forEach((t, k) => { if (!/^\s*\/\//.test(t) && /slow\W?twitch/i.test(t)) fails.push(`[a] ${file}:${k + 1} carries a slow-twitch claim`); });
+}
 
 const e = EXERCISE_BANK['seated-calf-raise'];
 if (!e) {
