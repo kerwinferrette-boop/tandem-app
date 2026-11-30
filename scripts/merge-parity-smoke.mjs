@@ -28,7 +28,8 @@
  *   [R3] Allowlist hygiene, so an exception cannot rot into a blanket: every entry must name a real
  *        merge commit, must STILL be an offender (a stale entry fails, like the BUG-218 fallback
  *        baseline and the BUG-234 contradiction set), and must carry a non-empty reason.
- *   [R4] Canary — fail CLOSED. If git cannot be read, if zero merge commits are found, or if the
+ *   [R4] Canary — fail CLOSED. If git cannot be read, if the clone is SHALLOW at any depth (BUG-277:
+ *        a partial graph gives false allowlist verdicts), if zero merge commits are found, or if the
  *        allowlist is missing or unparseable, this FAILS rather than reporting a vacuous pass.
  *        Deleting the allowlist buys a red run, not a green one.
  *
@@ -74,6 +75,27 @@ try {
 }
 
 // ── the graph ────────────────────────────────────────────────────────────
+// SHALLOWNESS FIRST, whatever the merge count (BUG-277). A shallow clone is not only the depth-1 case
+// with zero merges: at a middling depth SOME merges are reachable while an allowlisted one sits on or
+// past the shallow boundary. Measured 2026-11-30 on `git clone --depth N file://…` at 7e13e92: depth 157
+// printed "9b7f0ee is allowlisted but is no longer an offender" (the merge is a grafted boundary commit,
+// so it has no parents to differ from), depth 100-156 printed "9b7f0ee… is not a commit in this
+// repository", and depth 158 PASSED on 62 of the 72 merges. Each is a verdict about a graph this clone
+// does not have, and the first two invite deleting valid allowlist entries, which would widen the gate.
+// So any shallow clone fails here, with the fix named, before a single allowlist or merge judgement.
+// No auto-deepen: a verify check does not fetch from the network or rewrite the clone it is checking.
+let shallow = false;
+try { shallow = git('rev-parse', '--is-shallow-repository').trim() === 'true'; } catch { /* old git: leave false */ }
+if (shallow) {
+  console.error('FAIL — this is a SHALLOW clone, so the commit graph this gate reads is incomplete.');
+  console.error('      This gate reads every merge against its parents\' trees; shallow history cuts some or all');
+  console.error('      of them off, so any allowlist or offender verdict here would describe the cut, not the repo.');
+  console.error('      In CI: give the checkout step `with: { fetch-depth: 0 }` (done for');
+  console.error('      .github/workflows/doctrine.yml on 2026-11-09). Locally: `git fetch --unshallow`.');
+  console.error('      Failing closed deliberately — a skip here would make this gate exist only on');
+  console.error('      machines that happen to have full history, which is the BUG-246 defect again.');
+  process.exit(1);
+}
 let merges;
 try {
   merges = git('rev-list', '--merges', 'HEAD').trim().split('\n').filter(Boolean);
@@ -82,23 +104,9 @@ try {
   process.exit(1);
 }
 if (!merges.length) {
-  // Distinguish the two causes, because the generic message cost a red main once.
-  // A SHALLOW clone (actions/checkout's default depth 1) has no commit graph at all,
-  // so this check cannot run — and must not pretend it did.
-  let shallow = false;
-  try { shallow = git('rev-parse', '--is-shallow-repository').trim() === 'true'; } catch { /* old git: leave false */ }
-  if (shallow) {
-    console.error('FAIL — this is a SHALLOW clone, so there is no commit graph to check.');
-    console.error('      This gate reads every merge against its parents\' trees; depth-1 history has none.');
-    console.error('      In CI: give the checkout step `with: { fetch-depth: 0 }` (done for');
-    console.error('      .github/workflows/doctrine.yml on 2026-11-09). Locally: `git fetch --unshallow`.');
-    console.error('      Failing closed deliberately — a skip here would make this gate exist only on');
-    console.error('      machines that happen to have full history, which is the BUG-246 defect again.');
-  } else {
-    console.error('FAIL — zero merge commits reachable from HEAD, and the clone is NOT shallow. Either this is');
-    console.error('      not the Tandem history or the graph read lost its target. Failing closed rather than');
-    console.error('      reporting a vacuous pass.');
-  }
+  console.error('FAIL — zero merge commits reachable from HEAD, and the clone is NOT shallow. Either this is');
+  console.error('      not the Tandem history or the graph read lost its target. Failing closed rather than');
+  console.error('      reporting a vacuous pass.');
   process.exit(1);
 }
 
