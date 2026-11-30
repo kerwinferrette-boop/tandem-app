@@ -8,14 +8,16 @@
 // seated (bent-knee) raises, while soleus growth did not differ.
 //
 // Four assertions, each must hold:
-//   [a] no non-comment line in programs.js carrying `why:'` matches /slow[- ]?twitch/i
+//   [a] no non-comment line in programs.js carrying `why:'` or `cues:[` matches
+//       /slow[- ]?twitch|responds? to volume|built with volume/i (the same uncited claim in
+//       its other spellings — the pre-ship council found more after the first sweep)
 //   [b] seated-calf-raise's why does not match /high reps|15.25/i and none of its cues
 //       matches /high reps/i
 //   [c] the seated-calf-raise SOURCE block — from the end of the previous bank entry (the
 //       last '},' before its key) up to the 'leg-press-calf-raise' key — carries
 //       PMC10753835 or 10.3389/fphys.2023.1272106. A citation on the neighbouring
 //       standing-calf-raise entry does NOT satisfy it.
-//   [d] seated-calf-raise's why says the standing calf raise stays the main calf builder
+//   [d] seated-calf-raise's why says standing raises are the priority
 //
 // Run: node scripts/calf-why-provenance-smoke.mjs   (exit 1 on any failure)
 // Test hook: CALF_WHY_SRC=<path> points every read at a copy (used to mutation-test).
@@ -34,8 +36,8 @@ const fails = [];
 // [a] every why line, comments excluded
 const offenders = src.split('\n')
   .map((l, i) => ({ l, n: i + 1 }))
-  .filter(({ l }) => !/^\s*\/\//.test(l) && l.includes("why:'") && /slow[- ]?twitch/i.test(l));
-for (const o of offenders) fails.push(`[a] programs.js:${o.n} why carries an uncited slow-twitch claim`);
+  .filter(({ l }) => !/^\s*\/\//.test(l) && (l.includes("why:'") || l.includes('cues:[')) && /slow[- ]?twitch|responds? to volume|built with volume/i.test(l));
+for (const o of offenders) fails.push(`[a] programs.js:${o.n} why/cue carries an uncited slow-twitch / volume-only calf claim`);
 
 const e = EXERCISE_BANK['seated-calf-raise'];
 if (!e) {
@@ -60,11 +62,11 @@ else {
   }
 }
 
-if (!/standing calf raise stays the main calf builder/i.test(why)) fails.push('[d] seated-calf-raise why does not say the standing calf raise stays the main calf builder');
+if (!/standing raises are the priority/i.test(why)) fails.push('[d] seated-calf-raise why does not say standing raises are the priority');
 
 if (fails.length) {
   for (const f of fails) console.error('FAIL ' + f);
   console.error(`calf why provenance smoke: ${fails.length} failure(s) across assertions [a]-[d]`);
   process.exit(1);
 }
-console.log('PASS calf why provenance: no slow-twitch claim, no high-rep claim on seated-calf-raise, Kinoshita 2023 cited on the entry, standing raise named the main builder (4/4)');
+console.log('PASS calf why provenance: no slow-twitch claim, no high-rep claim on seated-calf-raise, Kinoshita 2023 cited on the entry, standing raises named the priority (4/4)');

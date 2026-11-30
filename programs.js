@@ -1542,14 +1542,15 @@ const EXERCISE_BANK = {
     // PMC10753835. 12-wk within-subject MRI trial, n=14 untrained adults, 5x10 @70% 1RM twice weekly. Lateral
     // gastrocnemius +12.4% standing vs +1.7% seated, medial +9.2% vs +0.6%; seated gastrocnemius gains n.s.;
     // soleus +2.1% vs +2.9% (P=0.410, no difference). Replaces an uncited 'slow-twitch, best with 15-25 reps' claim.
-    why:'With the knee bent the gastrocnemius goes slack, so this raise works mainly the soleus underneath. In a 12-week trial it grew the gastrocnemius very little and grew the soleus about the same as standing raises did, so the standing calf raise stays the main calf builder and this one adds variety and soleus-focused work.',
+    // Single small trial in untrained adults: the why says so and calls standing raises the priority, not proven best.
+    why:'With the knee bent the gastrocnemius goes slack, so this raise works mainly the soleus underneath. In a small 12-week trial in untrained adults it grew the gastrocnemius very little and grew the soleus about the same as standing raises did, so standing raises are the priority and this one adds variety and soleus-focused work.',
     cues:['Pad just above the knee, not on the kneecap','Full stretch at the bottom','Rise to maximum height; pause one count']},
   'leg-press-calf-raise':{
     name:'Leg Press Calf Raise', videoId:null,
     muscleGroups:{primary:['gastrocnemius','calf'],secondary:['soleus']},
     emphasis:['lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
     why:'Allows very heavy plantarflexion loading with no spinal compression. Fixed platform provides consistent ROM. Useful when the standing calf raise machine is occupied.',
-    cues:['Only toes and ball of foot on the platform — heels hang off','Press to full plantarflexion (tiptoe position)','Lower until heels are below the platform level','High reps, slow tempo — calves are built with volume']},
+    cues:['Only toes and ball of foot on the platform — heels hang off','Press to full plantarflexion (tiptoe position)','Lower until heels are below the platform level','Slow, controlled tempo through the full range']},
   'single-leg-calf-raise':{
     name:'Single-Leg Calf Raise', videoId:null,
     muscleGroups:{primary:['gastrocnemius','calf'],secondary:['soleus']},
@@ -4519,7 +4520,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'High-rep leg extensions at short rest are metabolically brutal. VMO isolation — the teardrop quad that shows composition change first.',
                cues:['Pad at base of shin, not on foot.','Full extension, 1-sec squeeze at top.','Slow controlled return. No crashing.']},
               {id:'fb-calf1', name:'Standing Calf Raise', badge:'isolation', sets:3, w:160, r:20, rest:45, compound:false,
-               why:'Calves respond to volume. High reps, short rest, full range. The stretch at the bottom is mandatory.',
+               why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Short rest, full range. The stretch at the bottom is mandatory.',
                cues:['Full hang at bottom, 1-sec pause. Full rise at top, 1-sec pause.','No bouncing. Own every inch of the range.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
@@ -4666,7 +4667,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Seated leg curl places the hamstring at a stretched starting length — greater hypertrophy signal than lying curl alone. This completes the hamstring picture: RDL covers the hip-extension function, seated curl covers the knee-flexion function from a lengthened position.',
                cues:['Sit upright. Back against pad.','Full extension at start — earn the stretch.','3-sec eccentric. This is the growth signal.','Do not let hips lift off seat — that is the glute stealing the work.']},
               {id:'bm-calf1',name:'Standing Calf Raise', badge:'isolation', sets:4, w:170, r:20, rest:45, compound:false,
-               why:'Straight-knee calf raises keep the gastrocnemius long, and in a 12-week trial (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Work through the full range to keep that stretch.',
+               why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Work through the full range to keep that stretch.',
                cues:['Full hang at bottom, 1-sec pause. Full rise at top, 1-sec pause.','Alternate toe angles across sets for full development.']},
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
@@ -4887,7 +4888,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Unilateral work at its finest. Each leg works independently — catches imbalances. The balance demand recruits stabilizers that bilateral movements miss. Per-leg, the stimulus matches a heavy squat.',
                cues:['Rear foot elevated, laces down.','Front foot far enough for vertical shin at bottom.','Descend straight down — elevator, not lean.']},
               {id:'tr-calf',  name:'Standing Calf Raise', badge:'isolation', sets:3, w:160, r:20, rest:60, compound:false,
-               why:'Straight-knee calf raises keep the gastrocnemius long, and in a 12-week trial (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Full range, paired with split squats to keep heart rate elevated.',
+               why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Full range, paired with split squats to keep heart rate elevated.',
                cues:['Full hang at bottom, 1-sec pause.','Full rise at top, 1-sec pause.','No bouncing. Own every inch of the range.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
@@ -5738,7 +5739,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Knee flexion hits the short head of bicep femoris that RDL barely touches.',
                cues:['Hips pressed into pad. Full extension every rep.','3-sec eccentric.']},
               {id:'bmf-calf1', name:'Standing Calf Raise', badge:'isolation', sets:4, w:70, r:20, rest:45, compound:false,
-               why:'Calves respond to volume. High reps, short rest, full range.',
+               why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Short rest, full range.',
                cues:['Full hang at bottom, pause. Full rise at top, pause.']},
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
@@ -5959,7 +5960,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Front-loaded squat forces upright torso — superior quad activation.',
                cues:['Hold DB at chest. Elbows inside knees. Below parallel. Drive through full foot.']},
               {id:'trf-calf', name:'Standing Calf Raise', badge:'isolation', sets:3, w:70, r:20, rest:60, compound:false,
-               why:'Calves respond to volume. Paired with squats to keep HR elevated.',
+               why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Paired with squats to keep HR elevated.',
                cues:['Full hang at bottom. Full rise at top. Pause at both ends.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
