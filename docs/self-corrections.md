@@ -2207,3 +2207,209 @@ under test.
 > the primary tree. Only a committed sha can be cited as gated, and the citation names that sha.
 
 **Enforced by:** judgment — not mechanically checkable.
+
+## SC-68 — I measured which exercise the engine picks, never the weight the app shows for it
+
+**What happened (2026-11-24, scheduled Builder, BUG-279).** Banking 'Single-Leg Curl' so the
+female fallback library's name would resolve, I measured selection carefully: week-1 snapshot
+byte-identical, 3150 of 25200 rotation programs changed, every displaced lift named. I reported
+the change as "zero risk beyond a sixth leg-curl variant". The pre-ship council's Contrarian found
+what I never looked at: `tandem.html`'s `ACCESSORY_ALIASES` already maps 'Single-Leg Curl' to
+'Leg Curl', so `getWeekTarget()` gives it 0.45 x the user's Romanian Deadlift 1RM, a two-leg load
+on a one-leg lift. Banking the name moves that load from a fallback nobody reaches into 630 normal
+programs. Correcting it is a 1RM-to-load coefficient, forbidden scope, so the change is held on a
+branch for Kerwin instead of shipped.
+
+**The gap.** I searched for the name in `programs.js` (where I was editing) and treated "which lifts
+are selected" as the whole user-visible effect. The load a lift is shown with is computed in the
+OTHER file, keyed by the same name string. A name-keyed lookup in a second file is a reader I never
+enumerated.
+
+The independent verifier found a second half I missed the same way: my diff compared each program's
+exercise NAMES only, so I wrote "the only exercises displaced are the five leg-curl variants" while
+144 set counts on OTHER exercises changed (maintenance, full_gym, 4-6 days, weeks 17-21; e.g. Romanian
+Deadlift 4 -> 5 sets) because the rotation shift moved the volume budget. It also found the new lift's
+seed load (70 lb male / 40 lb female) exceeds the two-leg Lying Leg Curl's curated 60 / 30.
+
+> **THE RULE — SC-68.** Before banking, renaming or newly surfacing an exercise, grep its exact name
+> string in BOTH `programs.js` and `tandem.html` (and `scripts/`) and list every hit by function.
+> For each name-keyed table (aliases, load factors, set counts, swap lists), state what the user
+> will SEE for that lift once it is reachable: sets, reps, rest AND the prescribed weight. A
+> selection sweep is half the measurement; the prescribed load is the other half. And a program
+> diff compares every field of every exercise, never names alone.
+
+**Enforced by:** judgment — not mechanically checkable. The pre-ship council caught it this time;
+put "what weight will the user see?" in every verifier and council brief for an exercise change.
+
+## SC-69 — I set a tracker row's Evidence property to my own note and erased the ingestion evidence it held
+
+**What happened (2026-11-26, scheduled Builder).** Parking the `v-bar-lat-pulldown` ingestion row, I
+called `notion-update-page update_properties` with `Evidence` set to a two-line "not built" note. A
+property write REPLACES the value; it does not append. The row's Evidence held the full Lu et al.
+2026 citation, the per-muscle effect sizes, the triceps-instability caveat and the Buonsenso
+tension note. I noticed in the next step and restored it verbatim from the fetch I had made
+moments before, with my note prepended.
+
+**The mechanism.** I treated a property update like a comment: "add what I did". It overwrites the
+whole field, and the fetch in my context was the only copy outside the corpus page.
+
+> **THE RULE — SC-69.** Before writing a TEXT property on a tracker row that already has a value
+> (Evidence, Finding, Code Fix, Resolved In, Question for Kerwin), fetch it in the same turn and write
+> `<new note> + <the existing value verbatim>`, unless the point of the write is to replace a value
+> that is now false, and then say so in the new text. Never set a text property from your note alone.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-70 — SC-60 inside my own retry: I fixed the claims the verifier named and swept no further, then wrote "all" in the commit
+
+**What happened (2026-11-26, scheduled Builder, BUG-283).** The first independent verifier FAILed
+attempt 1 because the guard matched "EMG" by spelling, so "Greatest glute activation of any
+exercise" survived on tr-hip / trf-hip. In attempt 2 (da9943c) I fixed exactly the five entries
+the verifier had listed and wrote "removed on all hip-thrust entries" and "each now states only
+the position it trains". The second verifier found 12 Hip Thrust entries in the static
+libraries. bmf-hip2 still said "no squat achieves it" (the same claim without the word
+"deadlift"), and three of my edited entries still carried other uncited superlatives ("most
+powerful position", "burns the most calories"). fbf-hip was edited but left out of the list.
+
+**The mechanism.** I treated the verifier's list of instances as the full set. It was a sample
+the verifier happened to find. I then wrote a universal ("all", "only") that I had not checked
+with a query that could prove it. SC-60 again: a sweep keyed on the spellings I already had.
+
+> **THE RULE — SC-70.** Before writing "all", "every", "only" or "none" in a commit body or tracker
+> row, run the query that would show a counter-example (here: every entry whose name or id is the
+> subject, `grep -n "Hip Thrust\|-hip" programs.js`, then read each why) and paste the count it
+> returns. A verifier's list of failures is a lower bound, never the population.
+
+**Correction to da9943c's body, recorded here because that sha is cited by a gate run and is
+not amended:** the doubtful hip-extension claim was NOT removed from every Hip Thrust entry
+(bmf-hip2 keeps "no squat achieves it"). The edited entries do NOT state only the position they
+train: hip-thrust keeps "most powerful position", and tr-hip / trf-hip keep "burns the most
+calories". The entries actually edited were hip-thrust, bm-hip, bmf-hip, fbf-hip, tr-hip and
+trf-hip. BUG-283 is Needs Human after 2 attempts (safety.max_fix_attempts_per_story).
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-71 — I let a verifier write its gate log into my baseline's filename, then read the overwritten file as my baseline
+
+**What I believed.** That `scratchpad/verify.log` held my own baseline `npm run verify` of 6a673ca,
+so its "1/89 CHECK(S) FAILED" (BUG-246 merge parity) was a baseline red on main.
+
+**What was true.** I pointed the independent verifier at the same scratchpad directory and did not
+name its output files. It wrote its own candidate run to `verify.log`, overwriting mine. The FAIL I
+read belonged to the verifier's first run, which overlapped its own `git worktree add/remove`. Two
+facts give it away: the file had no merge-parity section output, and merge parity passed both when
+run alone on the baseline sha and on the verifier's clean second run ("ALL 89 CHECKS PASS"). My
+real baseline verify result for 6a673ca is therefore LOST and cannot be reported.
+
+**The gap.** Two concurrent jobs shared one output directory with a common default filename, and I
+never checked who wrote the file before believing it (SC-30's "prove the harness reached it"
+applied to a log file).
+
+**THE RULE — SC-71.** Every gate run whose output I will cite writes to a file name that is unique
+to its job, for example `<job>-<sha>-verify.log`. When I delegate a gate run, I name the exact output
+path in the brief and forbid the shared defaults. Before citing a log, check that its first lines
+name the sha/worktree I expect.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-72 — SC-51 again: I built BUG-165 from the Bug Log prompt without reading the story that already held the answer, then attributed a residual to a function I never measured
+
+**What happened (2026-11-28, scheduled Builder, BUG-165).** I read the Bug Log row's Claude Code
+Prompt, measured the clash count myself (370), and built two fix attempts for the 3-day Legs day.
+Both failed the gates (attempt 1: BUG-231's 6-set ceiling; attempt 2: D8's Maintenance MAV cap and 7
+other checks). Only then did I read the linked tracker story. Its 2026-10-26 Evidence already said
+the 3-day Legs clash is structurally unavoidable without dropping a compound (all candidates are
+hinge or squat), that the injury residual is the generator's bank coverage under the injury filter
+and NOT `pruneInjuries()` (which only deletes), and that the open question is a doctrine ruling for
+Kerwin. Meanwhile I had written "the remaining 160 come from pruneInjuries()" into the smoke's
+comments, DOCTRINE.md, a commit and a draft decision card, without measuring it. Measuring it
+(`buildDynamicProgram()` alone, same injury inputs, no prune: 200 clashing days) proved it false.
+All of this stayed on a branch; nothing false reached main. Corrected on the branch in e53d885.
+
+**The mechanism.** The Bug Log prompt is the TPM's scope-lock; the story's Evidence is where a prior
+cycle's measurements live. I treated the prompt as the whole record. And I named a cause from the
+prompt's own list of suspects instead of running the A/B that separates them.
+
+> **THE RULE — SC-72 (tightens SC-51).** Before the first edit on any row, read BOTH the Bug Log row
+> AND every linked User Story's Evidence, newest first, and say in the cycle log what the latest
+> Evidence entry concluded. Before writing which code path causes a residual, run the A/B that
+> removes that path and show the number moves.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-73 — Replacing a fixed sleep with a "finished" signal made one read EARLIER than before, and I called the change "unchanged"
+
+**What happened (2026-11-28, scheduled Builder, BUG-284).** I replaced `click + 300 ms` with waits on
+positive signals (stored id minted; error toast). For [S7] the toast arrives in a few ms, so the read
+moved from ~300 ms to ~5 ms after the click. The independent verifier proved a mint landing 50 ms
+after the toast was caught by the old script and missed by mine. My commit body also said "what any
+assertion concludes is unchanged"; [S7] had in fact become stricter (it now requires the toast).
+Both were found before the push; the shipped commit 804e4eb adds a 500 ms settle after every
+signal and states the change in strictness.
+
+**The mechanism.** A signal proves an action reached its end, not that nothing happens after it. I
+reasoned only about the "too early" failure the bug named and never asked whether any read moved
+earlier. And "unchanged" was a universal I did not check (SC-70's shape).
+
+> **THE RULE — SC-73.** When a sleep is replaced by a signal wait, every read must be no earlier
+> than the old read (signal + settle), unless a mutation proves a late effect is still caught.
+> Never write "unchanged" about an assertion's meaning without listing what now passes or fails
+> differently.
+
+**Enforced by:** judgment, not mechanically checkable. This cycle's late-mint mutation is the test
+shape: inject an effect just after the signal and confirm the gate still goes red.
+
+## SC-74 — SC-70 a day later: I wrote "every count or absence read waits" after changing one helper, without listing the reads
+
+**What happened (2026-11-29, scheduled Builder, BUG-285).** I put the quiescence wait inside the
+shared `settle()` helper and wrote in 4b11c71's body that "each count or absence read first waits
+until both are empty". [S5] does not call `settle()`: it reads straight after a direct
+`startOrResumeSession()` call, as it did in 804e4eb. The independent verifier found it. A
+mutation that defers a mint only after [S5]'s call proved the gap: 4b11c71 caught it only through
+a leak into [S6], and 501295b now catches it at [S5].
+
+**The mechanism.** I counted the change at the helper and stated the result at the call sites.
+"Every read" was a claim about the call sites, and I never enumerated them (SC-70's shape, aimed
+at the call sites of my own helper instead of at a verifier's list).
+
+> **THE RULE — SC-74.** Before writing that "every X now does Y" because a shared helper changed,
+> list every X (here, every `page.evaluate` read that a check() consumes) and name the ones that do
+> not go through the helper. A helper's change covers only its callers.
+
+**Enforced by:** judgment, not mechanically checkable. The verifier's "try another value of the
+axis" step caught it; keep that step.
+
+## SC-75 — SC-70 a third time: my sibling sweep was cut off by `| head`, and I wrote a leftover count into a commit body from it
+
+**What happened (2026-11-30, scheduled Builder, BUG-287).** The row's step 1 ordered a claim-level
+sibling sweep for /slow[- ]?twitch/i and /high reps/i. I ran `grep -niE "high reps" programs.js
+tandem.html | head`, which stopped at 10 lines, and searched only those two spellings. I then wrote
+into 16cb834's body that exactly two leftovers remained (a leg-press cue and fb-calf1's why). The
+pre-ship council (three of five advisors said DO NOT SHIP) flagged that the app would contradict itself
+on screen. The query that shows the population, `grep -nE "slow[- ]?twitch|responds? to volume|built with
+volume"`, returned **7** calf lines on main, not 3 + 2: bmf-calf1 and trf-calf were never seen. Fixed
+before push in cd96369; nothing false reached main.
+
+**The mechanism.** A truncating pipe on a population query, plus a sweep keyed on the spellings the
+prompt handed me instead of on the claim ("calves only grow from volume"). The count I wrote was the
+size of my view, not of the set.
+
+> **THE RULE — SC-75 (tightens SC-70).** A sweep whose result I will state as a count is never piped
+> through `head`/`tail`; print the count (`grep -c` or `| wc -l`) alongside the lines. Key it on the
+> CLAIM, with every spelling I can name for it (here: slow-twitch, respond(s) to volume, built with
+> volume, high reps), and say which spellings were searched when I report the number.
+
+**Enforced by:** for this claim, mechanically — `scripts/calf-why-provenance-smoke.mjs` [a] covers
+why AND cue lines and all four spellings, proven red by mutations Ma2/Ma3 in cd96369. In general,
+judgment — not mechanically checkable.
+
+**Addendum, same day — SC-75's own population number was wrong.** The independent verifier on cd96369
+found five MORE lines carrying the same claim in other words ("High volume is the only stimulus it
+responds to" x2, "volume is what calves respond to" x2, "build calves with controlled volume"). The
+"7 lines" written above and in cd96369's body was again a spelling-keyed grep, i.e. the exact failure
+this entry names. The real population, enumerated by ENTITY (every calf entry's why and cues: 22
+entries, 6 bank + 16 static), was 13 claim lines on main. I also first wrote a floor of 29 calf
+entries from a Python walk that counted each bank entry twice (key line and name line) — SC-65's trap;
+the committed guard instead cross-checks its line walk against a newline-tolerant `name:` count.
+**Tightened rule:** a sweep for a claim enumerates the ENTITIES the claim can live on and reads each
+one; a regex over spellings is a guard, never the population.
