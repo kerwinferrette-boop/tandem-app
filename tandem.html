@@ -4,6 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Tandem — Your Training Partner</title>
+<!-- Installable web app (2026-11-30). Without these, iOS "Add to Home Screen" makes a plain
+     Safari bookmark: it shares Safari's storage, so Safari's 7-day cap on script-writable
+     storage for unvisited sites wipes the saved login — Dani was signed out after 11 days
+     away. Opened as a standalone web app, the icon gets its own storage whose day counter
+     only runs on days it is used. The manifest sets scope "/" explicitly: it lives in
+     public/, and a scope left to default would be /public/, which excludes the app itself.
+     Status bar is "black", not "black-translucent": the page has no viewport-fit=cover, so
+     a translucent bar would draw over the top of every view.
+     Guarded by scripts/pwa-install-smoke.mjs. -->
+<link rel="manifest" href="public/manifest.webmanifest">
+<meta name="theme-color" content="#0E0C0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tandem">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="public/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="public/icons/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
