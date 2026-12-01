@@ -11723,8 +11723,12 @@ async function saveProfileName() {
   const name = (input?.value || '').trim().slice(0, PROFILE_NAME_MAX);
   if (!name) { showToast('Enter a name'); return; }
   if (!currentUser) { showToast('Sign in to change your name'); return; }
-  const { error } = await sb.from('users').upsert({ id: currentUser.id, name }, { onConflict: 'id' });
-  if (error) { showToast('Could not save name'); return; }
+  // users.email is NOT NULL with no default: an upsert of {id, name} is INSERT ... ON CONFLICT,
+  // and Postgres rejects the partial INSERT row (23502) before the conflict resolves, even though
+  // the row exists (prod postgres_logs, 2026-11-30). Editing an existing row is an UPDATE.
+  // .select('id') makes a 0-row update (no users row yet) visible instead of a silent success.
+  const { data: saved, error } = await sb.from('users').update({ name }).eq('id', currentUser.id).select('id');
+  if (error || !saved?.length) { showToast('Could not save name'); return; }
   if (dashboardData.userTargets) dashboardData.userTargets.name = name;
   else dashboardData.userTargets = { name };
   // Home scoreboard reads the cached leaderboard row FIRST — patch that one in-memory row.
@@ -11762,7 +11766,9 @@ function saveProfileStats() {
     // BUG-194 (a): current_weight_lbs was MISSING from this payload, so an edited
     // current weight never reached the cloud — lost on a new device, and the
     // 7-day trend and weightDeltaLbs desynced from what Settings displayed.
-    sb.from('users').upsert({ id: currentUser.id, current_weight_lbs: weight || null, goal_weight_lbs: goalWeight || null, height_inches: totalInches || null }, { onConflict: 'id' });
+    // UPDATE, not upsert: a partial upsert fails users.email NOT NULL (see saveProfileName).
+    sb.from('users').update({ current_weight_lbs: weight || null, goal_weight_lbs: goalWeight || null, height_inches: totalInches || null }).eq('id', currentUser.id)
+      .then(({ error }) => { if (error) showToast('Could not save stats to the cloud'); });
   }
   showToast('Stats saved');
   renderGoalWeightConflict();
@@ -11779,14 +11785,15 @@ function saveProfileNutrition() {
   profile.carbs = carbs; profile.fat = fat;
   LS.set('tandem_profile', profile);
   if (currentUser) {
-    sb.from('users').upsert({
-      id: currentUser.id,
+    // UPDATE, not upsert: a partial upsert fails users.email NOT NULL (see saveProfileName).
+    sb.from('users').update({
       daily_calories_target: calories || null,
       daily_protein_target_g: protein || null,
       daily_water_target_oz: water || null,
       daily_carbs_target_g: carbs || null,
       daily_fat_target_g: fat || null
-    }, { onConflict: 'id' });
+    }).eq('id', currentUser.id)
+      .then(({ error }) => { if (error) showToast('Could not save nutrition targets to the cloud'); });
   }
   showToast('Nutrition targets saved');
 }
@@ -11869,13 +11876,14 @@ function saveProfileAvatar() {
   profile.avatarStyle = profileState.avatarStyle || 'illustrated';
   LS.set('tandem_profile', profile);
   if (currentUser) {
-    sb.from('users').upsert({
-      id: currentUser.id,
+    // UPDATE, not upsert: a partial upsert fails users.email NOT NULL (see saveProfileName).
+    sb.from('users').update({
       avatar_gender: profile.gender,
       avatar_skin_tone: profile.skinTone,
       avatar_body_type: profile.bodyType,
       avatar_hair_style: profile.hair
-    }, { onConflict: 'id' });
+    }).eq('id', currentUser.id)
+      .then(({ error }) => { if (error) showToast('Could not save avatar to the cloud'); });
   }
   showToast('Avatar saved');
 }
