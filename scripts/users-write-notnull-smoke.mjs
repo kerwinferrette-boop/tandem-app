@@ -20,8 +20,10 @@
  *        A partial edit of an existing row must use .update(...).eq('id', ...) instead.
  *   [U2] exactly ONE users upsert site exists (onboarding's full-row write). A new one must be
  *        reviewed and enumerated here before it ships.
- *   [U3] every users .update(...) result is observed — awaited into an error check or chained to
- *        .then — never fired and forgotten, so a failed write cannot toast success in silence.
+ *   [U3] every users .update(...) chains .select(...) and reads BOTH the error and the row count — a
+ *        0-row UPDATE returns no error, so an error-only check still toasts success over a no-op.
+ *        (Council 2026-12-01: 3 of 5 advisors + the independent verifier found the error-only form.)
+ *   [U4] the [U3] allowlist has no stale entries.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -57,14 +59,25 @@ check('[U1]', partial.length === 0,
 check('[U2]', upserts.length === 1, `exactly 1 users upsert site (found ${upserts.length})`);
 
 const updates = [...code.matchAll(/from\('users'\)\s*\.update\(/g)].map(m => m.index);
-const unobserved = updates.filter(i => {
-  const before = code.slice(Math.max(0, i - 40), i);
-  const stmtEnd = code.indexOf(';', i);
-  const stmt = code.slice(i, stmtEnd);
-  return !/await\s+sb\.$/.test(before) && !/\.then\(/.test(stmt);
-}).map(i => code.slice(i, i + 70).replace(/\s+/g, ' '));
-check('[U3]', unobserved.length === 0,
-  `every users .update() is awaited or .then-observed (${updates.length} sites; unobserved: ${unobserved.length}${unobserved.length ? ' -> ' + unobserved.join(' | ') : ''})`);
+// An UPDATE matching 0 rows resolves with NO error, so reading `error` alone cannot tell a write from
+// a no-op. Every users .update() must chain .select(...) and read BOTH the error and the row count.
+// ALLOWLIST (reason required per entry): computeCalibration1RMs() — calibration is forbidden scope for
+// the unattended loop (loop-config safety.forbidden); its ignored-result update is parked for Kerwin,
+// not silently approved. Removing it from this list requires fixing that call in the same commit.
+const ALLOW_FN = ['computeCalibration1RMs'];
+const enclosingFn = i => { const m = [...code.slice(0, i).matchAll(/function\s+(\w+)\s*\(/g)].pop(); return m ? m[1] : ''; };
+const unchecked = [], allowed = [];
+for (const i of updates) {
+  const stmt = code.slice(i, code.indexOf(';', i));
+  const ok = /\.select\(/.test(stmt) && /error/.test(stmt) && /\.length/.test(stmt)
+    || /\.select\(/.test(stmt) && (() => { const after = code.slice(i, i + 400); return /if \(error \|\| !\w+\?\.length\)/.test(after); })();
+  if (ok) continue;
+  if (ALLOW_FN.includes(enclosingFn(i))) { allowed.push(enclosingFn(i)); continue; }
+  unchecked.push(code.slice(i, i + 70).replace(/\s+/g, ' '));
+}
+check('[U3]', unchecked.length === 0,
+  `every users .update() chains .select and reads error AND row count (${updates.length} sites; allowlisted: ${allowed.join(',') || 'none'}; unchecked: ${unchecked.length}${unchecked.length ? ' -> ' + unchecked.join(' | ') : ''})`);
+check('[U4]', allowed.length === ALLOW_FN.length, `every allowlisted function still has its users update (stale allowlist entries: ${ALLOW_FN.length - allowed.length})`);
 
 if (fails.length) { console.log(`\nusers-write NOT NULL smoke FAILED: ${fails.join(' ')}`); process.exit(1); }
 console.log('\nusers-write NOT NULL smoke: all assertions hold');

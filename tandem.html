@@ -11768,7 +11768,7 @@ function saveProfileStats() {
     // 7-day trend and weightDeltaLbs desynced from what Settings displayed.
     // UPDATE, not upsert: a partial upsert fails users.email NOT NULL (see saveProfileName).
     sb.from('users').update({ current_weight_lbs: weight || null, goal_weight_lbs: goalWeight || null, height_inches: totalInches || null }).eq('id', currentUser.id)
-      .then(({ error }) => { if (error) showToast('Could not save stats to the cloud'); });
+      .select('id').then(({ data, error }) => { if (error || !data?.length) showToast('Could not save stats to the cloud — try again'); });
   }
   showToast('Stats saved');
   renderGoalWeightConflict();
@@ -11793,7 +11793,7 @@ function saveProfileNutrition() {
       daily_carbs_target_g: carbs || null,
       daily_fat_target_g: fat || null
     }).eq('id', currentUser.id)
-      .then(({ error }) => { if (error) showToast('Could not save nutrition targets to the cloud'); });
+      .select('id').then(({ data, error }) => { if (error || !data?.length) showToast('Could not save nutrition targets to the cloud — try again'); });
   }
   showToast('Nutrition targets saved');
 }
@@ -11883,7 +11883,7 @@ function saveProfileAvatar() {
       avatar_body_type: profile.bodyType,
       avatar_hair_style: profile.hair
     }).eq('id', currentUser.id)
-      .then(({ error }) => { if (error) showToast('Could not save avatar to the cloud'); });
+      .select('id').then(({ data, error }) => { if (error || !data?.length) showToast('Could not save avatar to the cloud — try again'); });
   }
   showToast('Avatar saved');
 }
