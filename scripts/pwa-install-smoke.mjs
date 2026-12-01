@@ -20,6 +20,8 @@
 //   [P6] the Netlify build copies public/ into the publish dir, so /public/... is served
 //   [P7] the status bar is not black-translucent while the page lacks viewport-fit=cover
 //        (a translucent bar would draw over the top of every view)
+//   [P8] netlify.toml sets Content-Type application/manifest+json on the manifest's served path —
+//        Netlify does not map .webmanifest and served it as application/octet-stream (live, db9c5b2)
 //
 // Run: node scripts/pwa-install-smoke.mjs
 
@@ -107,6 +109,13 @@ ok(publish && new RegExp(`cp -r public ${publish}/`).test(command), `[P6] netlif
 const barStyle = meta('apple-mobile-web-app-status-bar-style');
 const coverFit = /viewport-fit\s*=\s*cover/.test(meta('viewport') || '');
 ok(!(barStyle === 'black-translucent' && !coverFit), '[P7] black-translucent status bar without viewport-fit=cover draws over every view');
+
+// [P8]
+const servedManifest = manifestUrl ? new URL(manifestUrl).pathname : null;
+const headerBlocks = toml.split(/^\s*\[\[headers\]\]\s*$/m).slice(1);
+const manifestBlock = headerBlocks.find((b) => (b.match(/^\s*for\s*=\s*"([^"]+)"/m) || [])[1] === servedManifest);
+ok(manifestBlock && /^\s*Content-Type\s*=\s*"application\/manifest\+json"/m.test(manifestBlock),
+  `[P8] netlify.toml has no Content-Type = "application/manifest+json" header for ${servedManifest}`);
 
 if (fails.length) {
   console.error(`pwa-install-smoke: ${fails.length} FAILURE(S)`);
