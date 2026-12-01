@@ -2413,3 +2413,24 @@ entries from a Python walk that counted each bank entry twice (key line and name
 the committed guard instead cross-checks its line walk against a newline-tolerant `name:` count.
 **Tightened rule:** a sweep for a claim enumerates the ENTITIES the claim can live on and reads each
 one; a regex over spellings is a guard, never the population.
+
+## SC-76 — I ran the scheduled cycle's fix stage before the outcome gate the OUTCOME RULE puts first
+
+**What happened (2026-12-01, scheduled Builder cycle).** loop-config's OUTCOME RULE §1 says
+`npm run outcome` runs EVERY cycle, FIRST, before any file is opened. I ran preflight, the autonomy
+probe and the ledger/Bug Log pulls, then went straight into reproducing and fixing the in-app report
+(users partial-upsert, shipped in 10ba0ab). I only noticed the outcome gate had never run while
+writing the Goal Record entry, and ran it then. It failed closed (`SUPABASE_SERVICE_ROLE_KEY` unset,
+the long-standing container gap), so the cycle's outcome numbers are NOT COMPUTED, not green.
+
+**The mechanism.** The /loop prompt's PRE-FLIGHT paragraph lists preflight + probe and does not name
+the outcome gate; I took the prompt's ordered list as the whole start-of-cycle sequence instead of
+the loop-config section the same prompt says outranks it. The fix path then pulled me forward.
+
+> **THE RULE — SC-76.** A cycle's opening sequence is preflight, autonomy probe, THEN
+> `npm run outcome` — before any tracker query or file read. If it fails closed, write
+> "outcome gate: NOT COMPUTED (<reason>)" as the first line of the cycle's Goal Record entry. A
+> summary of the prompt is not the policy; when the two list different first steps, run the union.
+
+**Enforced by:** judgment — not mechanically checkable. Nothing gates the order of steps inside a
+cycle; `scripts/preflight.mjs` could print a reminder line, but a reminder is not a gate.
