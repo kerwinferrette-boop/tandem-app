@@ -626,6 +626,35 @@ const EXERCISE_BANK = {
     emphasis:['shoulders','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:null,
     why:'Dumbbell overhead pressing allows each shoulder to move in its natural arc rather than locked in a barbell path — critical for lifters with shoulder asymmetries or impingement history. Unilateral DB press identifies side-to-side deficits.',
     cues:['Neutral or pronated grip — pronated is standard','Slight forward lean from hip','Press up to full extension without shrugging','Lower to 90° at elbows — do not go below parallel']},
+  'band-overhead-press':{
+    // BUG-236 (2026-12-02, exercise-science-research pass, Kerwin ruling bug236_home_shoulder =
+    // research_a_home_compound, Decision Queue 2026-10-12). Home tier had ZERO anterior_delt-
+    // primary compounds, so the FOCUS_SLOTS chest/push slot 1 [anterior_delt, lateral_delt,
+    // compound] dropped silently at tier 'home' (D18 fallback's only candidate, Push-Up, was
+    // already used by slot 0). Same movement pattern and muscle tags as db-shoulder-press above
+    // (one rule, one home for the vertical-press mapping), band equipment.
+    // Pattern -> anterior deltoid: Saeterbakken AH & Fimland MS, "Effects of body position and
+    // loading modality on muscle activity and strength in shoulder presses," J Strength Cond
+    // Res 2013, PMID 23096062 (front, side and rear deltoid measured during the press; the
+    // abstract does NOT name a single prime mover, so the anterior_delt + lateral_delt tags are
+    // carried from db-shoulder-press, not from this paper; read via the PubMed abstract only).
+    // Elastic vs dumbbell activation at matched effort: Andersen LL et al., Phys Ther 2010;90:
+    // 538-549, DOI 10.2522/ptj.20090167 — prime-mover EMG not different between elastic tubing
+    // and dumbbells at 3RM (lateral raise, wrist extension, external rotation — NOT a press).
+    // Strength-outcome equivalence: Lopes JSS et al., SAGE Open Medicine 2019, DOI
+    // 10.1177/2050312119831116 — the same strength-only citation every other band-* entry uses.
+    // EQUIPMENT-SUBSTITUTION CAVEAT, stated and not glossed: no study read for this entry compares
+    // a band overhead press with the dumbbell version. PMID 41944385 (kettlebell/dumbbell/elastic
+    // overhead pressing, sEMG, n=20) appears to, but its per-muscle results were NOT readable
+    // here (pubmed/doi hosts blocked) — UNVERIFIED, not cited for any number. Pike Push-Up was
+    // the other candidate; no primary EMG source for it was found, so it was not banked.
+    // oneRmFactor null: band tension is not expressible in pounds (band-row/band-lat-pulldown
+    // precedent); a logged band press falls through getWeekTarget() exactly like Band Row.
+    name:'Band Overhead Press', videoId:null,
+    muscleGroups:{primary:['anterior_delt','lateral_delt'],secondary:['tricep']},
+    emphasis:['shoulders','push','upper_body'], equipment:'band', tier:'home', category:'compound', oneRmFactor:null,
+    why:'The overhead press for home training. Standing on a band and pressing it overhead trains the same vertical-press pattern as the dumbbell shoulder press, with the shoulder muscles, front head included, driving the press (Saeterbakken & Fimland, 2013). Resistance scales with band choice, and elastic resistance has produced strength gains similar to free weights in a meta-analysis of training studies (Lopes et al., 2019). No study has compared a band press with the dumbbell version directly, so treat this as the home overhead press, not an exact swap for it.',
+    cues:['Stand on the middle of the band, feet about shoulder-width apart','Start with the hands at shoulder height, palms forward, elbows under the wrists','Press straight up until the arms are fully extended overhead, without shrugging','Brace the core and keep the ribs down so the lower back does not arch','Lower under control back to shoulder height; the band still resists on the way down']},
   'push-press':{
     name:'Push Press', videoId:null,
     muscleGroups:{primary:['anterior_delt','lateral_delt'],secondary:['tricep','quad','glute_max','upper_trap']},
@@ -1931,7 +1960,8 @@ const MOVEMENT_FAMILIES = {
   // ── VERTICAL PUSH ────────────────────────────────────
   'overhead-press':{ label:'Overhead Press', pattern:'vertical_push', canonicalLift:'Barbell Overhead Press',
     variants:['barbell-ohp','db-shoulder-press','seated-db-shoulder-press','alternating-db-shoulder-press',
-              'arnold-press','z-press','push-press','machine-shoulder-press','smith-machine-shoulder-press']},
+              'arnold-press','z-press','push-press','machine-shoulder-press','smith-machine-shoulder-press',
+              'band-overhead-press']},  // BUG-236: home-tier vertical press
   'landmine-press':{ label:'Landmine Press', pattern:'vertical_push', canonicalLift:null,   // G5
     variants:['landmine-press']},
 

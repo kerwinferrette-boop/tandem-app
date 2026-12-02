@@ -9,6 +9,7 @@
 //       only on an INCREASE. It does NOT assert zero: D18's fallback is allowed, only unnoticed
 //       growth is not. A decrease prints a note (tighten the baseline) but does not fail.
 // Slot -> exercise mapping is read from the id getSingleDay stamps (`oneoff-<focus>-<slotIdx>`).
+//   [d] (BUG-236) a slot that returns NO exercise fails unconditionally, whatever RECORDED_FALLBACKS says.
 // Scripts + bank READS only: no generator change, no bank addition. PROGRAMS_JS overrides the
 // file under test so a mutation test runs on a COPY, never on the working tree (SC-40).
 import fs from 'fs'; import vm from 'vm'; import { fileURLToPath } from 'url'; import path from 'path';
@@ -23,11 +24,16 @@ const SLOTS = ctx.__s; const RUNS = 15; const TIERS = ['home', 'hotel_gym', 'ful
 // RECORDED BASELINE — measured 2026-10-09 at origin/main 7b3cc3a by running this script with an
 // empty baseline. Key "tier|focus|slotIdx" = the slot is filled by a non-primary-mover (D18 fallback).
 // Adding a key here needs a ruling + the Bug & QA Log row that files the gap (discovery_handling).
+// A 'dropped' (no candidate) slot may NOT be recorded here: [d] below fails on it unconditionally.
+// BUG-236 (2026-12-02) removed home|chest|1, home|push|1 (both 'dropped') and home|shoulders|0
+// ('Push-Up') when band-overhead-press gave the home tier its first anterior_delt-primary compound.
 const RECORDED_FALLBACKS = {
-  'home|chest|1': 'dropped',      // anterior_delt compound: only fallback candidate (Push-Up) already used by slot 0 -> day has 4 of 5 slots
-  'home|push|1': 'dropped',       // same cause as home|chest|1
-  'home|shoulders|0': 'Push-Up',  // zero primary-tagged shoulder compounds at home (programs.js select() comment, documented D18 soft fallback)
-  'home|hinge|1': 'Bodyweight Squat', // glute_max compound at home: no glute-primary compound; quad-primary squat serves it
+  // BUG-237. Cause CORRECTED 2026-12-02 (the 2026-10-09 comment said "no glute-primary compound",
+  // which was false): home's ONLY glute_max-primary compound is Single-Leg Romanian Deadlift
+  // (primary hamstring + glute_max). Slot 0 [hamstring, glute_max, compound] takes it, so slot 1
+  // [glute_max, compound] has no unused primary candidate and D18 serves the quad-primary
+  // Bodyweight Squat. A second home glute compound needs its own research pass (BUG-237).
+  'home|hinge|1': 'Bodyweight Squat',
 };
 
 const primaryHit = (e, groups) => (e.muscleGroups.primary || []).some(a => groups.some(g => a === g || a.startsWith(g + '_')));
@@ -52,6 +58,9 @@ for (const tier of TIERS) for (const focus of Object.keys(SLOTS)) {
 // [a]/[b]/[c] verdicts from the observed fallback set
 const repeatOf = (focus, i) => { const k = x => JSON.stringify([x[0], x[1], x[2]]); return SLOTS[focus].slice(0, i).some(p => k(p) === k(SLOTS[focus][i])); };
 for (const [key, name] of Object.entries(observed)) {
+  // [d] BUG-236: a slot that returns NOTHING is a failure at every tier and focus, recorded or not —
+  // a silently shorter day is the swallow-the-gap pattern D18 exists to police.
+  if (name === EMPTY) { fails.push(`[d] DROPPED SLOT ${key}: slot ${JSON.stringify(SLOTS[key.split('|')[1]][+key.split('|')[2]])} returned no exercise — the day is silently one slot short`); continue; }
   if (key in RECORDED_FALLBACKS) continue;
   const [tier, focus, i] = key.split('|'); const tag = repeatOf(focus, +i) ? '[b]' : '[a]';
   fails.push(`${tag} NEW D18 fallback ${key}: slot ${JSON.stringify(SLOTS[focus][+i])} served by "${name}"${byName[name] ? ` (primary=${JSON.stringify(byName[name].muscleGroups.primary)})` : ''} — not in RECORDED_FALLBACKS`);
