@@ -635,8 +635,9 @@ const EXERCISE_BANK = {
     // (one rule, one home for the vertical-press mapping), band equipment.
     // Pattern -> anterior deltoid: Saeterbakken AH & Fimland MS, "Effects of body position and
     // loading modality on muscle activity and strength in shoulder presses," J Strength Cond
-    // Res 2013, PMID 23096062 (anterior deltoid measured as the press's prime mover; read via
-    // the PubMed abstract, full text not reachable from the session that wrote this).
+    // Res 2013, PMID 23096062 (front, side and rear deltoid measured during the press; the
+    // abstract does NOT name a single prime mover, so the anterior_delt + lateral_delt tags are
+    // carried from db-shoulder-press, not from this paper; read via the PubMed abstract only).
     // Elastic vs dumbbell activation at matched effort: Andersen LL et al., Phys Ther 2010;90:
     // 538-549, DOI 10.2522/ptj.20090167 — prime-mover EMG not different between elastic tubing
     // and dumbbells at 3RM (lateral raise, wrist extension, external rotation — NOT a press).
@@ -652,7 +653,7 @@ const EXERCISE_BANK = {
     name:'Band Overhead Press', videoId:null,
     muscleGroups:{primary:['anterior_delt','lateral_delt'],secondary:['tricep']},
     emphasis:['shoulders','push','upper_body'], equipment:'band', tier:'home', category:'compound', oneRmFactor:null,
-    why:'The overhead press for home training. Standing on a band and pressing it overhead trains the same vertical-press pattern as the dumbbell shoulder press, and the front of the shoulder does the main work in that pattern. Resistance scales with band choice, and elastic resistance has produced strength gains similar to free weights in a meta-analysis of training studies (Lopes et al., 2019). No study has compared a band press with the dumbbell version directly, so treat this as the home overhead press, not an exact swap for it.',
+    why:'The overhead press for home training. Standing on a band and pressing it overhead trains the same vertical-press pattern as the dumbbell shoulder press, with the shoulder muscles, front head included, driving the press (Saeterbakken & Fimland, 2013). Resistance scales with band choice, and elastic resistance has produced strength gains similar to free weights in a meta-analysis of training studies (Lopes et al., 2019). No study has compared a band press with the dumbbell version directly, so treat this as the home overhead press, not an exact swap for it.',
     cues:['Stand on the middle of the band, feet about shoulder-width apart','Start with the hands at shoulder height, palms forward, elbows under the wrists','Press straight up until the arms are fully extended overhead, without shrugging','Brace the core and keep the ribs down so the lower back does not arch','Lower under control back to shoulder height; the band still resists on the way down']},
   'push-press':{
     name:'Push Press', videoId:null,
