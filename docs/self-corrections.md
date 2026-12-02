@@ -2434,3 +2434,35 @@ the loop-config section the same prompt says outranks it. The fix path then pull
 
 **Enforced by:** judgment — not mechanically checkable. Nothing gates the order of steps inside a
 cycle; `scripts/preflight.mjs` could print a reminder line, but a reminder is not a gate.
+
+## SC-77 — I shipped a new EXERCISE_BANK entry to main past an open card that already said every new exercise turns CI red, and my CI poller's filter matched nothing
+
+**What happened (2026-12-02, scheduled Builder, BUG-236).** I banked `band-overhead-press`, regenerated
+the seed, got `verify` ALL 92 CHECKS PASS, personas 1050/1050, a 3/3 council and an independent
+verifier PASS, and pushed f3cf856 to main. Production Gates went red: A2 "row count drift: bank 186
+vs db 185" — the seed row is regenerated but only Kerwin can apply it. The Tandem Fixer Decisions
+artifact already carried an unanswered card ("rope-lat-pulldown: Every new exercise turns CI red
+until you apply its seed") stating exactly this, and CLAUDE.md says "freshness green + A2 red =
+regenerated, not applied". I had read that artifact's URL in the Goal Record and never opened it
+before shipping. Reverted as a new commit, 61633be (verify ALL 92 CHECKS PASS), pushed within the
+same cycle.
+
+Second, smaller: my background CI poller filtered `actions/runs?head_sha=<full sha>` and that query
+returned `[]` while two runs for that sha existed in the unfiltered list. The poller fails closed
+(SC-56), so it would have timed out rather than lied, but I did not prove the filter matched before
+relying on it (SC-55 again).
+
+**The mechanism.** I treated the open decision cards as a list of OTHER rows' problems, not as
+standing constraints on the class of change I was making. And `verify` cannot see Postgres, so a
+green local gate says nothing about A2.
+
+> **THE RULE — SC-77.** (a) Before pushing any change that adds, renames or removes an EXERCISE_BANK
+> entry (or anything else that regenerates `migrations/*seed*.sql`), read the Tandem Fixer Decisions
+> artifact and the Decision Queue for an open card about that change class, and follow its pending
+> question — today that means: bank changes go to a branch with the seed, not to main, until Kerwin
+> answers the rope-lat-pulldown card. (b) A CI watcher matches runs by `head_sha` prefix over the
+> unfiltered run list, and is shown matching a known older sha before it is trusted.
+
+**Enforced by:** judgment — not mechanically checkable. A mechanical version would be a pre-push
+check that fails when `git diff origin/main -- migrations/epic031_exercises_seed.sql` is non-empty
+and no Kerwin ruling is cited; that is a gate change and is not made here.
