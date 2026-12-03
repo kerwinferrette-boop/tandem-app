@@ -24,6 +24,12 @@
  * that scheduled it, instead of passing or leaking into a later branch's count. Error-branch
  * reads now happen after the toast's 3.5 s hide timer: one measured run went 4.9 s -> 12.5 s.
  * Harness lifted from the BUG-258 diagnostic (branch claude/keen-lovelace-nrql2r, 863cd43).
+ * BUG-286: quiescence also waits until every setInterval registered since the action under test
+ * has fired once (or been cleared). On the success branches that is the 1 s session clock, so
+ * their reads move up to ~1 s LATER (never earlier, SC-73); stricter: a mint scheduled by
+ * setInterval now fails the branch that scheduled it. SRL_STUB_DELAY_MS=<ms> makes every
+ * workout_sessions maybeSingle()/single() resolve that late (default 0 = unchanged), so a call
+ * can be observed in flight; the __inflight register was proven red with it (see the commit).
  */
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -34,6 +40,10 @@ import { blankToast, waitForToast } from './lib/toast-wait.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const PORT = 22400 + Math.floor(Math.random() * 400);
+// BUG-286: optional slow stub for the in-flight proof. Every wait below scales with it, so a
+// slower stub can only make reads later, never turn a wait into a false timeout.
+const STUB_DELAY_MS = Math.max(0, Number(process.env.SRL_STUB_DELAY_MS || 0) || 0);
+const SLACK_MS = 3 * STUB_DELAY_MS;
 
 // workout_sessions is a REAL stub (records inserts, answers the resume lookup from
 // window.__open, can be told to fail); every other table is a resolving no-op.
@@ -42,19 +52,21 @@ const SUPABASE_STUB = `
   window.__open = {};           // id -> {id, notes}: sessions the "cloud" considers open
   window.__lookupError = false; // resume lookup answers {data:null, error}
   window.__insertError = false; // insert answers {error}
+  window.__delay = 0;           // BUG-286: ms before each workout_sessions maybeSingle/single resolves
   let n = 0;
   // BUG-285: QUIESCENCE REGISTERS. A gate that asserts a count or an absence must read only
   // once the start under test can do nothing more. Two ways it could still act after the
   // terminal signal: (a) a stub call still in flight whose continuation mints, and (b) a
   // setTimeout already scheduled (e.g. a mint deferred past the toast). __inflight counts
   // (a); __timers holds (b) as id -> delay. This stub runs before the app script, so every
-  // app setTimeout passes through the wrapper. setInterval is NOT wrapped (the session clock
-  // is one, and it never drains); a mint scheduled by setInterval is not covered.
+  // app setTimeout passes through the wrapper. setInterval has its own register below (BUG-286).
   // MEASURED 2026-11-29: the TIMER register is the one that catches a deferred mint (late-mint
   // mutations at 50/700/1500 ms all turn [S3]/[S5]/[S7] red; removing the timer condition lets
-  // the 1500 ms mint past [S3]). The IN-FLIGHT register has NOT been shown red: this stub resolves
-  // every call immediately, so nothing is ever observed in flight. It is kept as a fail-closed
-  // precondition for a slower stub, not credited with any detection today.
+  // the 1500 ms mint past [S3]).
+  // MEASURED 2026-12-03 (BUG-286): the IN-FLIGHT register catches a mint chained on two delayed
+  // lookups. With SRL_STUB_DELAY_MS=3000, [S3] is red with it and green (the mint escapes [S3])
+  // with only the __inflight condition removed. At the default delay 0 nothing is ever in flight,
+  // so in the standing run this register is a fail-closed precondition, proven but idle.
   window.__inflight = 0;
   const track = (p) => { window.__inflight++; return p.finally(() => { window.__inflight--; }); };
   window.__timers = new Map();
@@ -65,6 +77,26 @@ const SUPABASE_STUB = `
     return id;
   };
   window.clearTimeout = function (id) { window.__timers.delete(id); return _ct(id); };
+  // BUG-286: INTERVAL REGISTER. An interval never drains (the session clock ticks forever), so
+  // "no interval pending" is the wrong condition. Instead: every interval registered at or after
+  // window.__ivMark (set by the harness just before the action under test) must have FIRED at
+  // least once, or been cleared, before a read. A mint scheduled by setInterval therefore lands
+  // before the read. Intervals registered before the mark are ignored.
+  window.__intervals = new Map();   // id -> { ms, at, fired }
+  window.__ivMark = Infinity;
+  const _si = window.setInterval.bind(window), _ci = window.clearInterval.bind(window);
+  window.setInterval = function (fn, ms, ...args) {
+    const rec = { ms: ms || 0, at: performance.now(), fired: 0 };
+    const id = _si(function () { rec.fired++; return typeof fn === 'function' ? fn.apply(this, args) : (0, eval)(String(fn)); }, ms);
+    window.__intervals.set(id, rec);
+    return id;
+  };
+  window.clearInterval = function (id) { window.__intervals.delete(id); return _ci(id); };
+  window.__unfiredIntervals = () => [...window.__intervals.values()].filter(r => r.at >= window.__ivMark && r.fired === 0).map(r => r.ms);
+  // BUG-286: optional slow stub. The delay runs on the UNWRAPPED setTimeout on purpose: it must be
+  // visible ONLY to __inflight, so a mutation that chains a mint on a delayed lookup proves that
+  // register on its own (the timer register cannot see it).
+  const later = (v) => window.__delay > 0 ? new Promise(r => _st(() => r(v), window.__delay)) : Promise.resolve(v);
   function autoMock() {
     return new Proxy(function(){}, {
       get: (t, p) => (p === 'then' ? undefined : autoMock()),
@@ -86,14 +118,14 @@ const SUPABASE_STUB = `
     const c = {
       select: () => c,
       eq: (k, v) => { if (k === 'id') eqId = v; return c; },
-      maybeSingle: () => track(Promise.resolve(window.__lookupError
+      maybeSingle: () => track(later(window.__lookupError
         ? { data: null, error: (typeof window.__lookupError === 'object' ? window.__lookupError : { message: 'network blip' }) }
         : { data: window.__open[eqId] || null, error: null })),
       insert: (row) => { mode = 'insert'; window.__ins.push(row); c._row = row; return c; },
       single: () => {
-        if (window.__insertError) return track(Promise.resolve({ data: null, error: { message: 'insert refused' } }));
+        if (window.__insertError) return track(later({ data: null, error: { message: 'insert refused' } }));
         const id = 'sess-' + (++n); window.__open[id] = { id, notes: null };
-        return track(Promise.resolve({ data: { id }, error: null }));
+        return track(later({ data: { id }, error: null }));
       },
       update: () => c, then: (r) => Promise.resolve(r({ data: [], error: null })),
     };
@@ -124,8 +156,9 @@ async function boot(page) {
   await page.route('**/supabase.min.js', r => r.fulfill({ contentType: 'application/javascript', body: SUPABASE_STUB }));
   await page.goto(`http://localhost:${PORT}/tandem.html`);
   await page.waitForFunction(() => typeof window.setLSScope === 'function', { timeout: 15000 });
-  return page.evaluate(() => {
+  return page.evaluate((delay) => {
     setLSScope('bug260-uid');
+    window.__delay = delay;
     currentUser = { id: 'bug260-uid' };       // signed in, so the cloud branch runs
     cfg = { goal: 'build_muscle', days: 4, weeks: 8, sex: 'M', experience: 'intermediate',
       equipment: 'full_gym', emphasis: 'balanced', weight: 200, targetWeight: 190,
@@ -134,7 +167,7 @@ async function boot(page) {
     showView('tracker'); renderTracker();
     return { exCards: document.querySelectorAll('.ex-card').length, day: currentDay,
       startBtn: !!document.querySelector('#sessionTimerRow .session-timer-start') };
-  });
+  }, STUB_DELAY_MS);
 }
 
 const reset = (page) => page.evaluate(() => {
@@ -145,7 +178,9 @@ const reset = (page) => page.evaluate(() => {
 // BUG-284: no fixed sleep after the tap. Every branch waits on a POSITIVE signal that the
 // start under test has FINISHED before any state is read, so a slow run can neither fail
 // falsely (a mint not landed yet) nor pass vacuously (a "nothing happened" read too early).
-const tapStart = (page) => page.click('#sessionTimerRow .session-timer-start');
+// BUG-286: mark the interval register immediately before the action under test.
+const markIntervals = (page) => page.evaluate(() => { window.__ivMark = performance.now(); });
+const tapStart = async (page) => { await markIntervals(page); await page.click('#sessionTimerRow .session-timer-start'); };
 // After the terminal signal, hold a settle window before reading. A signal proves the start
 // REACHED its end; it cannot prove nothing happens after it (a late second insert, or a mint
 // that lands just after the error toast — the independent verifier proved a 50 ms-late mint
@@ -156,20 +191,20 @@ const SETTLE_MS = 500;
 // flight and no pending setTimeout — and fail closed if it never gets there. The settle is kept
 // AFTER quiescence, so every read is still no earlier than before this change (SC-73). This is
 // what catches a mint deferred past the 500 ms window: its timer is pending, so the read waits.
-const QUIESCE_MS = 10000;
+const QUIESCE_MS = 10000 + SLACK_MS;
 const quiesce = async (page) => {
   try {
-    await page.waitForFunction(() => window.__inflight === 0 && window.__timers.size === 0, null, { polling: 'raf', timeout: QUIESCE_MS });
+    await page.waitForFunction(() => window.__inflight === 0 && window.__timers.size === 0 && window.__unfiredIntervals().length === 0, null, { polling: 'raf', timeout: QUIESCE_MS });
   } catch (e) {
     if (!(e && e.name === 'TimeoutError')) throw e;
-    const st = await page.evaluate(() => ({ inflight: window.__inflight, timers: [...window.__timers.values()] }));
-    throw new Error(`BUG-285: start never went quiescent within ${QUIESCE_MS} ms (inflight=${st.inflight}, pending setTimeout delays=${JSON.stringify(st.timers)}) — state not read`);
+    const st = await page.evaluate(() => ({ inflight: window.__inflight, timers: [...window.__timers.values()], intervals: window.__unfiredIntervals() }));
+    throw new Error(`BUG-285: start never went quiescent within ${QUIESCE_MS} ms (inflight=${st.inflight}, pending setTimeout delays=${JSON.stringify(st.timers)}, unfired setInterval periods=${JSON.stringify(st.intervals)}) — state not read`);
   }
 };
 const settle = async (page) => { await quiesce(page); await page.waitForTimeout(SETTLE_MS); };
 // Success branches show no toast (the start path toasts only in its catch), so their
 // terminal signal is the stored pointer becoming a stub-minted id ('sess-N').
-const waitForMint = async (page, timeout = 5000) => {
+const waitForMint = async (page, timeout = 5000 + SLACK_MS) => {
   try {
     await page.waitForFunction(() => /^sess-\d+$/.test(LSraw.get('tandem_active_session_id') || ''), null, { timeout });
   } catch (e) {
@@ -188,6 +223,7 @@ const waitForMint = async (page, timeout = 5000) => {
   try {
     const b = await boot(page);
     if (!b.startBtn || !b.exCards) { console.log('FIXTURE BROKEN — assertions would be vacuous'); process.exit(2); }
+    if (STUB_DELAY_MS) console.log(`(BUG-286: stub delay ${STUB_DELAY_MS} ms on every workout_sessions maybeSingle/single)`);
 
     await reset(page); await tapStart(page); await waitForMint(page); await settle(page);
     const base = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id') }));
@@ -206,13 +242,14 @@ const waitForMint = async (page, timeout = 5000) => {
     // instead of trusting a fixed sleep to have been long enough.
     await blankToast(page);
     await tapStart(page);
-    await waitForToast(page, /could not start/i, { mode: 'throw' });
+    await waitForToast(page, /could not start/i, { mode: 'throw', timeout: 5000 + SLACK_MS });
     await settle(page);
     const blip = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id'),
       toast: (document.getElementById('prToast')?.textContent || '').trim() }));
     check('[S3]', blip.ins === 0 && blip.key === 'real-open', `lookup ERROR mints nothing and keeps the stored id (inserts=${blip.ins}, key=${blip.key})`);
     check('[S4]', /could not start/i.test(blip.toast), `user is told (toast="${blip.toast}")`);
 
+    await markIntervals(page);
     const rejected = await page.evaluate(async () => {
       try { await startOrResumeSession(); return false; } catch (e) { return true; } });
     // BUG-285 (verifier, 2026-11-29): [S5] asserts "no mint" too, so it waits for quiescence like
@@ -236,7 +273,7 @@ const waitForMint = async (page, timeout = 5000) => {
     // the error branch's terminal toast, waited on fail-closed exactly as [S3] does.
     await blankToast(page);
     await tapStart(page);
-    await waitForToast(page, /could not start/i, { mode: 'throw' });
+    await waitForToast(page, /could not start/i, { mode: 'throw', timeout: 5000 + SLACK_MS });
     await settle(page);
     const rls = await page.evaluate(() => ({ ins: window.__ins.length, key: LSraw.get('tandem_active_session_id') }));
     check('[S7]', rls.ins === 0 && rls.key === 'real-open', `RLS 42501 stays unknown: no mint, id kept (inserts=${rls.ins}, key=${rls.key})`);
