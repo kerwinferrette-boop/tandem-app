@@ -2542,3 +2542,33 @@ shape: the length lives in the Supabase dashboard, and the app kept a second, ha
 input and `verifyOTP()` to accept every length from 6 to 10, to strip non-digits, and the placeholder
 not to promise a digit count. Each of those 5 assertions was proven red individually (commit "accept any sign-in code length Supabase can send"). The
 instruction half: judgment, not mechanically checkable.
+
+## SC-81 — my mechanical rewrite of inline styles flattened a conditional attribute into an unconditional class
+
+(Written as SC-61 on branch `claude/magical-euler-5a9895`; renumbered SC-81 when merged on 2026-12-03, since main had taken SC-61 through SC-80 in the meantime.)
+
+**What happened (2026-11-17, inline-style theme pass).** I moved ~100 inline `style=""` font-size/colour
+declarations into `.tx-*` text roles with a script that found each `style="..."`, walked back to the
+enclosing `<tag` and forward to its `>`, and appended the role to the tag's `class`. One site was
+`<div class="hist-session"${idx === 0 ? ' style="border-color:var(--accent);"' : ''}>`: the style
+attribute was not IN the tag, it was inside a quoted branch of a `${...}` ternary. The script attached
+`tx-bd-accent` to the static `class` and emptied the ternary, so every exercise-history row would have
+worn the "latest session" accent border, not just the first. I caught it reading the diff, before any
+test ran. The computed-style diff I was relying on as proof would NOT have caught it: no captured state
+rendered an exercise history with more than one session, so the only row it saw was the one that
+should carry the border.
+
+**The mechanism.** The rewrite assumed every `style="` is an attribute of the tag it sits in. In a JS
+template literal an attribute can live inside a string that is itself an expression, and then the
+tag-level edit changes WHEN the attribute applies, not just where its declarations live. And a
+render-diff proof only covers the states it rendered; a branch no state reaches is unproven, however
+green the diff.
+
+> **THE RULE — SC-81.** Before a mechanical rewrite of markup inside template literals, list every
+> match that sits inside a `${...}` expression (grep for the attribute preceded by a quote inside a
+> ternary or concatenation) and convert those by hand, preserving the condition. When a render diff is
+> the proof, name the template branches no captured state reached and check those by reading.
+
+**Enforced by:** judgment — not mechanically checkable in general. `scripts/inline-style-smoke.mjs`
+[I1] now scans `${...}` fragments inside style attributes, so a conditional INLINE colour is visible to
+the gate, but nothing checks that a class added by a rewrite kept its condition.
