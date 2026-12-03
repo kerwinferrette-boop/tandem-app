@@ -2466,3 +2466,26 @@ green local gate says nothing about A2.
 **Enforced by:** judgment — not mechanically checkable. A mechanical version would be a pre-push
 check that fails when `git diff origin/main -- migrations/epic031_exercises_seed.sql` is non-empty
 and no Kerwin ruling is cited; that is a gate change and is not made here.
+
+## SC-78 — I proved a new register red with ONE value of its axis and wrote the claim for every value
+
+**What happened (2026-12-03, scheduled Builder, BUG-286).** I added a setInterval register to the
+session-resume smoke whose rule was "every interval registered since the action has fired once".
+I proved it red with one mutation (a mint on the FIRST tick of a 6000 ms interval) and wrote in
+24316af's body that "a mint scheduled by setInterval now fails the branch that scheduled it". The
+independent verifier tried other ticks: a mint on tick 2 leaked into [S6], and on ticks 3 and 5 the
+whole smoke passed, exit 0. Two of three pre-ship council advisors flagged the same sentence from
+reading alone. Fixed before push in c2b5cc2 (a non-clock interval must be CLEARED before a read);
+nothing false reached main.
+
+**The mechanism.** The rule had an axis (which tick mints) and my mutation sampled one value of it.
+I then stated the result for the axis. This is SC-70/SC-74's shape aimed at my own mutation set:
+the population of "setInterval mints" includes every tick, and I tested the first.
+
+> **THE RULE — SC-78.** When a new check is proven red, name the axis the mutation varies along
+> (period, tick, delay, call site) and run at least one value at each end of it before writing a
+> claim about the class. Write the claim at the size of what was run ("a first-tick mint fails
+> [S3]"), never the class, until the other values have been run.
+
+**Enforced by:** judgment, not mechanically checkable. The verifier brief's "try other values of
+the same axis, including ones the author did not try" is what caught it; keep it in every brief.
