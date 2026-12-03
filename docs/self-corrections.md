@@ -2489,3 +2489,33 @@ the population of "setInterval mints" includes every tick, and I tested the firs
 
 **Enforced by:** judgment, not mechanically checkable. The verifier brief's "try other values of
 the same axis, including ones the author did not try" is what caught it; keep it in every brief.
+
+## SC-79 — I proved a deploy property on a local server, and my CI waits failed open twice
+
+**What happened (2026-11-30, Dani's login, installable web app db9c5b2 + 925321c).** (1) Before db9c5b2
+I verified the manifest in a browser served by `npx serve` from a copy of the Netlify build layout. It
+reported `application/manifest+json`, and I wrote "manifest 200 as application/manifest+json" into the
+commit body. Live Netlify served the same file as `application/octet-stream`: it has no mapping for
+`.webmanifest`. Only a curl against the production URL after deploy found it; fixed in 925321c.
+(2) My first CI wait wrapped `gh run watch` in `timeout`, which macOS does not ship: both watches exited
+127 at once, and the trailing status line showed `in_progress`. (3) My second wait looped `for id in
+$ids` over a newline-separated list in zsh, which does not word-split unquoted variables. It watched
+one bogus argument, exited 1, and Doctrine & Ship Gate was still running. In both cases I read the
+trailing status line rather than the exit code, so neither run was reported as passed, but neither
+wait waited.
+
+**The mechanism.** (1) I treated a local stand-in for the host as the host. Content types, headers,
+redirects and caching come from the SERVER, and `serve` is not Netlify. (2, 3) I wrote a wait that
+depended on a shell feature I had not checked was there (a GNU tool, bash word-splitting), and nothing
+in the loop failed loudly when it wasn't.
+
+> **THE RULE — SC-79.** A claim about anything the server decides (Content-Type, headers, redirects,
+> cache policy, 404s) is verified with a request to the DEPLOYED URL, never only a local static
+> server; before that, the commit says "verified locally, not on the host". A wait on CI runs is
+> written for zsh on macOS: no `timeout`, iterate IDs with `${(f)ids}` or a `while read` loop, and
+> after it ends the status of EACH run is re-read by id. A non-zero watch exit is "unknown", never "done".
+
+**Enforced by:** the manifest header, mechanically — `scripts/pwa-install-smoke.mjs` [P8] requires
+netlify.toml to set `application/manifest+json` on the manifest's served path (proven red by a wrong
+type and by a wrong path). The general rule: judgment — not mechanically checkable; `verify` cannot see
+the deployed host.
