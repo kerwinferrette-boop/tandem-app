@@ -2542,3 +2542,21 @@ shape: the length lives in the Supabase dashboard, and the app kept a second, ha
 input and `verifyOTP()` to accept every length from 6 to 10, to strip non-digits, and the placeholder
 not to promise a digit count. Each of those 5 assertions was proven red individually (commit "accept any sign-in code length Supabase can send"). The
 instruction half: judgment, not mechanically checkable.
+
+## SC-81 — SC-53 again: my new check passed on Node 22 and turned main red on CI's Node 20 (2026-12-03)
+
+**What happened.** Merging PR 43, I added an assertion to `scripts/stale-build-reload-smoke.mjs` that
+builds the real supabase-js client. It passed locally (Node 22) and I reported all 94 checks green. CI
+runs Node 20, which has no native WebSocket, and the client throws on construction without one. Doctrine
+& Ship Gate went red on da5256c.
+
+**The mechanism.** I ran the gates in one runtime and treated that as the gates. The Node version is an
+environmental precondition, the same kind SC-53 names for git history, and I never compared mine to
+the `node-version` in the workflow.
+
+> **THE RULE — SC-81.** Before registering a check that constructs a third-party client or uses a
+> runtime global, compare `node -v` with `node-version` in `.github/workflows/doctrine.yml`. If they
+> differ, run the check without the newer runtime's features (for WebSocket:
+> `node --no-experimental-websocket`) before calling it green.
+
+**Enforced by:** CI itself, after the push. Before the push: judgment, not mechanically checkable here.
