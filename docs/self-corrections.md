@@ -2519,3 +2519,26 @@ in the loop failed loudly when it wasn't.
 netlify.toml to set `application/manifest+json` on the manifest's served path (proven red by a wrong
 type and by a wrong path). The general rule: judgment — not mechanically checkable; `verify` cannot see
 the deployed host.
+
+## SC-80 — I told a user how many digits their sign-in code has without looking at one (2026-11-30)
+
+**What happened.** Diagnosing Dani's sign-out, I told Kerwin twice to have her "type the 6-digit code".
+The code is 8 digits. The input's own `maxlength="8"` was in the file I was editing, and a real
+sign-in email was one Gmail search away. Kerwin: "it's also not 6 digits again". "Again" because the
+same 6-vs-8 confusion already shipped once (871b445 set the input to 6 while Supabase sent 8, and broke
+sign-in).
+
+**The mechanism.** I filled in a user-facing fact from the common default (Supabase's out-of-the-box
+OTP length is 6) instead of from this project's configuration. The underlying defect was the same
+shape: the length lives in the Supabase dashboard, and the app kept a second, hard-coded copy of it.
+
+> **THE RULE — SC-80.** Any concrete detail a user will act on (a code length, a button label, a
+> setting name, a URL) is read from this project's live source before it goes into an instruction:
+> the real email, the deployed page, the dashboard value. Never from the platform's default. A value
+> owned by an external dashboard is never duplicated in the app: the app accepts the whole range the
+> setting allows.
+
+**Enforced by:** the code-length half, mechanically. `scripts/auth-scope-smoke.mjs` requires the code
+input and `verifyOTP()` to accept every length from 6 to 10, to strip non-digits, and the placeholder
+not to promise a digit count. Each of those 5 assertions was proven red individually (commit "accept any sign-in code length Supabase can send"). The
+instruction half: judgment, not mechanically checkable.
