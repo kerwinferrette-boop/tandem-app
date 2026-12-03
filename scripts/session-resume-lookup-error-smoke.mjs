@@ -29,6 +29,7 @@
  * running fails the read closed by timeout). Success-branch reads move up to ~1 s LATER (never
  * earlier, SC-73). Stricter: a mint made by an interval that clears itself within the quiescence
  * window fails the branch that scheduled it, on any tick; one that keeps running fails closed.
+ * NOT covered (BUG-293): a mint on the session clock's 2nd+ tick, and rAF/idle-callback chains.
  * SRL_STUB_DELAY_MS=<ms> makes every
  * workout_sessions maybeSingle()/single() resolve that late (default 0 = unchanged), so a call
  * can be observed in flight; the __inflight register was proven red with it (see the commit).
@@ -82,7 +83,10 @@ const SUPABASE_STUB = `
   // BUG-286: INTERVAL REGISTER. The session clock (the app's _sessionTimerInterval) ticks forever,
   // so "no interval pending" is the wrong condition for it. Rule, for every interval registered at
   // or after window.__ivMark (set by the harness just before the action under test):
-  //   - the live session clock must have FIRED at least once (a mint in its tick lands first);
+  //   - the live session clock must have FIRED at least once. That covers a mint on its FIRST tick
+  //     only: a mint on the clock's 2nd+ tick is NOT covered (verifier 2, 2026-12-03: exit 0), and
+  //     neither is a requestAnimationFrame/requestIdleCallback chain. Both are BUG-293, whose fix is
+  //     a run-level insert total after a tail wait, not another register;
   //   - ANY OTHER interval must have been CLEARED. "Fired once" is not enough: the independent
   //     verifier (2026-12-03) proved a mint on the 2nd/3rd/5th tick escaped that rule entirely.
   // An interval that never clears therefore fails the read closed (timeout), never passes it.
