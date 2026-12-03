@@ -24,10 +24,12 @@
  * that scheduled it, instead of passing or leaking into a later branch's count. Error-branch
  * reads now happen after the toast's 3.5 s hide timer: one measured run went 4.9 s -> 12.5 s.
  * Harness lifted from the BUG-258 diagnostic (branch claude/keen-lovelace-nrql2r, 863cd43).
- * BUG-286: quiescence also waits until every setInterval registered since the action under test
- * has fired once (or been cleared). On the success branches that is the 1 s session clock, so
- * their reads move up to ~1 s LATER (never earlier, SC-73); stricter: a mint scheduled by
- * setInterval now fails the branch that scheduled it. SRL_STUB_DELAY_MS=<ms> makes every
+ * BUG-286: quiescence also waits on setInterval: after the action under test, the session clock
+ * must have ticked once and every OTHER new interval must have been cleared (an interval still
+ * running fails the read closed by timeout). Success-branch reads move up to ~1 s LATER (never
+ * earlier, SC-73). Stricter: a mint made by an interval that clears itself within the quiescence
+ * window fails the branch that scheduled it, on any tick; one that keeps running fails closed.
+ * SRL_STUB_DELAY_MS=<ms> makes every
  * workout_sessions maybeSingle()/single() resolve that late (default 0 = unchanged), so a call
  * can be observed in flight; the __inflight register was proven red with it (see the commit).
  */
@@ -77,11 +79,14 @@ const SUPABASE_STUB = `
     return id;
   };
   window.clearTimeout = function (id) { window.__timers.delete(id); return _ct(id); };
-  // BUG-286: INTERVAL REGISTER. An interval never drains (the session clock ticks forever), so
-  // "no interval pending" is the wrong condition. Instead: every interval registered at or after
-  // window.__ivMark (set by the harness just before the action under test) must have FIRED at
-  // least once, or been cleared, before a read. A mint scheduled by setInterval therefore lands
-  // before the read. Intervals registered before the mark are ignored.
+  // BUG-286: INTERVAL REGISTER. The session clock (the app's _sessionTimerInterval) ticks forever,
+  // so "no interval pending" is the wrong condition for it. Rule, for every interval registered at
+  // or after window.__ivMark (set by the harness just before the action under test):
+  //   - the live session clock must have FIRED at least once (a mint in its tick lands first);
+  //   - ANY OTHER interval must have been CLEARED. "Fired once" is not enough: the independent
+  //     verifier (2026-12-03) proved a mint on the 2nd/3rd/5th tick escaped that rule entirely.
+  // An interval that never clears therefore fails the read closed (timeout), never passes it.
+  // Intervals registered before the mark are ignored.
   window.__intervals = new Map();   // id -> { ms, at, fired }
   window.__ivMark = Infinity;
   const _si = window.setInterval.bind(window), _ci = window.clearInterval.bind(window);
@@ -92,7 +97,12 @@ const SUPABASE_STUB = `
     return id;
   };
   window.clearInterval = function (id) { window.__intervals.delete(id); return _ci(id); };
-  window.__unfiredIntervals = () => [...window.__intervals.values()].filter(r => r.at >= window.__ivMark && r.fired === 0).map(r => r.ms);
+  window.__undrainedIntervals = () => {
+    const clock = (typeof _sessionTimerInterval !== 'undefined') ? _sessionTimerInterval : null;
+    return [...window.__intervals.entries()]
+      .filter(([id, r]) => r.at >= window.__ivMark && (id === clock ? r.fired === 0 : true))
+      .map(([id, r]) => ({ ms: r.ms, fired: r.fired, clock: id === clock }));
+  };
   // BUG-286: optional slow stub. The delay runs on the UNWRAPPED setTimeout on purpose: it must be
   // visible ONLY to __inflight, so a mutation that chains a mint on a delayed lookup proves that
   // register on its own (the timer register cannot see it).
@@ -194,11 +204,11 @@ const SETTLE_MS = 500;
 const QUIESCE_MS = 10000 + SLACK_MS;
 const quiesce = async (page) => {
   try {
-    await page.waitForFunction(() => window.__inflight === 0 && window.__timers.size === 0 && window.__unfiredIntervals().length === 0, null, { polling: 'raf', timeout: QUIESCE_MS });
+    await page.waitForFunction(() => window.__inflight === 0 && window.__timers.size === 0 && window.__undrainedIntervals().length === 0, null, { polling: 'raf', timeout: QUIESCE_MS });
   } catch (e) {
     if (!(e && e.name === 'TimeoutError')) throw e;
-    const st = await page.evaluate(() => ({ inflight: window.__inflight, timers: [...window.__timers.values()], intervals: window.__unfiredIntervals() }));
-    throw new Error(`BUG-285: start never went quiescent within ${QUIESCE_MS} ms (inflight=${st.inflight}, pending setTimeout delays=${JSON.stringify(st.timers)}, unfired setInterval periods=${JSON.stringify(st.intervals)}) — state not read`);
+    const st = await page.evaluate(() => ({ inflight: window.__inflight, timers: [...window.__timers.values()], intervals: window.__undrainedIntervals() }));
+    throw new Error(`BUG-285: start never went quiescent within ${QUIESCE_MS} ms (inflight=${st.inflight}, pending setTimeout delays=${JSON.stringify(st.timers)}, live setInterval after the mark (non-clock, or clock not yet ticked)=${JSON.stringify(st.intervals)}) — state not read`);
   }
 };
 const settle = async (page) => { await quiesce(page); await page.waitForTimeout(SETTLE_MS); };
