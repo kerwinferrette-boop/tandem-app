@@ -2590,3 +2590,30 @@ green the diff.
 **Enforced by:** judgment — not mechanically checkable in general. `scripts/inline-style-smoke.mjs`
 [I1] now scans `${...}` fragments inside style attributes, so a conditional INLINE colour is visible to
 the gate, but nothing checks that a class added by a rewrite kept its condition.
+
+## SC-83 — I proved a program fix at rotation week 1 and wrote the result for the whole block (2026-12-04)
+
+**What happened (scheduled Builder, BUG-290).** I added the push day's delt isolation to the 2-day Day A so
+the overhead press stopped stacking to 8-10 sets. My repro, the program snapshot, the per-exercise cap
+smoke and the persona matrix all passed, and I wrote "144 -> 0" into the commit body. Every one of those
+calls `getProgram(..., rotation=null)`, which is week 1. The app passes `rotationContext()` with the real
+week, and the push day's accessory slot ROTATES between a lateral raise and rear-delt lifts. On rear-delt
+weeks my condition returned null and the press stacked again: across weeks 1-12 the count was
+1296 -> 672, not 1296 -> 0. The independent verifier found it by sweeping `{week: 1..12}`. Nothing reached
+main: attempt 2 fixed the rotation case, then a wider measurement (experience x duration) showed trim-to-fit
+pushing 6 hamstring cells below MEV, so the work went to a branch for Kerwin.
+
+**The mechanism.** SC-78 again, on a different axis. I named the axes I swept (goal, sex, tier, injury,
+day count) and never listed the axes getProgram branches on that the standing gates do NOT sweep:
+rotation week, and experience x duration for a change that alters session size. A gate's argument list is
+its axis list; mine inherited the gates' blind spots.
+
+> **THE RULE — SC-83.** Before writing a count into a commit body for a getProgram change, list every
+> parameter getProgram takes and say, for each, whether the repro swept it. Rotation week (1-12 via
+> `{week: N}`) is swept for any change that reads a rotating slot; experience x duration is swept, with
+> per-muscle weekly credit compared to base, for any change that adds or removes a lift (trim-to-fit
+> reacts to session size). A claim is written at the size of what was swept.
+
+**Enforced by:** judgment — not mechanically checkable today. The mechanical version is a rotation-week
+axis in `scripts/program-snapshot.mjs` / `scripts/per-exercise-cap-smoke.mjs`; that is a gate change and
+is noted on BUG-290, not made here.
