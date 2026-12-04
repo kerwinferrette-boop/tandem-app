@@ -5518,6 +5518,11 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   // 2-day: Full Body A/B — push+hinge / pull+quad
   const build2 = (base4) => {
     const [ua, la, ub, lb] = base4;
+    // BUG-290: `iso` if it shares a primary muscle with `press` (same prefix rule as the
+    // MEV credit in applyGoalVolume: 'lateral_delt' hits 'lateral_delt_*'), else null.
+    const primaryOf = (ex) => bankEntryByName(ex?.name)?.muscleGroups?.primary ?? [];
+    const spreadsPress = (iso, press) =>
+      primaryOf(iso).some(m => primaryOf(press).some(n => m === n || m.startsWith(n + '_') || n.startsWith(m + '_'))) ? iso : null;
     // GEN-fix: carry a Core Block into each full-body day (day A from the
     // push day, day B from the quad day — distinct exercises via the
     // generator's shared `used` set).
@@ -5526,7 +5531,18 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
     const coreB = coreOf(lb) || coreOf(ub);
     const dayABlocks = [
       { label:'Compound Block', exs:[ ua.blocks[0].exs[0], la.blocks[0].exs[0] ].filter(Boolean) },
-      { label:'Accessory Block', exs:[ ub.blocks[0].exs[1], accOf(lb, 0), accOf(la, 2) || accOf(la, 1) ].filter(Boolean) },
+      // BUG-290: + the push day's delt isolation (accOf(ua, 2), TEMPLATES day1 acc3 —
+      // posterior/lateral delt). Without it the whole 2-day week had ONE lateral_delt lift
+      // (the push day's secondary compound, on Day B), so the MEV raise loop stacked it to
+      // 8-10 sets in one session, on every tier. D35: a floor is met by spreading, never
+      // stacking; Kerwin's muscle_tag_rescope ruling: add a RELATED LIFT, not more sets on
+      // the only lift present. Role-picked, so a slot D28 dropped for a short session stays dropped.
+      // SPREAD-ONLY: added only when it shares a PRIMARY muscle with the press it relieves.
+      // When an injury filter has swapped that press for one that does not train the delts
+      // (shoulder profile -> Incline DB Press), the isolation would be the muscle's ONLY lift
+      // and D35(b)'s uncapped pass stacks it to 8-10 sets on an injured shoulder — measured,
+      // 24 cells. Those users keep exactly the pre-fix week; that trade is Kerwin's call.
+      { label:'Accessory Block', exs:[ ub.blocks[0].exs[1], accOf(lb, 0), accOf(la, 2) || accOf(la, 1), spreadsPress(accOf(ua, 2), ua.blocks[0].exs[1]) ].filter(Boolean) },
     ];
     if (coreA) dayABlocks.push({ ...coreA, exs:[...coreA.exs] });
     dayABlocks.push({ ...(la.blocks.find(b=>b.cardio) || ub.blocks.find(b=>b.cardio)), label:'Zone 2 Finisher · 20 min' });
