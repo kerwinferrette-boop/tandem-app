@@ -5538,11 +5538,15 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
       // stacking; Kerwin's muscle_tag_rescope ruling: add a RELATED LIFT, not more sets on
       // the only lift present. Role-picked, so a slot D28 dropped for a short session stays dropped.
       // SPREAD-ONLY: added only when it shares a PRIMARY muscle with the press it relieves.
+      // The push day's acc3 ROTATES between lateral- and rear-delt lifts by week (D1 rotation);
+      // on a rear-delt week the pull day's acc3 (lateral_delt only, TEMPLATES day3) holds the
+      // lateral raise instead, so fall back to it. Checking only week 1 missed this (verifier,
+      // 2026-12-04: weeks 5-7 and 9-11 still stacked the press to 10).
       // When an injury filter has swapped that press for one that does not train the delts
       // (shoulder profile -> Incline DB Press), the isolation would be the muscle's ONLY lift
       // and D35(b)'s uncapped pass stacks it to 8-10 sets on an injured shoulder — measured,
       // 24 cells. Those users keep exactly the pre-fix week; that trade is Kerwin's call.
-      { label:'Accessory Block', exs:[ ub.blocks[0].exs[1], accOf(lb, 0), accOf(la, 2) || accOf(la, 1), spreadsPress(accOf(ua, 2), ua.blocks[0].exs[1]) ].filter(Boolean) },
+      { label:'Accessory Block', exs:[ ub.blocks[0].exs[1], accOf(lb, 0), accOf(la, 2) || accOf(la, 1), (spreadsPress(accOf(ua, 2), ua.blocks[0].exs[1]) || spreadsPress(accOf(ub, 2), ua.blocks[0].exs[1])) ].filter(Boolean) },
     ];
     if (coreA) dayABlocks.push({ ...coreA, exs:[...coreA.exs] });
     dayABlocks.push({ ...(la.blocks.find(b=>b.cardio) || ub.blocks.find(b=>b.cardio)), label:'Zone 2 Finisher · 20 min' });
