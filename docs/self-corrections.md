@@ -2543,9 +2543,27 @@ input and `verifyOTP()` to accept every length from 6 to 10, to strip non-digits
 not to promise a digit count. Each of those 5 assertions was proven red individually (commit "accept any sign-in code length Supabase can send"). The
 instruction half: judgment, not mechanically checkable.
 
-## SC-81 — my mechanical rewrite of inline styles flattened a conditional attribute into an unconditional class
+## SC-81 — SC-53 again: my new check passed on Node 22 and turned main red on CI's Node 20 (2026-12-03)
 
-(Written as SC-61 on branch `claude/magical-euler-5a9895`; renumbered SC-81 when merged on 2026-12-03, since main had taken SC-61 through SC-80 in the meantime.)
+**What happened.** Merging PR 43, I added an assertion to `scripts/stale-build-reload-smoke.mjs` that
+builds the real supabase-js client. It passed locally (Node 22) and I reported all 94 checks green. CI
+runs Node 20, which has no native WebSocket, and the client throws on construction without one. Doctrine
+& Ship Gate went red on da5256c.
+
+**The mechanism.** I ran the gates in one runtime and treated that as the gates. The Node version is an
+environmental precondition, the same kind SC-53 names for git history, and I never compared mine to
+the `node-version` in the workflow.
+
+> **THE RULE — SC-81.** Before registering a check that constructs a third-party client or uses a
+> runtime global, compare `node -v` with `node-version` in `.github/workflows/doctrine.yml`. If they
+> differ, run the check without the newer runtime's features (for WebSocket:
+> `node --no-experimental-websocket`) before calling it green.
+
+**Enforced by:** CI itself, after the push. Before the push: judgment, not mechanically checkable here.
+
+## SC-82 — my mechanical rewrite of inline styles flattened a conditional attribute into an unconditional class
+
+(Written as SC-61 on branch `claude/magical-euler-5a9895`; renumbered SC-82 when merged on 2026-12-03, since main had taken SC-61 through SC-81 in the meantime.)
 
 **What happened (2026-11-17, inline-style theme pass).** I moved ~100 inline `style=""` font-size/colour
 declarations into `.tx-*` text roles with a script that found each `style="..."`, walked back to the
@@ -2564,7 +2582,7 @@ tag-level edit changes WHEN the attribute applies, not just where its declaratio
 render-diff proof only covers the states it rendered; a branch no state reaches is unproven, however
 green the diff.
 
-> **THE RULE — SC-81.** Before a mechanical rewrite of markup inside template literals, list every
+> **THE RULE — SC-82.** Before a mechanical rewrite of markup inside template literals, list every
 > match that sits inside a `${...}` expression (grep for the attribute preceded by a quote inside a
 > ternary or concatenation) and convert those by hand, preserving the condition. When a render diff is
 > the proof, name the template branches no captured state reached and check those by reading.

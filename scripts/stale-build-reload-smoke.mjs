@@ -106,7 +106,8 @@ if (block) {
   const e = html.indexOf('\n', html.indexOf('const sb = supabase.createClient('));
   ok('R14 the request counter and client are locatable', s >= 0 && e > s);
   let release; const gate = new Promise((res) => { release = res; });
-  const ctx = { supabase: { createClient: (u, k, o = {}) => createClient(u, k, { ...o, auth: { persistSession: false, autoRefreshToken: false } }) },
+  const ctx = { supabase: { createClient: (u, k, o = {}) => createClient(u, k, { ...o, auth: { persistSession: false, autoRefreshToken: false },
+      realtime: { transport: class {} } }) },   // CI's Node has no native WebSocket and the client throws without one; never connected here
     SUPABASE_URL: 'https://x.invalid', SUPABASE_ANON_KEY: 'k', Date,
     fetch: async () => { await gate; return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }); } };
   vm.createContext(ctx);
