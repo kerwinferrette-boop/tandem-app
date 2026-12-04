@@ -2975,7 +2975,21 @@ function applyHeroImages(root){
 // ═══════════════════════════════════════════════════════
 const SUPABASE_URL = 'https://zsvktcvqmppsshtpeljt.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_8gQMcE88UKwBqR9fIv0OuQ_8Xn3PGJ7';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// Every Supabase request goes through here so the stale-build reload can tell when a save is
+// still on its way. Finishing a workout is a chain of requests that outlives its
+// tandem_session_start_time, so that key alone cannot say "nothing is being saved".
+let cloudInFlight = 0;
+let cloudLastSaveAt = 0;
+function trackedCloudFetch(input, init) {
+  const isSave = !/^(GET|HEAD)$/i.test(init?.method || 'GET');
+  cloudInFlight++;
+  if (isSave) cloudLastSaveAt = Date.now();
+  return fetch(input, init).finally(() => {
+    cloudInFlight--;
+    if (isSave) cloudLastSaveAt = Date.now();
+  });
+}
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: trackedCloudFetch } });
 let currentUser = null;
 
 // Auth state listener — fires on magic link click / session restore
@@ -8409,6 +8423,48 @@ function openModal(name) {
 }
 
 function closeModal(name) { document.getElementById('modal-' + name)?.classList.remove('open'); }
+
+// ── Stale-build reload (Kerwin, 2026-12-02: "Please") ─────────────────────────────────
+// A home-screen app keeps the page it opened with, so a fix on main never reached a phone
+// that was not fully closed (BUG-255, 2026-12-02: the phone kept sending the old upsert
+// 42 minutes after the fixed deploy). APP_BUILD is stamped by the same netlify.toml sed
+// that stamps programs.js?v=; the live document is fetched uncached and its stamp compared.
+// It reloads ONLY when nothing can be lost: signed in (look-around mode lives in memory and
+// dies with the page), no cloud request running or save in the last 30s, no workout in
+// progress, no modal open, no field focused, and the visible view is Home, Log or You. Otherwise it waits and checks
+// again on the next return to the app or the next interval.
+const APP_BUILD = '__COMMIT_REF__';
+const STALE_BUILD_SAFE_VIEWS = ['dashboard', 'log', 'you'];
+const STALE_BUILD_CHECK_MS = 10 * 60 * 1000;
+const STALE_BUILD_QUIET_MS = 30 * 1000;
+function staleBuildReloadIsSafe() {
+  if (isAnon()) return false;                                        // in-memory program
+  if (cloudInFlight > 0 || Date.now() - cloudLastSaveAt < STALE_BUILD_QUIET_MS) return false; // saving
+  if (LSraw.get('tandem_session_start_time')) return false;          // workout in progress
+  if (document.querySelector('.modal-overlay.open')) return false;    // a sheet may hold edits
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false; // typing
+  const view = document.querySelector('.view.active');
+  return !!view && STALE_BUILD_SAFE_VIEWS.includes(view.id.replace(/^view-/, ''));
+}
+let _staleBuildChecking = false;
+async function checkForNewBuild() {
+  if (!/^[0-9a-f]{7,40}$/.test(APP_BUILD)) return 'unstamped';      // local file or dev build
+  if (document.visibilityState !== 'visible' || _staleBuildChecking) return 'skipped';
+  _staleBuildChecking = true;
+  try {
+    const res = await fetch('/?build-check=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return 'unreachable';
+    const live = (/programs\.js\?v=([0-9a-f]{7,40})/.exec(await res.text()) || [])[1];
+    if (!live || live === APP_BUILD) return 'current';
+    if (!staleBuildReloadIsSafe()) return 'deferred';
+    location.reload();
+    return 'reloaded';
+  } catch (e) { return 'unreachable'; }
+  finally { _staleBuildChecking = false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForNewBuild(); });
+setInterval(checkForNewBuild, STALE_BUILD_CHECK_MS);
 
 // The message is ALWAYS text. It used to be assigned to innerHTML, and callers pass
 // template names and exercise names from the database into it (audit 2026-11-16).
