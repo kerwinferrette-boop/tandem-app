@@ -2617,3 +2617,24 @@ its axis list; mine inherited the gates' blind spots.
 **Enforced by:** judgment — not mechanically checkable today. The mechanical version is a rotation-week
 axis in `scripts/program-snapshot.mjs` / `scripts/per-exercise-cap-smoke.mjs`; that is a gate change and
 is noted on BUG-290, not made here.
+
+## SC-84 — I removed a code clamp and left the comment that described it (2026-12-05)
+
+**What happened (scheduled Builder, BUG-293).** My first draft of the smoke's `tail()` clamped the wait at
+30 s. I measured with it (30.5 s per tail), then replaced the clamp with a post-mark filter on timer
+periods and deleted `Math.min(..., 30000)`. The comment I had written beside the filter still said "30.5 s
+per tail at the 30 s cap", so the file described a cap it no longer had. Two of three pre-ship advisors
+caught it from the diff; the Executor showed why it mattered: with no cap, a future long timer would
+stretch CI silently (no job timeout in doctrine.yml, none on verify.mjs's exec). Fixed before push with a
+real cap that fails closed, proven red by a cleared 60 s timer.
+
+**The mechanism.** I edited the code a comment cites without re-reading the comment. SC-60's shape, inside
+one function I had written an hour earlier.
+
+> **THE RULE — SC-84.** When a change removes or alters a numeric bound, grep the file for that number
+> (here `30` / `30000`) and for the words that describe it ("cap", "clamp", "max") before running the
+> gates, and make every hit agree with the code.
+
+**Enforced by:** judgment — not mechanically checkable. The pre-ship council and verifier read diffs, which
+is what caught it; keep the diff in their brief.
+
