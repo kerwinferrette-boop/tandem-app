@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// why-claim-citation-smoke.mjs — BUG-283.
+// why-claim-citation-smoke.mjs — BUG-283, widened by claim in BUG-292.
 //
 // A user-facing `why` string that makes a MEASURED or COMPARATIVE claim (an EMG
 // result, or "more than lying/prone/seated <x>") must carry a primary-tier citation
@@ -19,13 +19,36 @@
 //       ones. A why the walk cannot see makes the counts differ and fails the gate.
 //   [c] the allowlist is live: every allowlisted entry still exists and still
 //       matches CLAIM. A stale allowlist entry fails.
+//   [d] (BUG-292) the CLAIM family is pinned by canaries: every phrase in CANARY_CLAIM
+//       must match CLAIM, every phrase in CANARY_PLAIN must not. Dropping or narrowing one
+//       arm of the regex turns its canary red by name, so the widening cannot silently
+//       regress to one spelling (SC-60).
 //
-// KNOWN LIMITS — stated, not hidden (independent verifier, 2026-11-26):
-//   * CLAIM is the scope-locked spelling class (EMG, than lying/prone/seated). Comparative
-//     claims WITHOUT those words ("greatest glute activation of any exercise", "greater
-//     hypertrophy stimulus than standing curls", "outperforms any isolation") are NOT
-//     covered. About 45 such whys remain on main; they are tracked on BUG-283 for Kerwin's
-//     decision, not silently treated as fine. Widen CLAIM in the same change that clears them.
+// CLAIM FAMILY (BUG-292, 2026-12-06 — widened from BUG-283's spelling class by claim):
+//   1. measured: EMG; "than lying/prone/seated <x>"                    (BUG-283)
+//   2. ranked against a population: "of any", "of all", "among all", "in any gym",
+//      "than any", "than almost any", "over any/all", "in existence", "that exists"
+//   3. superlatives of effect: highest, greatest, outperform(s), superior, most effective,
+//      single best, gold standard, second only to, beat(s), unique(ly)
+//   4. comparatives against a named alternative: "greater/higher/better ... than" (same
+//      sentence), "more <x> activation/recruitment/hypertrophy/stimulus/growth than",
+//      "grew/grows ... more ... than" (a measured growth comparison)
+//   5. uniqueness of effect: "no squat/other/compound/isolation/single ... achieves/builds/
+//      reaches/replicates/matches/can", "only <up to 3 words> exercise/movement/press/option"
+//
+// KNOWN LIMITS — stated, not hidden:
+//   * Bare superlatives with no stated comparison ("the most shoulder-friendly heavy pressing
+//     option", "the safest heavy squat", "burns the most calories", "Best learning tool") are
+//     NOT in CLAIM: "most"/"best"/"-est" are also everyday coaching words ("most lifters",
+//     "Best performed at") and no spelling separates the two. They were counted on
+//     2026-12-06 and reported on BUG-292 for a decision, not treated as fine.
+//   * Comparatives of load, ease or geometry ("allows heavier loads than a strict OHP",
+//     "far easier on the knee than a forward lunge", "isolating the bicep more strictly than a
+//     standing curl", "the knee travels further into flexion than a step-up allows") are NOT
+//     in CLAIM; they were counted on 2026-12-06 and reported on BUG-292 with the superlatives.
+//   * "the only one that crosses the shoulder" (an anatomical fact) and "the only vertical
+//     pull available at home tier" (a fact about this bank) are deliberately outside arm 5:
+//     its noun list is exercise/movement/press/option.
 //   * Any citation marker on an entry clears any claim on it: the gate proves a source is
 //     NAMED, not that it supports that sentence (e.g. trf-incdb's Fonseca 2014 cite).
 //   * Only single-quoted why:'...' literals are seen; none of another form exists today.
@@ -41,7 +64,39 @@ const srcPath = process.env.WHY_CITE_SRC || resolve(here, '../programs.js');
 const src = readFileSync(srcPath, 'utf8');
 const lines = src.split('\n');
 
-const CLAIM = /EMG|than (lying|prone|seated)/i;
+const CLAIM_ARMS = {
+  measured:    /EMG|than (lying|prone|seated)/,
+  population:  /\b(of|among) (any|all)\b|\bin any gym\b|\b(than|over) (almost )?(any|all)\b|\bin existence\b|\bthat exists\b/,
+  superlative: /\bhighest\b|\bgreatest\b|\boutperforms?\b|\bsuperior\b|\bmost effective\b|\bsingle best\b|\bgold standard\b|\bsecond only to\b|\bbeats?\b|\buniquely?\b/,
+  comparative: /\b(greater|higher|better)\b[^.]{0,80}?\bthan\b|\bmore \w+(?: \w+)? (activation|recruitment|hypertrophy|stimulus|growth) than\b|\bgr[eo]w\w*\b[^.]{0,60}?\bmore\b[^.]{0,60}?\bthan\b/,
+  uniqueness:  /\bno (squat|other|compound|isolation|single)\b[^.]{0,60}?\b(achieves?|builds?|reaches?|replicates?|matches?|can)\b|\bonly (?:[\w-]+ ){0,3}(exercise|movement|press|option)\b/,
+};
+const CLAIM = new RegExp(Object.values(CLAIM_ARMS).map(r => r.source).join('|'), 'i');
+
+// [d] canaries — one per spelling the arms exist to catch (each taken from a why that
+// carried it before BUG-292), plus harmless phrasings that must stay outside the family.
+const CANARY_CLAIM = [
+  'EMG shows more activation', 'more hamstring growth than lying curls',
+  'best ratio of any lower body exercise', 'highest load ceiling of all pressing variants',
+  'the most consistent isolation in any gym', 'more activation than any barbell press',
+  'higher activation than almost any other movement', 'stimulus over any ground-based alternative',
+  'the highest total-muscle-mass exercise in existence', 'the strictest shoulder press that exists',
+  'greatest glute activation', 'outperforms any isolation exercise', 'superior quad activation',
+  'the most effective anti-rotation exercise', 'the single best exercise for rear delts',
+  'the gold standard for tricep mass', 'strength second only to the Nordic curl',
+  'why this beats standing curl', 'uniquely effective for lateral delt',
+  'greater hypertrophy stimulus than standing curls', 'better than most bridges',
+  'more stabiliser recruitment than barbell', 'they grew it far more than bent-knee raises',
+  'no squat achieves it', 'no other back exercise builds thickness', 'a signal no compound can replicate',
+  'the only shoulder press that recruits all three heads', 'Only weighted core exercise with overload',
+];
+const CANARY_PLAIN = [
+  'stays upright rather than folding', 'more of the effort goes into the muscle',
+  'needing only a band anchored underfoot', 'the only one that crosses the shoulder',
+  'the only vertical pull available at home tier', 'most lifters can handle heavy loads here',
+  'Best performed at high reps', 'an excellent quad compound in any setting',
+  'the knee travels further into flexion than a step-up allows', 'allows heavier loads than a strict OHP',
+];
 // A citation marker: a PMC/PMID id, a DOI, or an author-year ("Smith et al. 2014",
 // "(Coratella et al., 2022)", "(Martín-Fuentes, Oliva-Lozano & Muyor, 2020)").
 const CITE = /PMC\d{5,}|PMID:?\s*\d{6,}|\bDOI\b|\b10\.\d{4,}\/|et al\.?,?\s*\(?(19|20)\d{2}|\([^()]*,\s*(19|20)\d{2}\)/i;
@@ -82,6 +137,10 @@ const allClaims = all.filter(w => CLAIM.test(w)).length;
 if (all.length !== walkWhys) fails.push(`[b] per-line walk saw ${walkWhys} why strings, whole-source regex saw ${all.length}`);
 if (allClaims !== walkClaims) fails.push(`[b] per-line walk saw ${walkClaims} claim-bearing whys, whole-source regex saw ${allClaims}`);
 if (walkWhys === 0) fails.push('[b] found zero why strings — the walk is broken, not the source clean');
+
+// [d] the CLAIM family is pinned: each canary claim matches, each plain phrase does not.
+for (const c of CANARY_CLAIM) if (!CLAIM.test(c)) fails.push(`[d] claim canary no longer matches CLAIM: "${c}"`);
+for (const c of CANARY_PLAIN) if (CLAIM.test(c)) fails.push(`[d] harmless phrase now matches CLAIM: "${c}"`);
 
 // [c] allowlist must be live.
 for (const id of Object.keys(ALLOW)) if (!seenAllow.has(id)) fails.push(`[c] allowlisted '${id}' no longer has a claim-bearing why — remove it from ALLOW`);
