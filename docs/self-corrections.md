@@ -2638,3 +2638,24 @@ one function I had written an hour earlier.
 **Enforced by:** judgment — not mechanically checkable. The pre-ship council and verifier read diffs, which
 is what caught it; keep the diff in their brief.
 
+
+## SC-85 — I mutated one goal at a time and wrote that the guard covered "all 5 goals' hours" (2026-12-06)
+
+**What happened (scheduled Builder, BUG-162).** My first [C-inert] guard recorded pairs of goals with
+different hours on the same weekly gap. I proved it red with eight mutations, each moving ONE value,
+and wrote "Axis checked: all 5 goals' hours" into 446df5c. The independent verifier moved fat_burn AND
+maintenance together, 24 -> 20: no weekly schedule changed (97,675 compared, 0 differences) and the
+guard passed, because two goals sharing an hours value never form a "different hours" pair. Fixed
+before main in 0df8e68 (every goal's hours and measured gap pinned); I re-ran 446df5c's smoke on that
+joint mutation myself: exit 0.
+
+**The mechanism.** The guard's subject was a SET of values, and I sampled it one element at a time.
+The population of "hours changes" includes moving several goals together, and my rule (a pair-based
+detector) was blind exactly where goals already share a value. SC-78's shape, on the joint axis.
+
+> **THE RULE — SC-85.** When a check guards a table, mutate (a) each entry alone, (b) entries that
+> currently share a value, moved together, and (c) every entry moved to one value, before writing what
+> the check covers. Write the claim as the list of mutation shapes run, never "the axis".
+
+**Enforced by:** judgment, not mechanically checkable. The verifier brief's "single or joint" line is
+what caught it; keep it in every brief for a table guard.
