@@ -129,8 +129,47 @@ for (const goal of GOALS) {
   }
 }
 
+// [C-inert] BUG-162 — a RECOVERY_PARAMS hour value that the weekly cadence cannot see.
+// computeWeekCadence turns sameGroupHours into day slots with Math.ceil(h/24), so two
+// different hour values can schedule identically. That is documented at the table, and
+// this list is the documentation's executable copy. Each key pins BOTH hour values, so:
+//   - re-tuning an inert value (transform 36 -> 40) without changing its day gap fails
+//     here instead of shipping a change no weekly schedule shows;
+//   - a NEW collapse (two distinct values landing on one gap) fails until it is documented;
+//   - a documented collapse that no longer exists fails until the list and comment are
+//     updated, so the table's comment cannot go stale.
+// The gap is MEASURED, not recomputed: two same-group days ('Upper' + 'Upper') are placed
+// by the real computeWeekCadence and the slot distance between them is read back.
+// Scope: weekly cadence only. D20's recency read uses sameGroupHours in raw hours, so
+// these values are NOT inert there — a collapse here is not "the value does nothing".
+let inertLine = '';
+const KNOWN_CADENCE_COLLAPSE = [
+  'build_muscle:48|transform:36',
+  'strength:48|transform:36',
+];
+{
+  const gapOf = goal => {
+    const c = computeWeekCadence(2, goal, [{ key: 'a', label: 'Upper' }, { key: 'b', label: 'Upper' }]);
+    const ia = c.indexOf('a'), ib = c.indexOf('b');
+    return ia < 0 || ib < 0 ? null : ib - ia;
+  };
+  const rows = GOALS.map(g => ({ g, h: RECOVERY_PARAMS[g].sameGroupHours, gap: gapOf(g) }));
+  for (const r of rows) {
+    if (r.gap !== Math.ceil(r.h / 24)) failures.push(`[C-inert] ${r.g}: measured same-group gap ${r.gap} slots, expected ceil(${r.h}/24) = ${Math.ceil(r.h / 24)} — the probe no longer measures the gap`);
+  }
+  const found = [];
+  for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) {
+    const [a, b] = [rows[i], rows[j]].sort((x, y) => x.g.localeCompare(y.g));
+    if (a.h !== b.h && a.gap === b.gap) found.push(`${a.g}:${a.h}|${b.g}:${b.h}`);
+  }
+  for (const k of found) if (!KNOWN_CADENCE_COLLAPSE.includes(k)) failures.push(`[C-inert] RECOVERY_PARAMS ${k.replace('|', ' and ')} are different hour values that schedule the SAME weekly cadence (BUG-162). A tuning change here is invisible to every weekly schedule; only D20's recency read sees it. If intended, document it at the RECOVERY_PARAMS table and add '${k}' to KNOWN_CADENCE_COLLAPSE`);
+  for (const k of KNOWN_CADENCE_COLLAPSE) if (!found.includes(k)) failures.push(`[C-inert] documented collapse '${k}' no longer holds — update KNOWN_CADENCE_COLLAPSE and the comment at the RECOVERY_PARAMS table so neither describes a collapse that is gone`);
+  inertLine = `  [C-inert] ${found.length} measured / ${KNOWN_CADENCE_COLLAPSE.length} documented RECOVERY_PARAMS cadence collapse(s): ${found.join(', ') || 'none'}`;
+}
+
 console.log('CADENCE REGRESSION GUARD — BUG-30 weekday spread stays fixed\n');
 console.log(`  ${checked} goal×day-count cadences checked (2-6 day, all hard — 6-day fixed 2026-07-23)`);
+console.log(inertLine);
 if (failures.length) {
   console.log(`\n${failures.length} CADENCE REGRESSION(S) — BUG-30 has drifted back:`);
   for (const f of failures) console.log(`  ✗ ${f}`);
