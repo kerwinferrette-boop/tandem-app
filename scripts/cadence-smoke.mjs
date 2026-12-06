@@ -145,8 +145,10 @@ for (const goal of GOALS) {
 // combined effect of the gap and maxConsecutive; with maxConsecutive 1 a 1-slot gap reads
 // as 2, and above 72h the second day cannot be placed (gap null). Both fail loudly here,
 // with the measured value printed, rather than pass.
-// Scope: weekly cadence only. D20's recency read uses sameGroupHours in raw hours, so an
-// "inert" value here is still live there — inert means "no weekly schedule shows it".
+// Scope: weekly cadence only. D20's recency read uses sameGroupHours in raw hours (and the
+// one-off modal shows that window to the user), so an "inert" value here is still live there:
+// inert means "no weekly schedule shows it". LIMIT: only the RECOVERY_PARAMS object literal
+// is read; a later runtime assignment to it would not be seen (none exists today).
 let inertLine = '';
 const CADENCE_PIN = {   // goal: [sameGroupHours, measured same-group gap in day slots]
   build_muscle: [48, 2],
@@ -172,7 +174,7 @@ const CADENCE_PIN = {   // goal: [sameGroupHours, measured same-group gap in day
     if (!pin) { failures.push(`[C-inert] RECOVERY_PARAMS.${g} (${h}h, measured gap ${gap}) is not in CADENCE_PIN — pin it, and document any goal it schedules identically to`); continue; }
     const [ph, pgap] = pin;
     if (gap !== pgap && h === ph) failures.push(`[C-inert] ${g}: ${h}h now measures a ${gap}-slot same-group gap, pinned ${pgap} — the cadence code changed (or maxConsecutive < 2 is masking the gap), not the table`);
-    else if (h !== ph && gap === pgap) failures.push(`[C-inert] ${g}: sameGroupHours ${ph} -> ${h} is INERT in the weekly cadence (gap stays ${gap} slot(s)) — no weekly schedule changes; only D20's recency read sees it (BUG-162). If intended, update CADENCE_PIN and the RECOVERY_PARAMS comment`);
+    else if (h !== ph && gap === pgap) failures.push(`[C-inert] ${g}: sameGroupHours ${ph} -> ${h} is INERT in the weekly cadence (gap stays ${gap} slot(s)) — no weekly schedule changes; only D20's recency read (and the one-off modal's recovery window) sees it (BUG-162). If intended, update CADENCE_PIN and the RECOVERY_PARAMS comment`);
     else if (h !== ph) failures.push(`[C-inert] ${g}: sameGroupHours ${ph} -> ${h} changes the weekly gap ${pgap} -> ${gap} — a visible schedule change; update CADENCE_PIN and the RECOVERY_PARAMS comment`);
   }
   for (let i = 0; i < rows.length; i++) for (let j = i + 1; j < rows.length; j++) {
