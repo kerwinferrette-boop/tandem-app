@@ -9349,10 +9349,11 @@ const RECOVERY_PARAMS = {
   transform:    { sameGroupHours: 36, maxConsecutive: 2 }, // intermediate
   // BUG-162 (2026-12-06): transform's 36h is NOT intermediate in the weekly cadence.
   // computeWeekCadence rounds it up, ceil(36/24) = 2 day slots, the same gap as
-  // build_muscle's 48h, so those two goals schedule identically and any difference in
-  // their weeks comes from day labels. It IS distinct in D20's recency read, which uses
-  // the raw hours. Guarded by scripts/cadence-smoke.mjs [C-inert]: KNOWN_CADENCE_COLLAPSE
-  // must list every such pair, with its hour values, so re-tuning an inert value fails.
+  // build_muscle's 48h and strength's 48h, so those three goals schedule identically and
+  // any difference in their weeks comes from day labels. It IS distinct in D20's recency
+  // read, which uses the raw hours. Guarded by scripts/cadence-smoke.mjs [C-inert]:
+  // CADENCE_PIN pins every goal's hours and measured gap, so changing any value here,
+  // inert or visible, fails until the pin and this comment are updated together.
   // D8 goals (2026-09-24). Neither the 5-Goal Taxonomy nor the Canonical Reference
   // prescribes an inter-session recovery HOURS figure, so both values below are
   // engineering calls, disclosed like D20's — Kerwin can override. Disclosure the
@@ -10856,10 +10857,13 @@ async function loadDashboard() {
       const pid = userRow.partner_id;
 
       // BUG-244 (measured read-only 2026-12-06): the view is NOT broken for theme_color. It
-      // selects COALESCE(u.theme_color, '#1B5E38') from users, security_invoker=on, and all 4
-      // rows matched users.theme_color. The one difference is that default: the view never
-      // returns null, users can. 3b's separate read is kept on purpose (it also feeds
-      // partnerTargets); removing it is Kerwin's call, not a fix for a broken view.
+      // selects COALESCE(u.theme_color, '#1B5E38') from users, security_invoker=on, and on
+      // that date all 4 rows matched users.theme_color. 3b's separate users read is still
+      // load-bearing, so it is not a workaround to delete: partnerTargets decides whether a
+      // partner is shown at all (hasPartner), is the fallback for the partner's name, and
+      // its null colour falls back to '#888888' where the view would give '#1B5E38' — so
+      // swapping it for the view's column would visibly recolour a partner with no colour
+      // set. Changing that is Kerwin's call.
       // 3a. Leaderboard rows. theme_color comes from users (3b), and the streak from the
       // streaks rows above through liveStreak() (BUG-265): the view's current_streak is the
       // raw last-credited value, so it is not selected and nothing can render it stale.
