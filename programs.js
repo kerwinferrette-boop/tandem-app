@@ -1240,12 +1240,16 @@ const EXERCISE_BANK = {
     emphasis:['quads','lower_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
     why:'No spinal loading, no balance — all force into the quads. Useful for quad volume when the lower back is fatigued. High-and-wide foot placement biases glutes/hamstrings; low-and-narrow biases quads.',
     cues:['Do not lock out the knees at the top — maintain tension','Lower until thighs are 90° or below','Feet centred on platform for balanced quad loading','Back flat against pad; do not round the lower back at the bottom']},
+  // BUG-295 source: Larsen S, Kristiansen BS, Swinton PA, et al. The effects of hip flexion angle on quadriceps
+  // femoris muscle hypertrophy in the leg extension exercise. J Sports Sci 43(2):210-221, published online 2024,
+  // DOI 10.1080/02640414.2024.2444713, PMID 39699974. 22 untrained men, within-subject, 10 weeks, ~40 vs 90 deg hip
+  // flexion: rectus femoris grew more with the reclined seat (ultrasound thickness); vastus lateralis no difference.
   'leg-extension':{
     name:'Leg Extension', videoId:'YyvSfVjQeL0',
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_medialis','quad_vastus'],secondary:['hip_flexor']},
     emphasis:['quads','lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'Isolates the quadriceps with no hip or balance demand, including the rectus femoris, the quad head that also crosses the hip. A direct way to add quad volume.',
-    cues:['Adjust pad to sit just above ankle — not on the foot','Slow to full extension; do not kick','Hold at the top for one second — peak quad contraction','Lower slowly — the eccentric matters as much as the lift']},
+    why:'Isolates the quadriceps with no hip or balance demand, including the rectus femoris, the quad head that also crosses the hip. In a 10-week trial in untrained men (Larsen et al. 2024, DOI 10.1080/02640414.2024.2444713), a reclined seat with the hips more open grew the rectus femoris more than an upright seat, while the vastus lateralis grew the same.',
+    cues:['Adjust pad to sit just above ankle — not on the foot','If the backrest adjusts, recline it so the hips stay more open','Slow to full extension; do not kick','Hold at the top for one second — peak quad contraction','Lower slowly — the eccentric matters as much as the lift']},
   'sissy-squat':{
     name:'Sissy Squat', videoId:null,
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_lateralis','quad_vastus_medialis','quad_vastus'],secondary:['hip_flexor']},
@@ -1256,7 +1260,7 @@ const EXERCISE_BANK = {
     name:'Reverse Nordic', videoId:null,
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_lateralis','quad_vastus_medialis','quad_vastus'],secondary:['hip_flexor']},
     emphasis:['quads','lower_body'], equipment:'bodyweight', tier:'home', category:'isolation', oneRmFactor:null,
-    why:'A kneeling eccentric quad isolation that loads the rectus femoris under a long stretch — the exact lengthened-position stimulus the leg extension cannot reach. Builds quads and knee resilience.',
+    why:'A kneeling eccentric quad isolation that loads the rectus femoris under a long stretch with the hips fully open, a longer rectus femoris position than a typical leg extension seat. Builds quads and knee resilience.',
     cues:['Kneel tall, hips fully extended, core braced','Lean the whole body back in a straight line from knees to head','Lower as far as quad control allows — no hip bend','Pull back up with the quads; hold a wall or band to assist if needed']},
   'bodyweight-squat':{
     name:'Bodyweight Squat', videoId:null,
@@ -4553,7 +4557,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                cues:['Hips pressed into pad throughout. No lifting.','Full extension every rep — full stretch matters.','3-sec eccentric. This is the growth signal.']},
               {id:'fb-ext',   name:'Leg Extension', badge:'isolation', sets:3, w:65, r:20, rest:45, compound:false,
                why:'High-rep leg extensions at short rest are metabolically brutal. VMO isolation — the teardrop quad that shows composition change first.',
-               cues:['Pad at base of shin, not on foot.','Full extension, 1-sec squeeze at top.','Slow controlled return. No crashing.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin, not on foot.','Full extension, 1-sec squeeze at top.','Slow controlled return. No crashing.']},
               {id:'fb-calf1', name:'Standing Calf Raise', badge:'isolation', sets:3, w:160, r:20, rest:45, compound:false,
                why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Short rest, full range. The stretch at the bottom is mandatory.',
                cues:['Full hang at bottom, 1-sec pause. Full rise at top, 1-sec pause.','No bouncing. Own every inch of the range.']},
@@ -4782,7 +4786,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 75 sec', exs:[
               {id:'bm-ext',  name:'Leg Extension', badge:'isolation', sets:3, w:85, r:12, rest:75, compound:false,
                why:'Quad isolation through full extension under load, including the inner quad just above the knee.',
-               cues:['Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
               {id:'bm-abd',  name:'Abductor Machine', badge:'isolation', sets:3, w:100, r:20, rest:45, compound:false,
                why:'Glute medius stabilizes every lower body movement. When it is weak, the knees and lower back compensate. Training it directly makes everything else better.',
                cues:['Slight forward lean — loads glute med, not TFL.','Full range, hold at end.','Control the return.']},
@@ -4861,7 +4865,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Superset Block · Rest 60 sec', exs:[
               {id:'tr-ext',   name:'Leg Extension', badge:'isolation', sets:3, w:65, r:15, rest:60, compound:false,
                why:'Quad isolation paired with hamstring curl — antagonist superset. Keeps blood in the legs while alternating muscle groups. Brutal metabolic pump.',
-               cues:['Pad at base of shin. Full extension, 1-sec squeeze.','Slow controlled return — no crashing the stack.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin. Full extension, 1-sec squeeze.','Slow controlled return — no crashing the stack.']},
               {id:'tr-lcurl', name:'Lying Leg Curl', badge:'isolation', sets:3, w:85, r:15, rest:60, compound:false,
                why:'Paired with extensions — while quads recover, hamstrings work. Short rest between supersets creates a leg-destroying metabolic environment.',
                cues:['Hips pressed into pad throughout.','Full extension every rep — full stretch matters.','3-sec eccentric.']},
@@ -5060,7 +5064,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 90 sec', exs:[
               {id:'st-ext', name:'Leg Extension', badge:'isolation', sets:3, w:90, r:10, rest:90, compound:false,
                why:'Direct quad hypertrophy support — the muscle that expresses squat strength.',
-               cues:['Pad at the base of the shin.','1-sec squeeze at full extension.','Controlled return.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','Pad at the base of the shin.','1-sec squeeze at full extension.','Controlled return.']},
               {id:'st-calf2', name:'Standing Calf Raise', badge:'isolation', sets:3, w:180, r:10, rest:90, compound:false,
                why:'Second weekly calf exposure.',
                cues:['Full stretch at the bottom.','Full rise, 1-sec squeeze.','No bouncing.']},
@@ -5176,7 +5180,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 60 sec', exs:[
               {id:'mt-ext', name:'Leg Extension', badge:'isolation', sets:2, w:70, r:12, rest:60, compound:false,
                why:'Direct quad work at retention dose.',
-               cues:['1-sec squeeze at extension.','Controlled return.','No crashing.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','1-sec squeeze at extension.','Controlled return.','No crashing.']},
               {id:'mt-calf2', name:'Standing Calf Raise', badge:'isolation', sets:2, w:160, r:12, rest:60, compound:false,
                why:'Second weekly calf exposure at maintenance volume.',
                cues:['Full range.','1-sec pauses top and bottom.','No bouncing.']},
@@ -5637,7 +5641,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                cues:['Hips pressed into pad throughout.','Full extension every rep.','3-sec eccentric.']},
               {id:'fbf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:30, r:20, rest:45, compound:false,
                why:'VMO isolation at high reps — the quad muscle that shows composition change first.',
-               cues:['Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
               {id:'fbf-abd', name:'Abductor Machine', badge:'isolation', sets:3, w:60, r:20, rest:45, compound:false,
                why:'Glute medius creates hip shape and stabilizes every lower body movement.',
                cues:['Slight forward lean — loads glute med, not TFL.','Full range, hold at end.','Control the return.']},
@@ -5861,7 +5865,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 75 sec', exs:[
               {id:'bmf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:30, r:15, rest:75, compound:false,
                why:'VMO isolation — full extension produces unique quad signal.',
-               cues:['Pad at base of shin. Full extension, 1-sec squeeze.','Slow controlled return.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin. Full extension, 1-sec squeeze.','Slow controlled return.']},
               {id:'bmf-abd', name:'Abductor Machine', badge:'isolation', sets:3, w:70, r:20, rest:45, compound:false,
                why:'Glute medius stabilizes every lower body movement.',
                cues:['Forward lean — loads glute med, not TFL.','Full range, hold at end. Control return.']},
@@ -5940,7 +5944,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Superset Block · Rest 60 sec', exs:[
               {id:'trf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:30, r:15, rest:60, compound:false,
                why:'Quad isolation paired with hamstring curl — antagonist superset. Brutal metabolic pump.',
-               cues:['Pad at base of shin. Full extension, 1-sec squeeze.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin. Full extension, 1-sec squeeze.']},
               {id:'trf-lcurl', name:'Lying Leg Curl', badge:'isolation', sets:3, w:30, r:15, rest:60, compound:false,
                why:'Paired with extensions — while quads recover, hamstrings work.',
                cues:['Hips pressed into pad. Full extension every rep. 3-sec eccentric.']},
@@ -6136,7 +6140,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 90 sec', exs:[
               {id:'stf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:55, r:10, rest:90, compound:false,
                why:'Direct quad hypertrophy support — the muscle that expresses squat strength.',
-               cues:['Pad at the base of the shin.','1-sec squeeze.','Controlled return.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','Pad at the base of the shin.','1-sec squeeze.','Controlled return.']},
               {id:'stf-calf2', name:'Standing Calf Raise', badge:'isolation', sets:3, w:120, r:10, rest:90, compound:false,
                why:'Second weekly calf exposure.',
                cues:['Full stretch.','Full rise, 1-sec squeeze.','No bouncing.']},
@@ -6252,7 +6256,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 60 sec', exs:[
               {id:'mtf-ext', name:'Leg Extension', badge:'isolation', sets:2, w:45, r:12, rest:60, compound:false,
                why:'Direct quad work at retention dose.',
-               cues:['1-sec squeeze at extension.','Controlled return.','No crashing.']},
+               cues:['Recline the backrest if it adjusts, hips more open.','1-sec squeeze at extension.','Controlled return.','No crashing.']},
               {id:'mtf-calf2', name:'Standing Calf Raise', badge:'isolation', sets:2, w:100, r:12, rest:60, compound:false,
                why:'Second weekly calf exposure at maintenance volume.',
                cues:['Full range.','1-sec pauses.','No bouncing.']},
