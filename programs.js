@@ -423,6 +423,11 @@ const VIDEO_IDS = {
 //   why           – exercise selection rationale
 //   cues          – array of coaching cues
 // ═══════════════════════════════════════════════════════
+// BUG-296 — one home for the leg-extension recline cue. EXERCISE_BANK['leg-extension'] and every
+// static-library Leg Extension read this constant, so the instruction cannot drift between copies.
+// Source (Larsen et al. 2024, DOI 10.1080/02640414.2024.2444713) is cited on the bank entry's why.
+// Guarded by scripts/leg-extension-hip-angle-smoke.mjs.
+const LEG_EXTENSION_RECLINE_CUE = 'If the backrest adjusts, recline it so the hips stay more open';
 const EXERCISE_BANK = {
 
   // ── CHEST / HORIZONTAL PRESS ─────────────────────────
@@ -1249,7 +1254,7 @@ const EXERCISE_BANK = {
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_medialis','quad_vastus'],secondary:['hip_flexor']},
     emphasis:['quads','lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
     why:'Isolates the quadriceps with no hip or balance demand, including the rectus femoris, the quad head that also crosses the hip. In a 10-week trial in untrained men (Larsen et al. 2024, DOI 10.1080/02640414.2024.2444713), a reclined seat with the hips more open grew the rectus femoris more than an upright seat, while the vastus lateralis showed no clear difference.',
-    cues:['Adjust pad to sit just above ankle — not on the foot','If the backrest adjusts, recline it so the hips stay more open','Slow to full extension; do not kick','Hold at the top for one second — peak quad contraction','Lower slowly — the eccentric matters as much as the lift']},
+    cues:['Adjust pad to sit just above ankle — not on the foot',LEG_EXTENSION_RECLINE_CUE,'Slow to full extension; do not kick','Hold at the top for one second — peak quad contraction','Lower slowly — the eccentric matters as much as the lift']},
   'sissy-squat':{
     name:'Sissy Squat', videoId:null,
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_lateralis','quad_vastus_medialis','quad_vastus'],secondary:['hip_flexor']},
@@ -4556,8 +4561,8 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Direct hamstring isolation with constant tension. Short rest creates a significant pump and elevates HR for the cardio transition.',
                cues:['Hips pressed into pad throughout. No lifting.','Full extension every rep — full stretch matters.','3-sec eccentric. This is the growth signal.']},
               {id:'fb-ext',   name:'Leg Extension', badge:'isolation', sets:3, w:65, r:20, rest:45, compound:false,
-               why:'High-rep leg extensions at short rest are metabolically brutal. VMO isolation — the teardrop quad that shows composition change first.',
-               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin, not on foot.','Full extension, 1-sec squeeze at top.','Slow controlled return. No crashing.']},
+               why:'High-rep leg extensions at short rest are metabolically brutal. Trains the quadriceps as a group: a review of 20 EMG studies (Smith et al. 2009, DOI 10.1080/09593980802686953) found that changing joint position or adding a co-contraction did not raise VMO activity over the vastus lateralis.',
+               cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at base of shin, not on foot.','Full extension, 1-sec squeeze at top.','Slow controlled return. No crashing.']},
               {id:'fb-calf1', name:'Standing Calf Raise', badge:'isolation', sets:3, w:160, r:20, rest:45, compound:false,
                why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Short rest, full range. The stretch at the bottom is mandatory.',
                cues:['Full hang at bottom, 1-sec pause. Full rise at top, 1-sec pause.','No bouncing. Own every inch of the range.']},
@@ -4786,7 +4791,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 75 sec', exs:[
               {id:'bm-ext',  name:'Leg Extension', badge:'isolation', sets:3, w:85, r:12, rest:75, compound:false,
                why:'Quad isolation through full extension under load, including the inner quad just above the knee.',
-               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
+               cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
               {id:'bm-abd',  name:'Abductor Machine', badge:'isolation', sets:3, w:100, r:20, rest:45, compound:false,
                why:'Glute medius stabilizes every lower body movement. When it is weak, the knees and lower back compensate. Training it directly makes everything else better.',
                cues:['Slight forward lean — loads glute med, not TFL.','Full range, hold at end.','Control the return.']},
@@ -4865,7 +4870,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Superset Block · Rest 60 sec', exs:[
               {id:'tr-ext',   name:'Leg Extension', badge:'isolation', sets:3, w:65, r:15, rest:60, compound:false,
                why:'Quad isolation paired with hamstring curl — antagonist superset. Keeps blood in the legs while alternating muscle groups. Brutal metabolic pump.',
-               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin. Full extension, 1-sec squeeze.','Slow controlled return — no crashing the stack.']},
+               cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at base of shin. Full extension, 1-sec squeeze.','Slow controlled return — no crashing the stack.']},
               {id:'tr-lcurl', name:'Lying Leg Curl', badge:'isolation', sets:3, w:85, r:15, rest:60, compound:false,
                why:'Paired with extensions — while quads recover, hamstrings work. Short rest between supersets creates a leg-destroying metabolic environment.',
                cues:['Hips pressed into pad throughout.','Full extension every rep — full stretch matters.','3-sec eccentric.']},
@@ -5063,8 +5068,8 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Accessory Block · Rest 90 sec', exs:[
               {id:'st-ext', name:'Leg Extension', badge:'isolation', sets:3, w:90, r:10, rest:90, compound:false,
-               why:'Direct quad hypertrophy support — the muscle that expresses squat strength.',
-               cues:['Recline the backrest if it adjusts, hips more open.','Pad at the base of the shin.','1-sec squeeze at full extension.','Controlled return.']},
+               why:'Direct quad hypertrophy support for the squat, where the quads straighten the knee.',
+               cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at the base of the shin.','1-sec squeeze at full extension.','Controlled return.']},
               {id:'st-calf2', name:'Standing Calf Raise', badge:'isolation', sets:3, w:180, r:10, rest:90, compound:false,
                why:'Second weekly calf exposure.',
                cues:['Full stretch at the bottom.','Full rise, 1-sec squeeze.','No bouncing.']},
@@ -5180,7 +5185,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 60 sec', exs:[
               {id:'mt-ext', name:'Leg Extension', badge:'isolation', sets:2, w:70, r:12, rest:60, compound:false,
                why:'Direct quad work at retention dose.',
-               cues:['Recline the backrest if it adjusts, hips more open.','1-sec squeeze at extension.','Controlled return.','No crashing.']},
+               cues:[LEG_EXTENSION_RECLINE_CUE,'1-sec squeeze at extension.','Controlled return.','No crashing.']},
               {id:'mt-calf2', name:'Standing Calf Raise', badge:'isolation', sets:2, w:160, r:12, rest:60, compound:false,
                why:'Second weekly calf exposure at maintenance volume.',
                cues:['Full range.','1-sec pauses top and bottom.','No bouncing.']},
@@ -5640,8 +5645,8 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Direct hamstring isolation. Short rest elevates HR for the cardio transition.',
                cues:['Hips pressed into pad throughout.','Full extension every rep.','3-sec eccentric.']},
               {id:'fbf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:30, r:20, rest:45, compound:false,
-               why:'VMO isolation at high reps — the quad muscle that shows composition change first.',
-               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
+               why:'Quad isolation at high reps. Trains the quadriceps as a group: a review of 20 EMG studies (Smith et al. 2009, DOI 10.1080/09593980802686953) found that changing joint position or adding a co-contraction did not raise VMO activity over the vastus lateralis.',
+               cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
               {id:'fbf-abd', name:'Abductor Machine', badge:'isolation', sets:3, w:60, r:20, rest:45, compound:false,
                why:'Glute medius creates hip shape and stabilizes every lower body movement.',
                cues:['Slight forward lean — loads glute med, not TFL.','Full range, hold at end.','Control the return.']},
@@ -5864,8 +5869,8 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Accessory Block · Rest 75 sec', exs:[
               {id:'bmf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:30, r:15, rest:75, compound:false,
-               why:'VMO isolation — full extension produces unique quad signal.',
-               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin. Full extension, 1-sec squeeze.','Slow controlled return.']},
+               why:'Quad isolation through full extension under load. Trains the quadriceps as a group: a review of 20 EMG studies (Smith et al. 2009, DOI 10.1080/09593980802686953) found that changing joint position or adding a co-contraction did not raise VMO activity over the vastus lateralis.',
+               cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at base of shin. Full extension, 1-sec squeeze.','Slow controlled return.']},
               {id:'bmf-abd', name:'Abductor Machine', badge:'isolation', sets:3, w:70, r:20, rest:45, compound:false,
                why:'Glute medius stabilizes every lower body movement.',
                cues:['Forward lean — loads glute med, not TFL.','Full range, hold at end. Control return.']},
@@ -5944,7 +5949,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Superset Block · Rest 60 sec', exs:[
               {id:'trf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:30, r:15, rest:60, compound:false,
                why:'Quad isolation paired with hamstring curl — antagonist superset. Brutal metabolic pump.',
-               cues:['Recline the backrest if it adjusts, hips more open.','Pad at base of shin. Full extension, 1-sec squeeze.']},
+               cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at base of shin. Full extension, 1-sec squeeze.']},
               {id:'trf-lcurl', name:'Lying Leg Curl', badge:'isolation', sets:3, w:30, r:15, rest:60, compound:false,
                why:'Paired with extensions — while quads recover, hamstrings work.',
                cues:['Hips pressed into pad. Full extension every rep. 3-sec eccentric.']},
@@ -6139,8 +6144,8 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Accessory Block · Rest 90 sec', exs:[
               {id:'stf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:55, r:10, rest:90, compound:false,
-               why:'Direct quad hypertrophy support — the muscle that expresses squat strength.',
-               cues:['Recline the backrest if it adjusts, hips more open.','Pad at the base of the shin.','1-sec squeeze.','Controlled return.']},
+               why:'Direct quad hypertrophy support for the squat, where the quads straighten the knee.',
+               cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at the base of the shin.','1-sec squeeze.','Controlled return.']},
               {id:'stf-calf2', name:'Standing Calf Raise', badge:'isolation', sets:3, w:120, r:10, rest:90, compound:false,
                why:'Second weekly calf exposure.',
                cues:['Full stretch.','Full rise, 1-sec squeeze.','No bouncing.']},
@@ -6256,7 +6261,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             {label:'Accessory Block · Rest 60 sec', exs:[
               {id:'mtf-ext', name:'Leg Extension', badge:'isolation', sets:2, w:45, r:12, rest:60, compound:false,
                why:'Direct quad work at retention dose.',
-               cues:['Recline the backrest if it adjusts, hips more open.','1-sec squeeze at extension.','Controlled return.','No crashing.']},
+               cues:[LEG_EXTENSION_RECLINE_CUE,'1-sec squeeze at extension.','Controlled return.','No crashing.']},
               {id:'mtf-calf2', name:'Standing Calf Raise', badge:'isolation', sets:2, w:100, r:12, rest:60, compound:false,
                why:'Second weekly calf exposure at maintenance volume.',
                cues:['Full range.','1-sec pauses.','No bouncing.']},

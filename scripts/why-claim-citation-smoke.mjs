@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// why-claim-citation-smoke.mjs — BUG-283, widened by claim in BUG-292.
+// why-claim-citation-smoke.mjs — BUG-283, widened by claim in BUG-292 and BUG-296.
 //
 // A user-facing `why` string that makes a MEASURED or COMPARATIVE claim (an EMG
 // result, or "more than lying/prone/seated <x>") must carry a primary-tier citation
@@ -36,6 +36,18 @@
 //   5. uniqueness of effect: "no squat/other/compound/isolation/single ... achieves/builds/
 //      reaches/replicates/matches/can", "only <up to 3 words> exercise/movement/press/option"
 //
+// WIDENED BY CLAIM (BUG-296, 2026-12-07) — three claims the static Leg Extension whys made
+// uncited, none of which the five arms above could see:
+//   6. one quad head singled out: "VMO isolation", "isolates/targets/biases/emphasises the VMO /
+//      vastus medialis (obliquus) / teardrop", "teardrop quad focus". A review of 20 EMG studies
+//      (Smith et al. 2009, DOI 10.1080/09593980802686953) found that changing joint position or
+//      adding a co-contraction did not raise VMO activity over the vastus lateralis, so this is a
+//      measured claim and needs its own citation.
+//   7. one muscle changes before the others: "<shows/changes/grows/responds/adapts> <0-3 words>
+//      first", "the first <0-3 words> to show/change/grow/respond/adapt" (a time-course claim).
+//   8. a stimulus no other exercise gives: "unique <0-2 words> signal/stimulus/tension/growth/
+//      activation/recruitment".
+//
 // KNOWN LIMITS — stated, not hidden:
 //   * Bare superlatives with no stated comparison ("the most shoulder-friendly heavy pressing
 //     option", "the safest heavy squat", "burns the most calories", "Best learning tool") are
@@ -52,6 +64,18 @@
 //   * Any citation marker on an entry clears any claim on it: the gate proves a source is
 //     NAMED, not that it supports that sentence (e.g. trf-incdb's Fonseca 2014 cite).
 //   * Only single-quoted why:'...' literals are seen; none of another form exists today.
+//   * (found in BUG-296, NOT fixed here) the superlative arm's \buniquely?\b reads as "uniquel" +
+//     optional "y", so it matches "uniquely" but never bare "unique". Arm 8 covers "unique
+//     <stimulus>"; spelling the superlative arm as unique(ly)? would also catch two whys outside
+//     BUG-296's scope (a McGill Big 3 entry: "Unique in that it builds...", and a behind-the-body
+//     cable curl: "unique stretch position unavailable from standard curls"). Reported for a
+//     decision, not silently widened.
+//   * Arm 6 names the VMO family only. Other single-head phrasings ("lateral delt isolation",
+//     "long head emphasis") are not in it; many carry citations and none were triaged here.
+//   * "the muscle that expresses <lift> strength" (a single-muscle attribution) is not an arm: the
+//     same spelling is a generic accessory rationale elsewhere ("grow the muscle that expresses the
+//     strength") and no spelling separates the two. The two Leg Extension lines that said it for
+//     the squat were rewritten in BUG-296 by judgment.
 //
 // Run: node scripts/why-claim-citation-smoke.mjs   (exit 1 on any failure)
 // Test hook: WHY_CITE_SRC=<path> reads a copy instead (used to mutation-test).
@@ -70,6 +94,10 @@ const CLAIM_ARMS = {
   superlative: /\bhighest\b|\bgreatest\b|\boutperforms?\b|\bsuperior\b|\bmost effective\b|\bsingle best\b|\bgold standard\b|\bsecond only to\b|\bbeats?\b|\buniquely?\b/,
   comparative: /\b(greater|higher|better)\b[^.]{0,80}?\bthan\b|\bmore \w+(?: \w+)? (activation|recruitment|hypertrophy|stimulus|growth) than\b|\bgr[eo]w\w*\b[^.]{0,60}?\bmore\b[^.]{0,60}?\bthan\b/,
   uniqueness:  /\bno (squat|other|compound|isolation|single)\b[^.]{0,60}?\b(achieves?|builds?|reaches?|replicates?|matches?|can)\b|\bonly (?:[\w-]+ ){0,3}(exercise|movement|press|option)\b/,
+  // BUG-296 arms (see CLAIM FAMILY 6-8 above).
+  headIsolation: /\b(?:VMO|vastus medialis(?: obliqu(?:e|us))?|teardrop(?: quad)?)\b[^.]{0,30}?\b(?:isolat\w*|target\w*|bias\w*|emphasi\w*|focus\w*)\b|\b(?:isolat\w*|target\w*|bias\w*|emphasi\w*|focus\w*)\b[^.]{0,30}?\b(?:VMO|vastus medialis|teardrop)\b/,
+  precedence:  /\b(?:shows?|changes?|grows?|responds?|reacts?|adapts?)(?: [\w-]+){0,3} first\b|\bthe first (?:[\w-]+ ){0,3}to (?:show|change|grow|respond|adapt)\b/,
+  uniqueStimulus: /\bunique (?:[\w-]+ ){0,2}(?:signal|stimulus|stimuli|tension|growth|activation|recruitment)\b/,
 };
 const CLAIM = new RegExp(Object.values(CLAIM_ARMS).map(r => r.source).join('|'), 'i');
 
@@ -89,6 +117,11 @@ const CANARY_CLAIM = [
   'more stabiliser recruitment than barbell', 'they grew it far more than bent-knee raises',
   'no squat achieves it', 'no other back exercise builds thickness', 'a signal no compound can replicate',
   'the only shoulder press that recruits all three heads', 'Only weighted core exercise with overload',
+  // BUG-296 (each taken from a static Leg Extension why that carried it, or a respelling of it)
+  'VMO isolation at high reps', 'isolates the VMO through the last degrees', 'targets the vastus medialis obliquus',
+  'biases the teardrop', 'teardrop quad focus', 'vastus medialis oblique isolation',
+  'the quad muscle that shows composition change first', 'the head that grows first',
+  'the first quad head to respond', 'full extension produces unique quad signal', 'a unique stimulus',
 ];
 const CANARY_PLAIN = [
   'stays upright rather than folding', 'more of the effort goes into the muscle',
@@ -96,6 +129,9 @@ const CANARY_PLAIN = [
   'the only vertical pull available at home tier', 'most lifters can handle heavy loads here',
   'Best performed at high reps', 'an excellent quad compound in any setting',
   'the knee travels further into flexion than a step-up allows', 'allows heavier loads than a strict OHP',
+  // BUG-296
+  'including the inner quad just above the knee', 'Recline the backrest first, then set the pad',
+  'the first band compound in the bank', 'Trains the quadriceps as a group', 'a unique grip setup',
 ];
 // A citation marker: a PMC/PMID id, a DOI, or an author-year ("Smith et al. 2014",
 // "(Coratella et al., 2022)", "(Martín-Fuentes, Oliva-Lozano & Muyor, 2020)").
