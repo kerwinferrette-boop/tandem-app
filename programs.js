@@ -1248,7 +1248,7 @@ const EXERCISE_BANK = {
     name:'Leg Extension', videoId:'YyvSfVjQeL0',
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_medialis','quad_vastus'],secondary:['hip_flexor']},
     emphasis:['quads','lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'Isolates the quadriceps with no hip or balance demand, including the rectus femoris, the quad head that also crosses the hip. In a 10-week trial in untrained men (Larsen et al. 2024, DOI 10.1080/02640414.2024.2444713), a reclined seat with the hips more open grew the rectus femoris more than an upright seat, while the vastus lateralis grew the same.',
+    why:'Isolates the quadriceps with no hip or balance demand, including the rectus femoris, the quad head that also crosses the hip. In a 10-week trial in untrained men (Larsen et al. 2024, DOI 10.1080/02640414.2024.2444713), a reclined seat with the hips more open grew the rectus femoris more than an upright seat, while the vastus lateralis showed no clear difference.',
     cues:['Adjust pad to sit just above ankle — not on the foot','If the backrest adjusts, recline it so the hips stay more open','Slow to full extension; do not kick','Hold at the top for one second — peak quad contraction','Lower slowly — the eccentric matters as much as the lift']},
   'sissy-squat':{
     name:'Sissy Squat', videoId:null,

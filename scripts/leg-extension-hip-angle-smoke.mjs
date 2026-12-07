@@ -11,15 +11,24 @@
 // states that result with its citation. This gate keeps that copy from silently disappearing.
 //
 // Assertions (fail closed — a span that cannot be found FAILS, it is never skipped):
-//   [a] EXERCISE_BANK['leg-extension'].cues contains a /recline/i cue.
-//   [b] the 'leg-extension' bank entry's OWN span (its key line to the next two-space-indented
-//       bank key, so a comment above the key does NOT count) contains the Larsen DOI.
-//   [c] every static-library exercise named 'Leg Extension' (`{id:'…', name:'Leg Extension'`) has
-//       a /recline/i cue in its own cues array; the recline count equals the static count, the
-//       static count is > 0, and static + 1 bank entry equals the whole-source count of
-//       name:'Leg Extension' (SC-65: a Leg Extension the walk cannot see makes the counts differ).
-//   [d] EXERCISE_BANK['reverse-nordic'].why does not claim the leg extension "cannot reach" a
-//       lengthened position (the seat can be reclined, per the source above).
+//   [a] EXERCISE_BANK['leg-extension'].cues contains a recline INSTRUCTION: INSTRUCT matches
+//       ("recline it" / "recline the backrest") and NEGATED does not ("do not recline", "never
+//       recline", ...), so a cue telling the user NOT to recline fails.
+//   [b] the 'leg-extension' bank entry's own WHY string (not its cues, not the comment above the
+//       key) contains the Larsen DOI.
+//   [c] every exercise object anywhere in programs.js whose name contains "leg extension" (any
+//       quote style, any casing, "Leg-Extension", "Single-Leg Extension", "Seated Leg Extension")
+//       has its OWN cues array (before the next name field) carrying a recline instruction per [a].
+//       The walk's count must be > 0 and equal an independent line-based count of name fields
+//       mentioning leg extension (SC-65: a Leg Extension the walk cannot see makes the counts differ).
+//   [d] EXERCISE_BANK['reverse-nordic'].why does not claim the leg extension cannot reach / is
+//       unable to reach / never reaches a lengthened position (the seat can be reclined, per the
+//       source above).
+//
+// KNOWN LIMITS: only name fields written as `name: <quoted literal>` are seen; a name built by
+// concatenation or a variable is invisible to both counts. [d] is a wording family, not a meaning
+// check. The recline instruction is matched by wording, not compared to one canonical string
+// (BUG-296 tracks moving the cue to one home and asserting equality with it).
 //
 // Run: node scripts/leg-extension-hip-angle-smoke.mjs   (exit 1 on any failure)
 // Test hook: LEGEXT_SRC=<path> reads a copy instead (used to mutation-test).
@@ -30,7 +39,9 @@ import { dirname, resolve } from 'node:path';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(process.env.LEGEXT_SRC || resolve(root, 'programs.js'), 'utf8');
 const DOI = '10.1080/02640414.2024.2444713';
-const RECLINE = /recline/i;
+const INSTRUCT = /\brecline (?:it|the backrest)\b/i;
+const NEGATED = /\b(?:do not|don't|dont|never|avoid|no need to|not)\s+(?:\w+\s+){0,2}recline/i;
+const reclines = (cues) => INSTRUCT.test(cues) && !NEGATED.test(cues);
 
 let failures = 0;
 const fail = (m) => { failures++; console.error(`  ✗ ${m}`); };
@@ -71,34 +82,40 @@ if (!le) fail("[a] EXERCISE_BANK 'leg-extension' entry not found");
 else {
   const cues = cuesAfter(le, 0);
   if (!cues) fail("[a] 'leg-extension' bank entry has no cues array");
-  else if (!RECLINE.test(cues)) fail("[a] 'leg-extension' bank cues carry no recline cue");
-  else ok("[a] bank 'leg-extension' cues include a recline cue");
-  if (!le.includes(DOI)) fail(`[b] 'leg-extension' bank entry span lacks the Larsen DOI ${DOI}`);
-  else ok('[b] bank entry carries the Larsen 2024 DOI inside its own span');
+  else if (!reclines(cues)) fail("[a] 'leg-extension' bank cues carry no recline instruction (missing or negated)");
+  else ok("[a] bank 'leg-extension' cues include a recline instruction (not negated)");
+  const why = le.match(/\bwhy:\s*(['"`])((?:\\.|(?!\1).)*)\1/s);
+  if (!why) fail("[b] 'leg-extension' bank entry has no why string");
+  else if (!why[2].includes(DOI)) fail(`[b] 'leg-extension' bank why lacks the Larsen DOI ${DOI}`);
+  else ok('[b] bank why carries the Larsen 2024 DOI');
 }
 
 // [c]
-const staticRe = /\{id:'([^']+)',\s*name:'Leg Extension'/g;
-const statics = [...src.matchAll(staticRe)];
-const total = (src.match(/name:'Leg Extension'/g) || []).length;
+const nameRe = /\bname:\s*(['"`])([^'"`\n]*leg[\s-]*extension[^'"`\n]*)\1/gi;
+const named = [...src.matchAll(nameRe)];
+const lineCount = src.split('\n').filter(l => /\bname:\s*['"`][^'"`\n]*leg[\s-]*extension/i.test(l)).length
+  + src.split('\n').reduce((n, l) => n + Math.max(0, (l.match(/\bname:\s*['"`][^'"`\n]*leg[\s-]*extension/gi) || []).length - 1), 0);
 let recl = 0;
-for (const m of statics) {
+named.forEach((m, k) => {
+  const label = `${m[2]} @${src.slice(0, m.index).split('\n').length}`;
+  const nextName = src.slice(m.index + m[0].length).search(/\bname:\s*['"`]/);
+  const limit = nextName < 0 ? src.length : m.index + m[0].length + nextName;
+  const cAt = src.indexOf('cues:[', m.index);
+  if (cAt < 0 || cAt > limit) { fail(`[c] '${label}' has no cues array of its own`); return; }
   const cues = cuesAfter(src, m.index);
-  const next = src.indexOf('{id:', m.index + 1);
-  if (!cues || (next >= 0 && src.indexOf('cues:[', m.index) > next)) { fail(`[c] static '${m[1]}' has no cues array of its own`); continue; }
-  if (RECLINE.test(cues)) recl++; else fail(`[c] static '${m[1]}' has no recline cue`);
-}
-if (statics.length === 0) fail('[c] found 0 static Leg Extension exercises — the walk is broken');
-else if (recl !== statics.length) fail(`[c] ${recl}/${statics.length} static Leg Extensions carry a recline cue`);
-else ok(`[c] ${recl}/${statics.length} static Leg Extensions carry a recline cue`);
-if (statics.length + 1 !== total) fail(`[c] inventory mismatch: ${statics.length} static + 1 bank != ${total} name:'Leg Extension' in source`);
-else ok(`[c] inventory: ${statics.length} static + 1 bank == ${total} in source`);
+  if (cues && reclines(cues)) recl++; else fail(`[c] '${label}' has no recline instruction (missing or negated)`);
+});
+if (named.length === 0) fail('[c] found 0 Leg Extension exercises — the walk is broken');
+else if (recl !== named.length) fail(`[c] ${recl}/${named.length} Leg Extensions carry a recline instruction`);
+else ok(`[c] ${recl}/${named.length} Leg Extensions (bank + static, any quote style or variant name) carry a recline instruction`);
+if (named.length !== lineCount) fail(`[c] inventory mismatch: walk saw ${named.length}, line count ${lineCount}`);
+else ok(`[c] inventory: walk ${named.length} == line count ${lineCount}`);
 
 // [d]
 const rn = bankSpan('reverse-nordic');
 const rnWhy = rn && rn.match(/why:'((?:[^'\\]|\\.)*)'/);
 if (!rnWhy) fail("[d] EXERCISE_BANK 'reverse-nordic' why not found");
-else if (/can(?:not|'t|\\'t| not) reach/i.test(rnWhy[1])) fail("[d] reverse-nordic why still claims the leg extension cannot reach the position");
+else if (/\b(?:can(?:not|'t|\\'t| not)|unable to|never|could(?:n't| not)|won't|will not|does(?:n't| not))\s+(?:\w+\s+){0,2}(?:reach|achieve|get to|load)/i.test(rnWhy[1])) fail("[d] reverse-nordic why claims the leg extension cannot reach / is unable to reach the position");
 else ok('[d] reverse-nordic why makes no cannot-reach claim');
 
 if (failures) { console.error(`\nleg-extension-hip-angle-smoke: ${failures} failure(s)`); process.exit(1); }
