@@ -765,6 +765,52 @@ const EXERCISE_BANK = {
     emphasis:['shoulders','upper_body'], equipment:'band', tier:'home', category:'isolation', oneRmFactor:null,
     why:'Band resistance profile is the inverse of dumbbell — it is hardest at the top (shoulder height), where a dumbbell gets easy. That keeps the lateral delt loaded through the top of the raise.',
     cues:['Stand on the band, one or both ends in hand','Lead with the pinky (external rotation)','Drive to shoulder height against increasing band resistance','Lower slowly — band still provides resistance on the way down']},
+  'single-arm-band-lateral-raise':{
+    // BUG-294 (2026-12-06, exercise-science-research pass, Kerwin ruling "3. A": add a second safe
+    // lateral-delt lift). A 3/4/5-day HOME week with a shoulder injury had ONE lateral_delt-primary
+    // lift: the injury filter (makeInjuryBlocked, shoulder rule) bans Band Overhead Press, leaving
+    // Band Lateral Raise, and D35(b)'s uncapped MEV pass stacked it to 8-10 sets in one session.
+    // The pull day's lateral_delt slot (TEMPLATES day3 acc3) sat EMPTY at home because the bank had
+    // no second home lateral_delt-primary isolation; full_gym/hotel_gym already fill it.
+    // Same movement and muscle tags as band-lateral-raise (one rule, one home for the lateral-raise
+    // mapping), one arm at a time, band equipment — the home analog of single-arm-cable-lateral-raise.
+    // Injury filter: the shoulder rule bans overhead pressing and upright rows; lateral raises are
+    // kept by that same rule (Band Lateral Raise already ships to shoulder-injury programs), and this
+    // name matches none of the banned patterns. No source read for this entry tests it on an injured
+    // shoulder, so nothing here claims it is shoulder-safe; it is exactly as safe as the raise the
+    // filter already keeps.
+    // Pattern -> medial (lateral) deltoid: Coratella G, Tornatore G, Longo S, Esposito F, Ce E,
+    // "An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive
+    // Bodybuilders," Int J Environ Res Public Health 2020;17(17):6015, doi:10.3390/ijerph17176015,
+    // PMID 32824894 (read in full via PMC7503819): medial deltoid recruited in every straight-arm
+    // lateral raise variation, more with a straight than a flexed elbow.
+    // Elastic vs dumbbell lateral raise: Andersen LL et al., Phys Ther 2010;90:538-549,
+    // DOI 10.2522/ptj.20090167 — medial deltoid EMG not different between elastic tubing and
+    // dumbbells at 3RM, in workers with neck/shoulder pain (subacromial impingement EXCLUDED, so it
+    // says nothing about impingement).
+    // REJECTED candidates, by source: band scaption / full-can raise — Reinold MM et al., J Athl
+    // Train 2007;42(4):464-469, PMC2140071: the full can produced the LEAST middle-deltoid activity
+    // of the three raises and is recommended for the SUPRASPINATUS, so a lateral_delt-primary tag
+    // would overstate it; empty-can raise — most middle-deltoid activity in the same study but the
+    // authors describe it as provocative for impingement; bent-elbow raise — less medial deltoid
+    // (Coratella 2020); band upright row — banned by the shoulder rule.
+    // NO study compares one-arm and two-arm band raises: the unilateral form is a separate exercise
+    // so the week can spread lateral-delt sets across two lifts (D35), not a claim of a different effect.
+    // oneRmFactor null and no ACCESSORY_ALIASES row: band tension is not expressible in pounds
+    // (band-lateral-raise precedent).
+    // relatedOnly: a template slot never picks it; only addRelatedLifts() does (BUG-290's pass,
+    // via bank({related:true})). Measured 2026-12-06 with it as an ordinary entry: it filled the
+    // home pull day's empty lateral_delt slot in EVERY home program, which lengthened that day,
+    // so at 30 minutes the minPerDay backfill (dedupeConsecutiveDays) no longer added Table
+    // Inverted Row and lat_dorsi fell below MEV in 996 training muscle-weeks, plus lateral_delt
+    // 102 and hamstring 30, that met it before (Kerwin 2026-12-06: no muscle drops below its
+    // floor). As a related lift it only goes where Band Lateral Raise would otherwise stack, and
+    // every build the clock decides on stays exactly what it was.
+    name:'Single-Arm Band Lateral Raise', videoId:null,
+    muscleGroups:{primary:['lateral_delt'],secondary:['supraspinatus','anterior_delt','upper_trap']},
+    emphasis:['shoulders','upper_body'], equipment:'band', tier:'home', category:'isolation', oneRmFactor:null, relatedOnly:true,
+    why:'The band lateral raise done one arm at a time, so the week can spread side-delt work across two different lifts instead of piling sets onto one. Raising a straight arm out to the side works the middle (side) deltoid in each lateral raise variation measured in trained lifters (Coratella et al., 2020), and an elastic-band lateral raise activated it to a level not different from a dumbbell raise at the same effort (Andersen et al., 2010). Your free hand can hold a wall or door frame for balance. No study has compared one-arm and two-arm band raises, so treat it as the same movement done one side at a time.',
+    cues:['Stand on one end of the band with the foot on the working side; hold the other end in that hand','Rest the free hand on a wall or door frame for balance','Raise the arm out to the side to shoulder height with a slight bend in the elbow','Stop at shoulder height','Lower slowly; the band still resists on the way down']},
   'landmine-press':{
     name:'Landmine Press', videoId:null,
     muscleGroups:{primary:['anterior_delt'],secondary:['tricep','serratus_anterior']},
@@ -1973,7 +2019,8 @@ const MOVEMENT_FAMILIES = {
   // ── SHOULDER / SCAPULAR ISOLATION ────────────────────
   'lateral-raise':{ label:'Lateral Raise', pattern:'isolation', canonicalLift:null,
     variants:['db-lateral-raise','cable-lateral-raise','single-arm-cable-lateral-raise',
-              'lateral-raise-machine','band-lateral-raise']},
+              'lateral-raise-machine','band-lateral-raise',
+              'single-arm-band-lateral-raise']},  // BUG-294: second home-tier lateral raise
   'front-raise':{ label:'Front Raise', pattern:'isolation', canonicalLift:null,
     variants:['db-front-raise','cable-front-raise','band-front-raise']},
   'rear-delt-fly':{ label:'Rear Delt Fly', pattern:'isolation', canonicalLift:null,
@@ -2655,7 +2702,7 @@ function getSingleDay(focus, opts = {}) {
     // functional-proof check below before this was fixed).
     const isFresh = (e) => freshSet && (e.muscleGroups.primary || []).some(a => freshSet.has(a));
     const g = freshSet ? [...groups, ...freshGroups] : groups;
-    const eligible = (e) => tierOk(e) && e.category === cat && groupsMatch(e, g) && !injuryBlocked(e.name) && !used.has(e.name);
+    const eligible = (e) => tierOk(e) && !e.relatedOnly && e.category === cat && groupsMatch(e, g) && !injuryBlocked(e.name) && !used.has(e.name);
     // See primaryOnlyMatch above: a COMPOUND slot must be trained by its requested
     // muscle as the candidate's OWN primary target, not merely a synergist —
     // isolation/core/cardio slots are unaffected (unchanged). SOFT, same guarantee
@@ -3070,8 +3117,10 @@ function buildDynamicProgram(goal, days, weeks, sex, tier, emphasis, injuries, m
   // see each rank's own declaration; oneRmFactor is no longer a ranking input
   // at all (2026-09-18, council ruling R1 — see the comment on that removal
   // below), only a load-estimation input read by defW()/seedWeight().
-  const bank = ({groups, cat, excl=[], usedPatterns=null}) => {
-    const eligible = (e) => tierOk(e) && e.category===cat && groupsMatch(e, groups) && !excl.includes(e.name) && !injuryBlocked(e.name);
+  // `related` (BUG-294): only addRelatedLifts()'s picker may return a `relatedOnly` bank entry;
+  // a template slot never does. See the comment on single-arm-band-lateral-raise.
+  const bank = ({groups, cat, excl=[], usedPatterns=null, related=false}) => {
+    const eligible = (e) => tierOk(e) && (related || !e.relatedOnly) && e.category===cat && groupsMatch(e, groups) && !excl.includes(e.name) && !injuryBlocked(e.name);
     // SOFT fallback — see identical rationale on getSingleDay's select() above:
     // never let the stricter primary-only compound filter silently empty a slot
     // (D18/BUG-82). Verified: at 'home' tier this fallback IS live (0 primary-
@@ -3719,7 +3768,7 @@ function buildDynamicProgram(goal, days, weeks, sex, tier, emphasis, injuries, m
     // Non-enumerable: a picker, not a generator decision, so it stays out of anything that walks the
     // result's own keys (program-snapshot serializes enumerable extras like shouldersArmsDay).
     Object.defineProperty(result, 'relatedLift', { enumerable: false, value: (token, inWeek) => {
-      const cands = bank({groups:[token], cat:'isolation', excl:[...inWeek]}).filter(e => primaryOnlyMatch(e, [token]));
+      const cands = bank({groups:[token], cat:'isolation', excl:[...inWeek], related:true}).filter(e => primaryOnlyMatch(e, [token]));
       const chosen = pick(cands, {role:'acc3'});
       return chosen ? makeEx(chosen, 'related', {sets:3}) : null;
     } });

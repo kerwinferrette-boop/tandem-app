@@ -33,7 +33,13 @@
 //   fixture `count` edited                         => R3
 //   one pinned below-MEV muscle deleted            => R2 1
 // R1 has no mutation that fails it ALONE: every way found to break the spread also moves a
-// floor. It is proven by the first line above and by c536747 itself (R1 8,560, R2 1,370).
+// floor. It is proven by the first line above and by c536747 itself (R1 8,560, R2 1,370 against the BUG-290 pin).
+// BUG-294 (R4), each on a copy of the fixed engine with this fixture:
+//   the shoulder rule also bans "single-arm band"  => R4 556
+//   the new lift's tier moved off home             => R4 556
+//   the related picker cannot reach relatedOnly    => R1 422, R4 556
+//   relatedOnly ignored by the template slots      => R2 70 (the 30-minute lat_dorsi loss)
+// R4 is RED on c536747 (R4 4,222) and on the BUG-290 commit alone (R4 556).
 //
 // SWEEP. combos() (scripts/lib/persona-combos.mjs, the one matrix) x the training weeks that
 // represent every accessory-rotation state of a WEEKS-long program x experience {unset, beginner}
@@ -66,6 +72,12 @@
 //       the BUG-290 commit). A muscle may come up to its floor; none may fall off it.
 //       Regenerate ONLY with --write-fixture, and only when the set shrank or a growth has a
 //       written justification.
+//   R4  BUG-294: no lift that trains lateral_delt as a primary mover is above the ceiling, for
+//       ANY goal (maintenance included, no MAV exemption). Before BUG-294 the home tier held one
+//       lateral-delt isolation (Band Lateral Raise); the related-lift pass had nothing to add when
+//       the shoulder profile banned the band overhead press and the rotation put rear-delt work in
+//       the push day's acc3, so 3/4/5-day home shoulder programs still stacked one raise at 8-10
+//       sets. Single-Arm Band Lateral Raise is the second home-tier choice the pass can reach.
 //   R3  fixture integrity: the fixture parses, its count matches its keys, and it was pinned for
 //       this sweep (same program count and week list).
 //
@@ -112,7 +124,7 @@ if (!isMainThread) {
   const isos = Object.values(C.EXERCISE_BANK).filter(e => e.category === 'isolation');
   const { reps, repOf, dl } = repWeeks(C);
   const all = [...combos()];
-  const out = { r0: [], r1: [], below: {}, n: 0, over: 0, latOver: 0, latOver2d: 0, mavHeld: 0 };
+  const out = { r0: [], r1: [], r4: [], below: {}, n: 0, over: 0, latOver: 0, latOver2d: 0, mavHeld: 0 };
   const sig = (p) => JSON.stringify(p.map(d => d.blocks.map(b => (b.exs || []).map(e => e && `${e.name}x${e.sets}`))));
   for (let i = workerData.from; i < workerData.to; i++) {
     const c = all[i];
@@ -138,7 +150,7 @@ if (!isMainThread) {
       for (const L of lifts) {
         if (L.sets <= CAP) continue;
         out.over++;
-        if (weightOf(L.name, 'lateral_delt') >= 1) { out.latOver++; if (c.days === 2) out.latOver2d++; }
+        if (weightOf(L.name, 'lateral_delt') >= 1) { out.latOver++; if (c.days === 2) out.latOver2d++; out.r4.push(`${key} — ${L.sets}x ${L.name}`); }
         if (lm.mav) { out.mavHeld++; continue; }
         for (const t of C.MAJOR_MUSCLE_GROUP_TOKENS) {
           if (weightOf(L.name, t) < 1) continue;
@@ -162,8 +174,8 @@ if (!isMainThread) {
     w.once('message', res); w.once('error', rej);
     w.once('exit', code => { if (code !== 0) rej(new Error(`worker exited ${code}`)); });
   })));
-  const agg = { r0: [], r1: [], below: {}, n: 0, over: 0, latOver: 0, latOver2d: 0, mavHeld: 0 };
-  for (const p of parts) { agg.r0.push(...p.r0); agg.r1.push(...p.r1); Object.assign(agg.below, p.below);
+  const agg = { r0: [], r1: [], r4: [], below: {}, n: 0, over: 0, latOver: 0, latOver2d: 0, mavHeld: 0 };
+  for (const p of parts) { agg.r0.push(...p.r0); agg.r1.push(...p.r1); agg.r4.push(...p.r4); Object.assign(agg.below, p.below);
     agg.n += p.n; agg.over += p.over; agg.mavHeld += p.mavHeld; agg.latOver += p.latOver; agg.latOver2d += p.latOver2d; }
   const expected = all.length * reps.length * EXPERIENCES.length * DURATIONS.length;
   const fail = [];
@@ -174,6 +186,9 @@ if (!isMainThread) {
   must(agg.r1.length === 0, `R1: ${agg.r1.length} lift(s) above the ${C.PER_EXERCISE_SET_CEILING}-set ceiling while the bank `
     + `held a legal related isolation for the muscle they were stacked to carry (BUG-290 — spread, don't stack):\n`
     + agg.r1.slice(0, 15).map(s => `      ${s}`).join('\n'));
+  must(agg.r4.length === 0, `R4: ${agg.r4.length} lateral_delt-primary lift(s) above the ${C.PER_EXERCISE_SET_CEILING}-set `
+    + `ceiling (BUG-294 — every tier and injury profile has two legal lateral raises to spread over):\n`
+    + agg.r4.slice(0, 15).map(s => `      ${s}`).join('\n'));
   if (process.argv.includes('--write-fixture')) {
     const keys = Object.keys(agg.below).sort();
     writeFileSync(FIXTURE, JSON.stringify({
