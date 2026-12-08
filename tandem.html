@@ -3873,17 +3873,15 @@ function resolveMaxDb() {
   const d = parseInt(cfg?.maxDb, 10);
   return Number.isFinite(d) && d > 0 ? d : 0;
 }
-// Variety context for the engine: current week and phase index, so
-// accessories rotate weekly and primary compounds rotate only at phase
-// boundaries (stable within a mesocycle) — see bank()/pick() in programs.js.
+// Variety context for the engine: the current wall-clock week. pick() in programs.js
+// derives every rotation cadence from it (primaries via primaryBlockIndex, D15;
+// accessories via ACC1_PHASE_WEEKS / ACC_PHASE_WEEKS, BUG-108b).
+// BUG-204: returns the wall-clock week only. It used to also compute a `phase` index
+// (getPhase + scaledPhases + findIndex) that no reader used: getProgram() reads only
+// rotation.week (BUG-108b moved selection onto the wall-clock week) and applyDeload()
+// reads only rotation.week. A reader that needs the phase derives it from the week.
 function rotationContext() {
-  let phaseIdx = 0;
-  try {
-    const phase = getPhase(currentWeek, cfg.goal, cfg.weeks);
-    const phases = scaledPhases(cfg.goal, cfg.weeks);
-    phaseIdx = Math.max(0, phases.findIndex(p => p.name === phase.name));
-  } catch (e) { /* defaults fine pre-onboarding */ }
-  return { week: currentWeek, phase: phaseIdx };
+  return { week: currentWeek };
 }
 // ═══ EPIC-031 — TECHNIQUE COACHING TIPS ═══
 // Rendered on authored-program exercise cards whose block technique is live
