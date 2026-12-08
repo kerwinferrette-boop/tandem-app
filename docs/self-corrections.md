@@ -2660,8 +2660,31 @@ detector) was blind exactly where goals already share a value. SC-78's shape, on
 **Enforced by:** judgment, not mechanically checkable. The verifier brief's "single or joint" line is
 what caught it; keep it in every brief for a table guard.
 
+## SC-86 — my guard matched a WORD where the rule was a MEANING, and one assertion's label named a narrower field than it read (2026-12-07)
 
-## SC-86 — I added work inside a build and let the builds' own comparisons see it, so the clock picked different builds (2026-12-06)
+**What happened (scheduled Builder, BUG-295).** I wrote `scripts/leg-extension-hip-angle-smoke.mjs` and
+proved every assertion red on main and per-mutation, then committed 2b35542. Each mutation I ran
+REMOVED the thing under test (drop the cue, drop the DOI). None kept the token and changed what it
+meant. The independent verifier did: "Do not recline the backrest" passed [a], because [a] was
+`/recline/i`; the DOI moved from the why into the cues passed [b], because [b] read the whole entry
+while verify.mjs's label says "the bank why cites"; a double-quoted or 'Seated Leg Extension' entry
+was invisible, because the walk matched one exact spelling of the name (SC-60's shape again); and
+"unable to reach" passed [d]. The pre-ship Contrarian flagged the negation from reading alone. Fixed
+before push in 2626483, which states each shape and its result.
+
+**The mechanism.** My mutation set only DELETED things. A word-match check passes any text that keeps
+the word, so deletions cannot tell "checks the instruction" from "checks the word". And I wrote the
+label from what I intended [b] to check, not from the span the code read.
+
+> **THE RULE — SC-86.** For every text assertion, run at least one mutation that KEEPS the matched
+> token but inverts or relocates its meaning (negate it, move it to a sibling field, respell the key
+> it hangs off) before calling the assertion proven. Write each assertion's label from the span the
+> code actually reads, then check the two match.
+
+**Enforced by:** judgment, not mechanically checkable. The verifier brief's line "try mutations that
+keep the word but change the meaning" is what caught it; keep it in every brief for a copy guard.
+
+## SC-87 — I added work inside a build and let the builds' own comparisons see it, so the clock picked different builds (2026-12-06)
 
 **What happened (BUG-290).** addRelatedLifts() adds a lift wherever the volume pass would stack one.
 My first drafts ran it inside every build getProgram compares: the 60-minute trim, the 30-minute
@@ -2678,7 +2701,7 @@ pass-free build, the pass runs only on the chosen one; the emphasis guard checks
 session size, so trim-to-fit chose differently). A change that ADDS to a build is also a change to
 every decision that compares builds, and I measured the output, not the decisions.
 
-> **THE RULE — SC-86.** Before adding work inside a build that getProgram compares (trim, short
+> **THE RULE — SC-87.** Before adding work inside a build that getProgram compares (trim, short
 > session, emphasis guard), list every comparison that reads that build and decide, per comparison,
 > whether it should see the change. Measure base vs new per program over durations 30/60 and
 > rotation weeks before patching a regression, and do not patch a regression by changing a
