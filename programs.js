@@ -4629,7 +4629,7 @@ function materializeTemplate(tpl, week, opts) {
         sets: ex.sets, r: low, repRange: String(ex.reps || low),
         w: seedWeight(bank, { sex: opts && opts.sex, dbCap: opts && opts.maxDb }),
         rest: ex.rest, authoredRest: ex.rest,
-        compound, isCore: ex.role === 'core', role: ex.role,
+        compound, isCore: ex.role === 'core',
         unit: bank.unit || 'reps', equipment: bank.equipment || null,
         why: bank.why || '',
         cues: (exp === 'advanced' && compound) ? [...(bank.cues || []), ADVANCED_RPE_CUE] : (bank.cues || []),
@@ -4648,7 +4648,9 @@ function materializeTemplate(tpl, week, opts) {
       color: TEMPLATE_DAY_COLORS[di % TEMPLATE_DAY_COLORS.length],
       rationale: `${tpl.template.name} — ${block.name} (wks ${block.week_start}–${block.week_end}). `
         + ((block.rep_scheme_by_week || {})[weekInBlock] || ''),
-      authored: true, templateSlug: tpl.template.slug,
+      // BUG-204: `authored`, `templateSlug` (day) and `role` (exercise) were emitted here and
+      // read by nothing in tandem.html, programs.js, scripts/ or supabase/functions; the
+      // render path keys an adopted program off cfg.programSource, not off the day.
       blocks: [{ label: block.name, exs }],
     };
   });
@@ -5773,6 +5775,16 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   };
 
   // ─── Female programs ────────────────────────────────────────────────────────
+  // BUG-280 (2026-12-09). Where this library and `programs` above prescribe different exercises,
+  // each differing exercise is recorded, with a CITED/UNCITED verdict and what was searched, in
+  // scripts/fixtures/inventory-reconciliation-baseline.json (sections D_programs_only and
+  // D_femalePrograms_only), and scripts/inventory-reconciliation-smoke.mjs (R3, R4v) holds that
+  // record to the code. Read the verdicts there before treating a difference as deliberate
+  // sex-specific programming: as of 2026-12-09 none was found to be cited. Both libraries are read only
+  // by the emergency fallback at the end of getProgram() (activePrograms), which runs when
+  // buildDynamicProgram() returns null. The 'Cable Kickback' entries below are TRICEPS
+  // kickbacks (see their why and cues) but share their display text with EXERCISE_BANK
+  // 'cable-kickback', a glute entry, so a lookup by that text resolves to the glute exercise.
   const femalePrograms = {
     fat_burn: {
       4: [

@@ -3161,11 +3161,34 @@ const ONEOFF_SESSION_TYPE = 'oneoff';
 // BUG-261 (Kerwin, 2026-11-15, verbatim: "A skipped day should not count as a workout that
 // day. It should count as me skipping it"). Two session_type values mark a row that is NOT
 // a program attempt: 'skipped' (skipAhead(), BUG-56) and 'abandoned' (a session opened but
-// never logged into, closed by the server's 6-hour auto-finish, migrations/0027). Neither
-// may occupy the day's program slot (migrations/0026 drops them from the partial unique
-// index), be resumed into by Start, or pair with a real workout in local history — that
-// pairing is what let a skip's completed:false overwrite the real session it shared a key
-// with. ONE home for the list: every reader below tests through isVoidSessionType().
+// never logged into, closed by the server's 6-hour auto-finish, migrations/0027). The two
+// are NOT treated alike by the database or by Start, so they are stated separately:
+//   - 'skipped' is slot-free: migrations/0026's partial unique index
+//     workout_sessions_user_date_program_key predicates on
+//     `session_type not in ('oneoff', 'skipped')`, so once 0026 is applied a skip does not hold
+//     the day's program slot (on a database still running the pre-0026 index it does, and
+//     claimTodaysProgramRow() says so to the user). Start never resumes into it.
+//   - 'abandoned' KEEPS the slot, on purpose: 0026 does NOT exempt it (that file's header says
+//     so). When Start's insert hits the index (23505), claimTodaysProgramRow() finds the
+//     abandoned row, updates it back to a live session_type and RESUMES INTO IT rather than
+//     duplicating it (gated by [T5] in scripts/skip-then-start-smoke.mjs). It must stay in the
+//     index because that uniqueness violation is the SIGNAL that triggers the reopen: exempt
+//     it, and an abandoned row could share a date with a completed program row, so the
+//     reopen's own UPDATE would raise the same 23505 — rethrown bare, with no userMessage,
+//     i.e. the generic "try again" that can never succeed.
+//   - Both are void for local-history PAIRING, and that part is true of both: a void row keys
+//     as its own kind in _historyRowKey() and is never a twin of a non-void row in
+//     _historyIsMidnightTwin(), so
+//     a skip's or an unreopened abandoned row's completed:false cannot overwrite the real
+//     session it shares a date and day key with. A REOPENED abandoned row is no longer void
+//     (its session_type is live again), and it is the same row as the day's session, not a
+//     second one beside it.
+// CORRECTION (BUG-261): this comment used to say "Neither may occupy the day's program slot
+// (migrations/0026 drops them from the partial unique index), be resumed into by Start".
+// That was FALSE for 'abandoned' on all three counts, and acting on it nearly shipped a
+// migration exempting 'abandoned' from the index, which brings back that unstartable session.
+// Do not exempt 'abandoned' from that index. ONE home for the list: every reader below tests
+// through isVoidSessionType().
 const VOID_SESSION_TYPES = ['skipped', 'abandoned'];
 function isVoidSessionType(t) { return VOID_SESSION_TYPES.includes(t); }
 
@@ -3873,17 +3896,15 @@ function resolveMaxDb() {
   const d = parseInt(cfg?.maxDb, 10);
   return Number.isFinite(d) && d > 0 ? d : 0;
 }
-// Variety context for the engine: current week and phase index, so
-// accessories rotate weekly and primary compounds rotate only at phase
-// boundaries (stable within a mesocycle) — see bank()/pick() in programs.js.
+// Variety context for the engine: the current wall-clock week. pick() in programs.js
+// derives every rotation cadence from it (primaries via primaryBlockIndex, D15;
+// accessories via ACC1_PHASE_WEEKS / ACC_PHASE_WEEKS, BUG-108b).
+// BUG-204: returns the wall-clock week only. It used to also compute a `phase` index
+// (getPhase + scaledPhases + findIndex) that no reader used: getProgram() reads only
+// rotation.week (BUG-108b moved selection onto the wall-clock week) and applyDeload()
+// reads only rotation.week. A reader that needs the phase derives it from the week.
 function rotationContext() {
-  let phaseIdx = 0;
-  try {
-    const phase = getPhase(currentWeek, cfg.goal, cfg.weeks);
-    const phases = scaledPhases(cfg.goal, cfg.weeks);
-    phaseIdx = Math.max(0, phases.findIndex(p => p.name === phase.name));
-  } catch (e) { /* defaults fine pre-onboarding */ }
-  return { week: currentWeek, phase: phaseIdx };
+  return { week: currentWeek };
 }
 // ═══ EPIC-031 — TECHNIQUE COACHING TIPS ═══
 // Rendered on authored-program exercise cards whose block technique is live
@@ -6235,8 +6256,10 @@ async function startOrResumeSession() {
 //     wrongly holds the slot. Kerwin's ruling keeps the skip on record, so it is NOT
 //     converted: say exactly why Start cannot proceed;
 //   - a COMPLETED session -> today's program workout is already done; say so.
-// Every thrown error carries userMessage, which startWorkoutTimer() shows instead of the
-// generic "try again" that could never succeed here.
+// Every error this function DECIDES on carries userMessage, which startWorkoutTimer() shows
+// instead of the generic "try again" that could never succeed here. Two are rethrown bare:
+// a failed read of today's rows (unknown, not absent) and a failed reopen UPDATE; both fall
+// back to the generic toast (BUG-261 — this line used to say "Every thrown error").
 async function claimTodaysProgramRow(today) {
   const fail = (msg, cause) => { const e = new Error(msg); e.userMessage = msg; e.cause = cause; return e; };
   const { data: rows, error } = await sb.from('workout_sessions')
@@ -10414,8 +10437,10 @@ function isProgramHistoryRow(h) {
 // abandoned session is a program-ROW but not a program ATTEMPT. It never counts (both are
 // completed:false), and it must never share a history key with a real workout on the same
 // day and day key — dedupeLocalHistory() unions twins, and a skip's completed:false would
-// fill into the real session's row and uncount it. The cloud index (migrations/0026) and
-// this key now agree: a void row does not occupy the day's program slot.
+// fill into the real session's row and uncount it. This is a HISTORY rule only. It is NOT a
+// claim about the cloud slot: migrations/0026 frees the program slot for 'skipped' alone,
+// and 'abandoned' keeps it so Start can reopen it (see VOID_SESSION_TYPES; BUG-261 — this
+// line used to say a void row does not occupy the slot, which was false for 'abandoned').
 function isVoidHistoryRow(h) {
   return !!h && (h.skipped === true || isVoidSessionType(h.session_type));
 }
