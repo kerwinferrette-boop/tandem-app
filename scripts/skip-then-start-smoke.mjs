@@ -44,7 +44,9 @@
  *        Postgres. Known limits, not caught here: a migration that DROPS the index and never
  *        re-creates it; one that RENAMES another index to this name (ALTER INDEX ... RENAME
  *        TO); and DDL assembled at run time (EXECUTE format(...) / string concatenation),
- *        whose text never contains the full statement.
+ *        whose text never contains the full statement. Forms the lexer does not model fail
+ *        closed for the whole file instead: standard_conforming_strings, a non-ASCII
+ *        dollar-quote tag, U&"..." identifiers, and a CONSTRAINT carrying the index's name.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -276,11 +278,11 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
     // WHERE predicate by meaning (abandonedExemptBy below) — never by whether a word appears.
     const migDir = join(root, 'migrations');
     const files = readdirSync(migDir, { recursive: true }).map(String).filter(f => /\.sql$/i.test(f)).sort();
-    // Comment stripper that follows Postgres's lexer for the quoting and comment forms a
-    // migration can contain: '...' literals ('' escapes), E'...' literals (backslash escapes
+    // Comment stripper that follows Postgres's lexer (with standard_conforming_strings on, the
+    // default; files that change it fail closed below) for these quoting and comment forms: '...' literals ('' escapes), E'...' literals (backslash escapes
     // too), "..." quoted identifiers ("" escapes — a policy name like "Users can't edit" must
-    // not flip the quote parity), $tag$...$tag$ bodies (tag = optional identifier, digits
-    // allowed after the first character), -- line comments, and NESTED /* */ block comments. A '--' or '/*' inside a string therefore neither cuts a
+    // not flip the quote parity), $tag$...$tag$ bodies (tag = optional ASCII identifier, digits
+    // allowed after the first character; a non-ASCII tag fails closed below), -- line comments, and NESTED /* */ block comments. A '--' or '/*' inside a string therefore neither cuts a
     // predicate nor swallows a definition.
     const stripSqlComments = (src) => {
       let out = '', i = 0;
@@ -336,14 +338,31 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
         .replace(/'[^']*'|[^']+/g, seg => seg.startsWith("'") ? seg : seg.toLowerCase());
       const lits = (txt) => [...txt.matchAll(/'([^']*)'/g)].map(x => x[1]);
       const ne = pred.match(/^"?session_type"? (?:<>|!=) ('[^']*')$/);
-      const nin = pred.match(/^"?session_type"? not in ((?:'[^']*' ?,? ?)+)$/);
-      const nall = pred.match(/^"?session_type"? (?:<>|!=) all array ?\[ ?((?:'[^']*' ?,? ?)+)\] ?$/);
+      // A comma is REQUIRED between items: `'aband' 'oned'` on two lines is ONE literal to
+      // Postgres (adjacent-literal continuation), so it must not parse as two values.
+      const nin = pred.match(/^"?session_type"? not in ('[^']*'(?: ?, ?'[^']*')*)$/);
+      const nall = pred.match(/^"?session_type"? (?:<>|!=) all array ?\[ ?('[^']*'(?: ?, ?'[^']*')*) ?\] ?$/);
       const excluded = ne ? lits(ne[1]) : nin ? lits(nin[1]) : nall ? lits(nall[1]) : null;
       if (!excluded) return { cannotVerify: true, msg: `unrecognised predicate "${pred}"` };
       return excluded.includes('abandoned') ? { cannotVerify: false, msg: `predicate excludes 'abandoned': "${pred}"` } : null;
     };
+    // Forms the stripper and defRe deliberately do NOT model. Any file using one cannot be
+    // read reliably, so it fails closed as "cannot verify" rather than risking a false pass:
+    // standard_conforming_strings (turns backslash into an escape in plain '...'); a dollar tag
+    // starting with a non-ASCII letter (Postgres allows it, the stripper's tag regex does not);
+    // U&"..." identifiers (an escaped index name defRe cannot see); and a CONSTRAINT carrying
+    // the index's name (an exclusion/unique constraint builds an index of that name).
+    const unmodelled = (raw, stripped) =>
+      /standard_conforming_strings/i.test(raw) ? 'sets standard_conforming_strings'
+      : /(^|[^A-Za-z0-9_])\$[^\x00-\x7F]/.test(raw) ? 'non-ASCII dollar-quote tag'
+      : /\bU&"/i.test(raw) ? 'U&"..." identifier'
+      : /\bconstraint\s+(?:"?public"?\s*\.\s*)?"?workout_sessions_user_date_program_key\b/i.test(stripped) ? 'a CONSTRAINT named like the index'
+      : null;
     for (const f of files) {
-      const sql = stripSqlComments(readFileSync(join(migDir, f), 'utf8'));
+      const raw = readFileSync(join(migDir, f), 'utf8');
+      const sql = stripSqlComments(raw);
+      const um = unmodelled(raw, sql);
+      if (um) unverifiable.push(`${f} (${um})`);
       for (const m of sql.matchAll(defRe)) {
         defs.push(f);
         const why = abandonedExemptBy(m[0]);

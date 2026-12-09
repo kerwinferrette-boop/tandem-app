@@ -60,3 +60,13 @@ definition" was therefore false. Fixed in the fourth commit with a `"..."` branc
 escapes); all 24 of round 3's fixtures re-run: b12, b13 and c3 now FAIL [M3]; b01 (`'x\'` in a
 non-E string really does open a comment) and b09b (def inside an unclosed nested comment) PASS,
 matching Postgres; 'ABANDONED' PASSes (case-sensitive literal).
+
+## Verifier round 4 — FAIL, then fixed by failing closed
+All round-3 fixtures held. New false PASSes on DDL Postgres would apply: n08 adjacent-literal
+continuation (`'aband'` newline `'oned'` is ONE literal; the list regex's optional comma read it
+as two values); n09 a non-ASCII dollar-quote tag; n10 `standard_conforming_strings = off`;
+n11 an index name written as a `U&"..."` identifier; n14 an exclusion CONSTRAINT carrying the
+index's name. Rather than extend a hand lexer further, the fifth commit requires commas between
+list items (n08 now "cannot verify") and makes any file using one of the unmodelled forms fail
+closed for the whole file. All 38 fixtures (fx3 + fx4) re-run: every one of the five now FAILs
+[M3]; every earlier result unchanged.
