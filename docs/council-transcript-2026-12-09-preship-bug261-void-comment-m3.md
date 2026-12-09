@@ -50,3 +50,13 @@ tag with a digit) and three comment lines that still overclaimed (the "only the 
 note after `<> ALL (ARRAY[...])` support was added; "stripped outside string literals"; the
 "rewrite it as" hint). All fixed in the third commit: E'' backslash escapes, digit-bearing
 dollar tags, nested block comments, run-time-assembled DDL added to Known limits.
+
+## Verifier round 3 — FAIL, then fixed
+Both round-2 misses confirmed fixed. New false PASS on applicable DDL: double-quoted
+identifiers were not tracked, so `create policy "Users can't edit" ... using (path like '/*' ...)`
+flipped the quote parity and swallowed a later exempting definition (also `"/*"` and `"x--y"`
+identifiers). The stripper comment's "follows Postgres's lexer for the cases that can hide a
+definition" was therefore false. Fixed in the fourth commit with a `"..."` branch (`""`
+escapes); all 24 of round 3's fixtures re-run: b12, b13 and c3 now FAIL [M3]; b01 (`'x\'` in a
+non-E string really does open a comment) and b09b (def inside an unclosed nested comment) PASS,
+matching Postgres; 'ABANDONED' PASSes (case-sensitive literal).

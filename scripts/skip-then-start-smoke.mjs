@@ -40,7 +40,7 @@
  *        meaning (only `<> 'v'`, `not in (...)` and Postgres's own `<> ALL (ARRAY[...])` are
  *        understood; anything else fails closed as "cannot verify"), not by whether the word
  *        'abandoned' appears. Literals compare case-sensitively, as Postgres does. Comments are
- *        stripped outside '...', E'...' and $tag$ literals; block comments nest, as in
+ *        stripped outside '...', E'...', "..." and $tag$ quoting; block comments nest, as in
  *        Postgres. Known limits, not caught here: a migration that DROPS the index and never
  *        re-creates it; one that RENAMES another index to this name (ALTER INDEX ... RENAME
  *        TO); and DDL assembled at run time (EXECUTE format(...) / string concatenation),
@@ -276,10 +276,11 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
     // WHERE predicate by meaning (abandonedExemptBy below) — never by whether a word appears.
     const migDir = join(root, 'migrations');
     const files = readdirSync(migDir, { recursive: true }).map(String).filter(f => /\.sql$/i.test(f)).sort();
-    // Comment stripper that follows Postgres's lexer for the cases that can hide a definition:
-    // '...' literals ('' escapes), E'...' literals (backslash escapes too), $tag$...$tag$ bodies
-    // (tag = optional identifier, digits allowed after the first character), -- line comments,
-    // and NESTED /* */ block comments. A '--' or '/*' inside a string therefore neither cuts a
+    // Comment stripper that follows Postgres's lexer for the quoting and comment forms a
+    // migration can contain: '...' literals ('' escapes), E'...' literals (backslash escapes
+    // too), "..." quoted identifiers ("" escapes — a policy name like "Users can't edit" must
+    // not flip the quote parity), $tag$...$tag$ bodies (tag = optional identifier, digits
+    // allowed after the first character), -- line comments, and NESTED /* */ block comments. A '--' or '/*' inside a string therefore neither cuts a
     // predicate nor swallows a definition.
     const stripSqlComments = (src) => {
       let out = '', i = 0;
@@ -294,6 +295,11 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
             else if (src[j] === "'") break;
             else j++;
           }
+          out += src.slice(i, j + 1); i = j + 1; continue;
+        }
+        if (c === '"') {
+          let j = i + 1;
+          while (j < src.length) { if (src[j] === '"' && src[j + 1] === '"') j += 2; else if (src[j] === '"') break; else j++; }
           out += src.slice(i, j + 1); i = j + 1; continue;
         }
         if (c === '$' && !/[A-Za-z0-9_]/.test(src[i - 1] || '')) {
