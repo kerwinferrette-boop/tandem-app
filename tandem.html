@@ -3165,8 +3165,9 @@ const ONEOFF_SESSION_TYPE = 'oneoff';
 // are NOT treated alike by the database or by Start, so they are stated separately:
 //   - 'skipped' is slot-free: migrations/0026's partial unique index
 //     workout_sessions_user_date_program_key predicates on
-//     `session_type not in ('oneoff', 'skipped')`, so a skip does not hold the day's program
-//     slot. Start never resumes into it.
+//     `session_type not in ('oneoff', 'skipped')`, so once 0026 is applied a skip does not hold
+//     the day's program slot (on a database still running the pre-0026 index it does, and
+//     claimTodaysProgramRow() says so to the user). Start never resumes into it.
 //   - 'abandoned' KEEPS the slot, on purpose: 0026 does NOT exempt it (that file's header says
 //     so). When Start's insert hits the index (23505), claimTodaysProgramRow() finds the
 //     abandoned row, updates it back to a live session_type and RESUMES INTO IT rather than
@@ -3176,7 +3177,8 @@ const ONEOFF_SESSION_TYPE = 'oneoff';
 //     reopen's own UPDATE would raise the same 23505 — rethrown bare, with no userMessage,
 //     i.e. the generic "try again" that can never succeed.
 //   - Both are void for local-history PAIRING, and that part is true of both: a void row keys
-//     as its own kind in _historyRowKey() and is never a twin in _historyIsMidnightTwin(), so
+//     as its own kind in _historyRowKey() and is never a twin of a non-void row in
+//     _historyIsMidnightTwin(), so
 //     a skip's or an unreopened abandoned row's completed:false cannot overwrite the real
 //     session it shares a date and day key with. A REOPENED abandoned row is no longer void
 //     (its session_type is live again), and it is the same row as the day's session, not a
@@ -6254,8 +6256,10 @@ async function startOrResumeSession() {
 //     wrongly holds the slot. Kerwin's ruling keeps the skip on record, so it is NOT
 //     converted: say exactly why Start cannot proceed;
 //   - a COMPLETED session -> today's program workout is already done; say so.
-// Every thrown error carries userMessage, which startWorkoutTimer() shows instead of the
-// generic "try again" that could never succeed here.
+// Every error this function DECIDES on carries userMessage, which startWorkoutTimer() shows
+// instead of the generic "try again" that could never succeed here. Two are rethrown bare:
+// a failed read of today's rows (unknown, not absent) and a failed reopen UPDATE; both fall
+// back to the generic toast (BUG-261 — this line used to say "Every thrown error").
 async function claimTodaysProgramRow(today) {
   const fail = (msg, cause) => { const e = new Error(msg); e.userMessage = msg; e.cause = cause; return e; };
   const { data: rows, error } = await sb.from('workout_sessions')

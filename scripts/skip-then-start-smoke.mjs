@@ -31,14 +31,16 @@
  *   [M1] migrations/0026 frees the slot for 'skipped' and still exempts one-offs.
  *   [M2] migrations/0027 sweeps from the LAST SET, closes zero-set rows without credit,
  *        excludes one-offs and skips, revokes client EXECUTE, and is scheduled.
- *   [M3] NO migration file anywhere in migrations/ defines workout_sessions_user_date_program_key
- *        with 'abandoned' in its predicate (i.e. exempted from the index), whatever its name or
- *        order — and at least one definition must be found, or [M3] fails closed. [M1] pins
+ *   [M3] NO migration file anywhere under migrations/ (recursively) defines
+ *        workout_sessions_user_date_program_key with a predicate that EXEMPTS 'abandoned' from
+ *        the index, whatever its name or order — and at least one definition must be found, or [M3] fails closed. [M1] pins
  *        0026's FILE only, so a later migration re-creating the index with 'abandoned' exempted
  *        would leave [M1] green. Not "judge the last definition": migrations/ holds
  *        un-numbered files, so filename order is not apply order. The predicate is judged by
- *        meaning (only `<> 'v'` / `not in (...)` are understood; anything else fails closed),
- *        not by whether the word 'abandoned' appears. Known limits: a migration that DROPS the
+ *        meaning (only `<> 'v'`, `not in (...)` and Postgres's own `<> ALL (ARRAY[...])` are
+ *        understood; anything else fails closed as "cannot verify"), not by whether the word
+ *        'abandoned' appears. Literals compare case-sensitively, as Postgres does. Comments are
+ *        stripped outside string literals only. Known limits: a migration that DROPS the
  *        index and never re-creates it, or one that RENAMES another index to this name (ALTER
  *        INDEX ... RENAME TO), is not caught here.
  */
@@ -266,13 +268,28 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
   }
 
   { // [M3] — BUG-261: 'abandoned' must KEEP the program slot (its 23505 is what triggers the
-    // reopen in claimTodaysProgramRow()). Read every .sql file, strip comments, find every
-    // CREATE [UNIQUE] INDEX [CONCURRENTLY] [IF NOT EXISTS] [public.]workout_sessions_user_date_program_key
-    // statement, and fail if its text up to the terminating ';' mentions 'abandoned'.
+    // reopen in claimTodaysProgramRow()). Read every .sql file under migrations/ (recursively),
+    // strip comments outside string literals, find every CREATE [UNIQUE] INDEX [CONCURRENTLY]
+    // [IF NOT EXISTS] [public.]workout_sessions_user_date_program_key statement, and judge its
+    // WHERE predicate by meaning (abandonedExemptBy below) — never by whether a word appears.
     const migDir = join(root, 'migrations');
-    const files = readdirSync(migDir).filter(f => /\.sql$/i.test(f)).sort();
+    const files = readdirSync(migDir, { recursive: true }).map(String).filter(f => /\.sql$/i.test(f)).sort();
+    // Comment stripper that respects '...' literals (with '' escapes) and $tag$...$tag$ bodies,
+    // so a '--' or '/*' inside a string neither cuts a predicate nor swallows a definition.
+    const stripSqlComments = (src) => {
+      let out = '', i = 0;
+      while (i < src.length) {
+        const c = src[i], n = src[i + 1];
+        if (c === "'") { let j = i + 1; while (j < src.length) { if (src[j] === "'" && src[j + 1] === "'") j += 2; else if (src[j] === "'") break; else j++; } out += src.slice(i, j + 1); i = j + 1; continue; }
+        if (c === '$') { const t = src.slice(i).match(/^\$[A-Za-z_]*\$/); if (t) { const end = src.indexOf(t[0], i + t[0].length); const stop = end < 0 ? src.length : end + t[0].length; out += src.slice(i, stop); i = stop; continue; } }
+        if (c === '-' && n === '-') { while (i < src.length && src[i] !== '\n') i++; continue; }
+        if (c === '/' && n === '*') { const end = src.indexOf('*/', i + 2); i = end < 0 ? src.length : end + 2; out += ' '; continue; }
+        out += c; i++;
+      }
+      return out;
+    };
     const defRe = /create\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?(?:"?public"?\s*\.\s*)?"?workout_sessions_user_date_program_key"?\b[^;]*/gi;
-    const defs = [], offenders = [];
+    const defs = [], offenders = [], unverifiable = [];
     // Decide from the predicate's MEANING, not from whether the word appears: only the two
     // shapes this directory uses are understood (`session_type <> 'v'` and
     // `session_type not in ('a', ...)`, either with optional ::text casts and parens). Any
@@ -281,27 +298,32 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
     const abandonedExemptBy = (stmt) => {
       const w = stmt.match(/\bwhere\b([\s\S]*)$/i);
       if (!w) return null; // no predicate: every row is indexed, so 'abandoned' keeps the slot
-      const pred = w[1].replace(/::\s*text\b/gi, '').replace(/[()\s]+/g, ' ').trim().toLowerCase();
-      const ne = pred.match(/^"?session_type"? (?:<>|!=) '([^']*)'$/);
+      // Normalise keywords and layout only; literal CONTENTS keep their case.
+      const pred = w[1].replace(/::\s*text\b/gi, '').replace(/[()\s]+/g, ' ').trim()
+        .replace(/'[^']*'|[^']+/g, seg => seg.startsWith("'") ? seg : seg.toLowerCase());
+      const lits = (txt) => [...txt.matchAll(/'([^']*)'/g)].map(x => x[1]);
+      const ne = pred.match(/^"?session_type"? (?:<>|!=) ('[^']*')$/);
       const nin = pred.match(/^"?session_type"? not in ((?:'[^']*' ?,? ?)+)$/);
-      const excluded = ne ? [ne[1]] : nin ? [...nin[1].matchAll(/'([^']*)'/g)].map(x => x[1]) : null;
-      if (!excluded) return `unrecognised predicate "${pred}" — cannot show 'abandoned' stays indexed`;
-      return excluded.includes('abandoned') ? `predicate excludes 'abandoned': "${pred}"` : null;
-    };
-    for (const f of files) {
-      const sql = readFileSync(join(migDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/--.*$/gm, '');
+      const nall = pred.match(/^"?session_type"? (?:<>|!=) all array ?\[ ?((?:'[^']*' ?,? ?)+)\] ?$/);
+      const excluded = ne ? lits(ne[1]) : nin ? lits(nin[1]) : nall ? lits(nall[1]) : null;
+      if (!excluded) return { cannotVerify: true, msg: `unrecognised predicate "${pred}"` };
+      return excluded.includes('abandoned') ? { cannotVerify: false, msg: `predicate excludes 'abandoned': "${pred}"` } : null;
+    };    for (const f of files) {
+      const sql = stripSqlComments(readFileSync(join(migDir, f), 'utf8'));
       for (const m of sql.matchAll(defRe)) {
         defs.push(f);
         const why = abandonedExemptBy(m[0]);
-        if (why) offenders.push(`${f} (${why})`);
+        if (why) (why.cannotVerify ? unverifiable : offenders).push(`${f} (${why.msg})`);
       }
     }
-    check('[M3]', defs.length > 0 && offenders.length === 0,
+    check('[M3]', defs.length > 0 && offenders.length === 0 && unverifiable.length === 0,
       defs.length === 0
         ? `no definition of workout_sessions_user_date_program_key found in ${files.length} migration files — failing closed`
         : offenders.length
           ? `'abandoned' is exempted from the program-slot index by: ${offenders.join(', ')} — this reintroduces the unstartable session claimTodaysProgramRow() exists to prevent`
-          : `${defs.length} definition(s) of the program-slot index across ${files.length} files (${[...new Set(defs)].join(', ')}); none exempts 'abandoned'`);
+          : unverifiable.length
+            ? `cannot verify that 'abandoned' stays in the program-slot index: ${unverifiable.join(', ')} — teach [M3] this predicate shape or rewrite it as <> / not in`
+            : `${defs.length} definition(s) of the program-slot index across ${files.length} files (${[...new Set(defs)].join(', ')}); none exempts 'abandoned'`);
   }
 
   if (fails.length) { console.log(`\nBUG-261 skip-then-start smoke FAILED: ${fails.join(' ')}`); process.exit(1); }
