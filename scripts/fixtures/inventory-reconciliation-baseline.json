@@ -1,5 +1,5 @@
 {
-  "_comment": "BUG-108 inventory reconciliation baseline. Regenerate only via --write-baseline (see scripts/inventory-reconciliation-smoke.mjs header). Never hand-edit to go green.",
+  "_comment": "BUG-108 inventory reconciliation baseline. Set membership changes only via --write-baseline (see scripts/inventory-reconciliation-smoke.mjs header); row, reason and the BUG-280 verdict/cites/searched fields are written by hand and carried forward. Never hand-edit to go green.",
   "floors": {
     "programs": 145,
     "femalePrograms": 145,
@@ -143,44 +143,147 @@
     {
       "name": "Flat Barbell Press",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — male strength Upper Push primary; the female strength base uses DB Bench Press, and its only stated reason (commit 0e2090a) is mirroring the other female bases' 'DB-forward pressing'. The Programming Architecture Reference lists barbell bench among men's primary movements but never says women should press with dumbbells; research-report (8) §5 says programming should be identical between sexes apart from load; no primary study found supports a sex-based barbell-vs-dumbbell choice.",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)"
+      ]
     },
     {
       "name": "Hack Squat",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — male fat_burn, build_muscle and strength lower-day primary; the female slots hold Bulgarian Split Squat or Goblet Squat, still squat-pattern compounds. The Programming Architecture Reference's 'female programs deprioritize quad-dominant compounds' is the nearest internal statement but describes emphasis, not this swap, and its level library lists hack squat for neither sex in particular; the BUG-6 design row's 'more unilateral work' carries no citation. Meta-analyses (Roberts 2020, Refalo 2025) find similar relative hypertrophy and recommend similar structure for both sexes; the squat studies read (Nimphius 2019, Collins 2021, Plotkin 2023) do not recommend sex-specific squat selection.",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)",
+        "pmid:30787657 Nimphius et al. 2019, J Sports Sci Med 18(1):101-8",
+        "doi:10.1519/JSC.0000000000004094 Collins et al. 2021, J Strength Cond Res 35(10):2661-8",
+        "doi:10.3389/fphys.2023.1279170 Plotkin et al. 2023, Front Physiol 14"
+      ]
     },
     {
       "name": "Hanging Leg Raise",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — male build_muscle Lower A core; the female day uses Hanging Knee Raise. The Programming Architecture Reference's Core table separates these by experience level (knee raise Intermediate, leg raise Advanced), not by sex, and the static entries carry rxBasis legacy-static-uncited; no source found supports a sex-based choice.",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)"
+      ]
     },
     {
       "name": "Leg Press",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — male transform Lower B primary; the female day holds Bulgarian Split Squat. The Programming Architecture Reference's own level library makes leg press the Beginner primary compound for every lifter, and its 'deprioritize quad-dominant compounds' note does not name leg press; the same research as Hack Squat found nothing sex-specific.",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)",
+        "pmid:30787657 Nimphius et al. 2019, J Sports Sci Med 18(1):101-8",
+        "doi:10.1519/JSC.0000000000004094 Collins et al. 2021, J Strength Cond Res 35(10):2661-8",
+        "doi:10.3389/fphys.2023.1279170 Plotkin et al. 2023, Front Physiol 14"
+      ]
     },
     {
       "name": "Low Incline Barbell Press",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — male fat_burn and build_muscle Upper-day primary; the female library has used DB Bench Press in that slot since it was written (9950aaf, 2026-06-09, no citation). The Programming Architecture Reference makes bench a men's primary emphasis but assigns neither implement nor incline by sex; research-report (8) §5 says programming should be identical apart from load; no primary study found supports it.",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)"
+      ]
     },
     {
       "name": "Seated Leg Curl",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — male build_muscle Lower A has two knee-flexion curls (Lying and Seated); the female day has Lying Leg Curl only and adds Bulgarian Split Squat. The Seated Leg Curl citation (Maeo 2021, BUG-282/283) compares seated with prone curls, not sexes; the Programming Architecture Reference gives women more hinge and glute volume but says nothing about curl count; no source found.",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)"
+      ]
     },
     {
       "name": "Tricep Overhead Extension",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — male build_muscle Upper A triceps isolation; the female day uses a triceps cable kickback in that slot. Both are triceps work; the Programming Architecture Reference's Arms table is sex-neutral (overhead extension at Intermediate) and no source found assigns triceps exercises by sex.",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)"
+      ]
     }
   ],
   "D_femalePrograms_only": [
     {
       "name": "Cable Kickback",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — the three femalePrograms entries (fbf-kick, bmf-kick, trf-kick) are TRICEPS kickbacks by their why and cues, so the Programming Architecture Reference's 'Cable kickback' (a glute accessory in its Glutes table) is a different exercise and does not cite them. The name also matches EXERCISE_BANK 'cable-kickback', a glute_max entry: a name collision reported for a new tracker row, not fixed here. No source found assigns triceps kickbacks by sex.",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)",
+        "doi:10.3389/fphys.2023.1279170 Plotkin et al. 2023, Front Physiol 14"
+      ]
     },
     {
       "name": "Elliptical — Zone 2",
@@ -190,7 +293,19 @@
     {
       "name": "Single-Leg Curl",
       "row": "BUG-280",
-      "reason": "male/female static library divergence, not yet shown to be cited sex-specific programming"
+      "reason": "UNCITED — female fat_burn Lower Burn adds a unilateral hamstring curl where the male day has Seated Calf Raise. The BUG-6 design row (2026-06-09) asks for 'more unilateral work' with no citation, and the Programming Architecture Reference's women's 'glute + hamstring emphasis' is the nearest internal statement but names no curl; no source found. Also unbanked (BUG-279).",
+      "verdict": "UNCITED",
+      "searched": [
+        "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
+        "notion:399ca37f935b81f193b4dd0d13775888 5-Goal Taxonomy",
+        "notion:37bca37f935b81cb9478e4906ada58c9 Exercise Science Schema v0.5",
+        "notion:3a7ca37f935b81c3b6e0d6f7a9d9618f Periodization spec Parts A-C",
+        "repo:DOCTRINE.md",
+        "repo:research-report (8).pdf §5 Biological sex differences",
+        "repo:Exercise Science Framework for Adaptive Workout Pr.docx §5",
+        "pmid:32218059 Roberts, Nuckols & Krieger 2020, J Strength Cond Res 34(5):1448-60",
+        "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)"
+      ]
     }
   ]
 }
