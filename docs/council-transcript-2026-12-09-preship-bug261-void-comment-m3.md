@@ -1,0 +1,52 @@
+# Pre-ship council — BUG-261 (2026-12-09): false VOID_SESSION_TYPES comment + [M3]
+
+One agent playing three advisors (Contrarian, First Principles, Executor). No peer-review or
+chairman round. Read-only; mutation tests ran in a scratch copy.
+
+## Change under review (commit 5b3a689)
+- tandem.html, comments only: the block above `VOID_SESSION_TYPES` said both 'skipped' and
+  'abandoned' are dropped from `workout_sessions_user_date_program_key` by migrations/0026,
+  never hold the slot and are never resumed into. False for 'abandoned'. Rewritten to separate
+  the two values; sibling false sentence above `isVoidHistoryRow()` corrected.
+- scripts/skip-then-start-smoke.mjs: new [M3] — no migration may define the index exempting
+  'abandoned'; fails closed on no definition.
+
+## Contrarian — SHIP WITH CONDITIONS
+1. The in-block [M3] comment described a keyword test ("fails if its text ... mentions
+   'abandoned'") while the code judges meaning: a new false comment in a fix for a false comment.
+2. The unrecognised-predicate failure was worded as "'abandoned' is exempted"; it should say
+   "cannot verify".
+3. tandem.html "is never a twin in _historyIsMidnightTwin()" overclaims: the guard only refuses
+   void<->non-void pairs.
+4. Optional: `claimTodaysProgramRow()`'s header "Every thrown error carries userMessage"
+   contradicts the new "rethrown bare" text.
+
+## First Principles — SHIP
+The correction is true (0015 `<> 'oneoff'`; 0026 `not in ('oneoff','skipped')`; 0026's header
+says 'abandoned' is left out on purpose). The failure scenario holds: exempting 'abandoned'
+lets an abandoned row sit beside a completed one, the reopen UPDATE raises 23505, rethrown with
+no userMessage. The local-history pairing ruling is accurate. The isVoidHistoryRow() widening is
+a justified SC-60 sibling sweep. [M3] states its limits and avoids "judge the last definition".
+
+## Executor — SHIP WITH CONDITIONS
+Node 20 safe for the APIs used. No existing migration hits the unrecognised branch, but
+Postgres's canonical form (`pg_indexes.indexdef`, pg_dump) is `<> ALL (ARRAY[...])`; a
+regenerated baseline (0001 is a live-schema dump) would false-red with a message blaming
+'abandoned'. Teach the parser that form, or at least word it "cannot verify".
+
+## Synthesis — SHIP WITH CONDITIONS
+Conditions: (1) rewrite the stale in-block [M3] comment; (2) separate "cannot verify" wording,
+preferably parse `<> ALL (ARRAY[...])`; (3) "never a twin of a non-void row". Optional (4).
+
+## Disposition (author)
+All four applied in the follow-up commit, together with the independent verifier's round-1
+findings (subdirectory scan, string-aware comment stripping, case-sensitive literals,
+"'skipped' is slot-free once 0026 is applied").
+
+## Verifier round 2 (after the conditions were applied) — FAIL, then fixed
+The independent verifier passed every council/round-1 item but found two real-DDL shapes [M3]
+missed (an E'..\'..' literal containing '/*' before an exempting definition; a `$q1$` dollar
+tag with a digit) and three comment lines that still overclaimed (the "only the two shapes"
+note after `<> ALL (ARRAY[...])` support was added; "stripped outside string literals"; the
+"rewrite it as" hint). All fixed in the third commit: E'' backslash escapes, digit-bearing
+dollar tags, nested block comments, run-time-assembled DDL added to Known limits.

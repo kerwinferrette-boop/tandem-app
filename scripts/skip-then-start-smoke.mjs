@@ -40,9 +40,11 @@
  *        meaning (only `<> 'v'`, `not in (...)` and Postgres's own `<> ALL (ARRAY[...])` are
  *        understood; anything else fails closed as "cannot verify"), not by whether the word
  *        'abandoned' appears. Literals compare case-sensitively, as Postgres does. Comments are
- *        stripped outside string literals only. Known limits: a migration that DROPS the
- *        index and never re-creates it, or one that RENAMES another index to this name (ALTER
- *        INDEX ... RENAME TO), is not caught here.
+ *        stripped outside '...', E'...' and $tag$ literals; block comments nest, as in
+ *        Postgres. Known limits, not caught here: a migration that DROPS the index and never
+ *        re-creates it; one that RENAMES another index to this name (ALTER INDEX ... RENAME
+ *        TO); and DDL assembled at run time (EXECUTE format(...) / string concatenation),
+ *        whose text never contains the full statement.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -274,27 +276,52 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
     // WHERE predicate by meaning (abandonedExemptBy below) — never by whether a word appears.
     const migDir = join(root, 'migrations');
     const files = readdirSync(migDir, { recursive: true }).map(String).filter(f => /\.sql$/i.test(f)).sort();
-    // Comment stripper that respects '...' literals (with '' escapes) and $tag$...$tag$ bodies,
-    // so a '--' or '/*' inside a string neither cuts a predicate nor swallows a definition.
+    // Comment stripper that follows Postgres's lexer for the cases that can hide a definition:
+    // '...' literals ('' escapes), E'...' literals (backslash escapes too), $tag$...$tag$ bodies
+    // (tag = optional identifier, digits allowed after the first character), -- line comments,
+    // and NESTED /* */ block comments. A '--' or '/*' inside a string therefore neither cuts a
+    // predicate nor swallows a definition.
     const stripSqlComments = (src) => {
       let out = '', i = 0;
       while (i < src.length) {
         const c = src[i], n = src[i + 1];
-        if (c === "'") { let j = i + 1; while (j < src.length) { if (src[j] === "'" && src[j + 1] === "'") j += 2; else if (src[j] === "'") break; else j++; } out += src.slice(i, j + 1); i = j + 1; continue; }
-        if (c === '$') { const t = src.slice(i).match(/^\$[A-Za-z_]*\$/); if (t) { const end = src.indexOf(t[0], i + t[0].length); const stop = end < 0 ? src.length : end + t[0].length; out += src.slice(i, stop); i = stop; continue; } }
+        if (c === "'") {
+          const eStr = /[eE]/.test(src[i - 1] || '') && !/[A-Za-z0-9_$]/.test(src[i - 2] || '');
+          let j = i + 1;
+          while (j < src.length) {
+            if (eStr && src[j] === '\\') j += 2;
+            else if (src[j] === "'" && src[j + 1] === "'") j += 2;
+            else if (src[j] === "'") break;
+            else j++;
+          }
+          out += src.slice(i, j + 1); i = j + 1; continue;
+        }
+        if (c === '$' && !/[A-Za-z0-9_]/.test(src[i - 1] || '')) {
+          const t = src.slice(i).match(/^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/);
+          if (t) { const e = src.indexOf(t[0], i + t[0].length); const stop = e < 0 ? src.length : e + t[0].length; out += src.slice(i, stop); i = stop; continue; }
+        }
         if (c === '-' && n === '-') { while (i < src.length && src[i] !== '\n') i++; continue; }
-        if (c === '/' && n === '*') { const end = src.indexOf('*/', i + 2); i = end < 0 ? src.length : end + 2; out += ' '; continue; }
+        if (c === '/' && n === '*') {
+          let depth = 1; i += 2;
+          while (i < src.length && depth > 0) {
+            if (src[i] === '/' && src[i + 1] === '*') { depth++; i += 2; }
+            else if (src[i] === '*' && src[i + 1] === '/') { depth--; i += 2; }
+            else i++;
+          }
+          out += ' '; continue;
+        }
         out += c; i++;
       }
       return out;
     };
     const defRe = /create\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?(?:"?public"?\s*\.\s*)?"?workout_sessions_user_date_program_key"?\b[^;]*/gi;
     const defs = [], offenders = [], unverifiable = [];
-    // Decide from the predicate's MEANING, not from whether the word appears: only the two
-    // shapes this directory uses are understood (`session_type <> 'v'` and
-    // `session_type not in ('a', ...)`, either with optional ::text casts and parens). Any
-    // other predicate (an allowlist such as `in ('strength', ...)`, an OR, a function call)
-    // cannot be shown to keep 'abandoned' indexed, so it fails closed instead of passing.
+    // Decide from the predicate's MEANING, not from whether the word appears. Three shapes are
+    // understood: `session_type <> 'v'` (or !=), `session_type not in ('a', ...)`, and
+    // Postgres's own `session_type <> ALL (ARRAY['a', ...])` (or != ALL), each with optional
+    // ::text casts and parens. Any other predicate (an allowlist such as `in ('strength', ...)`,
+    // an AND/OR, a function call, a varchar-cast array) cannot be shown to keep 'abandoned'
+    // indexed, so it fails closed as "cannot verify" instead of passing.
     const abandonedExemptBy = (stmt) => {
       const w = stmt.match(/\bwhere\b([\s\S]*)$/i);
       if (!w) return null; // no predicate: every row is indexed, so 'abandoned' keeps the slot
@@ -308,7 +335,8 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
       const excluded = ne ? lits(ne[1]) : nin ? lits(nin[1]) : nall ? lits(nall[1]) : null;
       if (!excluded) return { cannotVerify: true, msg: `unrecognised predicate "${pred}"` };
       return excluded.includes('abandoned') ? { cannotVerify: false, msg: `predicate excludes 'abandoned': "${pred}"` } : null;
-    };    for (const f of files) {
+    };
+    for (const f of files) {
       const sql = stripSqlComments(readFileSync(join(migDir, f), 'utf8'));
       for (const m of sql.matchAll(defRe)) {
         defs.push(f);
@@ -322,7 +350,7 @@ const skipRow = (d) => ({ user_id: UID, session_date: d, day_type: 'day2', compl
         : offenders.length
           ? `'abandoned' is exempted from the program-slot index by: ${offenders.join(', ')} — this reintroduces the unstartable session claimTodaysProgramRow() exists to prevent`
           : unverifiable.length
-            ? `cannot verify that 'abandoned' stays in the program-slot index: ${unverifiable.join(', ')} — teach [M3] this predicate shape or rewrite it as <> / not in`
+            ? `cannot verify that 'abandoned' stays in the program-slot index: ${unverifiable.join(', ')} — teach [M3] this predicate shape or rewrite it as <> / not in / <> ALL (ARRAY[...])`
             : `${defs.length} definition(s) of the program-slot index across ${files.length} files (${[...new Set(defs)].join(', ')}); none exempts 'abandoned'`);
   }
 

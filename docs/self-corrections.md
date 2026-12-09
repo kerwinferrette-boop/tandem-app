@@ -2683,3 +2683,33 @@ label from what I intended [b] to check, not from the span the code read.
 
 **Enforced by:** judgment, not mechanically checkable. The verifier brief's line "try mutations that
 keep the word but change the meaning" is what caught it; keep it in every brief for a copy guard.
+
+## SC-87 — SC-84 twice in one fix: I changed what my check does and left the comment describing the old check (2026-12-09)
+
+**What happened (scheduled Builder, BUG-261).** The row's whole point was a code comment that
+claimed more than the code it described. In fixing it I wrote two more. (1) My first [M3] in
+`scripts/skip-then-start-smoke.mjs` was a word match; I rewrote it to judge the predicate's
+MEANING and left the in-block comment saying it "fails if its text ... mentions 'abandoned'".
+The pre-ship council and the round-1 verifier both caught it. (2) After adding
+`<> ALL (ARRAY[...])` parsing I left "only the two shapes ... are understood" above it, and
+wrote "comments are stripped outside string literals" for a stripper that did not handle E''
+escapes or digit-bearing dollar tags. The round-2 verifier caught those with two real-DDL
+mutations that passed. Also in tandem.html I wrote "is never a twin in
+_historyIsMidnightTwin()" for a guard whose condition is `void(local) !== void(cloud)`, which
+only refuses MIXED pairs. Nothing false reached main: all of it was fixed before the push.
+
+**The mechanism.** Each comment was written from what I meant the code to do at the moment I
+wrote it, and the code then moved under it in the same session (SC-84's shape, three times).
+And I paraphrased a `!==` guard as an absolute ("never"), describing the intent of a condition
+instead of its truth table.
+
+> **THE RULE — SC-87.** After the LAST code edit to a check or guard, and before the gates run,
+> re-read every comment within that function or block and the file header that names it, and
+> make each sentence true of the code as it now stands. When a comment paraphrases a condition
+> ("never", "always", "only"), write out the condition's truth table first and word the comment
+> from it.
+
+**Enforced by:** judgment — not mechanically checkable. What caught it this time was the
+verifier brief's "report any comment text that overclaims" line and the council's diff read;
+keep both in every brief for a guard change.
+
