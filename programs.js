@@ -770,6 +770,52 @@ const EXERCISE_BANK = {
     emphasis:['shoulders','upper_body'], equipment:'band', tier:'home', category:'isolation', oneRmFactor:null,
     why:'Band resistance profile is the inverse of dumbbell — it is hardest at the top (shoulder height), where a dumbbell gets easy. That keeps the lateral delt loaded through the top of the raise.',
     cues:['Stand on the band, one or both ends in hand','Lead with the pinky (external rotation)','Drive to shoulder height against increasing band resistance','Lower slowly — band still provides resistance on the way down']},
+  'single-arm-band-lateral-raise':{
+    // BUG-294 (2026-12-06, exercise-science-research pass, Kerwin ruling "3. A": add a second safe
+    // lateral-delt lift). A 3/4/5-day HOME week with a shoulder injury had ONE lateral_delt-primary
+    // lift: the injury filter (makeInjuryBlocked, shoulder rule) bans Band Overhead Press, leaving
+    // Band Lateral Raise, and D35(b)'s uncapped MEV pass stacked it to 8-10 sets in one session.
+    // The pull day's lateral_delt slot (TEMPLATES day3 acc3) sat EMPTY at home because the bank had
+    // no second home lateral_delt-primary isolation; full_gym/hotel_gym already fill it.
+    // Same movement and muscle tags as band-lateral-raise (one rule, one home for the lateral-raise
+    // mapping), one arm at a time, band equipment — the home analog of single-arm-cable-lateral-raise.
+    // Injury filter: the shoulder rule bans overhead pressing and upright rows; lateral raises are
+    // kept by that same rule (Band Lateral Raise already ships to shoulder-injury programs), and this
+    // name matches none of the banned patterns. No source read for this entry tests it on an injured
+    // shoulder, so nothing here claims it is shoulder-safe; it is exactly as safe as the raise the
+    // filter already keeps.
+    // Pattern -> medial (lateral) deltoid: Coratella G, Tornatore G, Longo S, Esposito F, Ce E,
+    // "An Electromyographic Analysis of Lateral Raise Variations and Frontal Raise in Competitive
+    // Bodybuilders," Int J Environ Res Public Health 2020;17(17):6015, doi:10.3390/ijerph17176015,
+    // PMID 32824894 (read in full via PMC7503819): medial deltoid recruited in every straight-arm
+    // lateral raise variation, more with a straight than a flexed elbow.
+    // Elastic vs dumbbell lateral raise: Andersen LL et al., Phys Ther 2010;90:538-549,
+    // DOI 10.2522/ptj.20090167 — medial deltoid EMG not different between elastic tubing and
+    // dumbbells at 3RM, in workers with neck/shoulder pain (subacromial impingement EXCLUDED, so it
+    // says nothing about impingement).
+    // REJECTED candidates, by source: band scaption / full-can raise — Reinold MM et al., J Athl
+    // Train 2007;42(4):464-469, PMC2140071: the full can produced the LEAST middle-deltoid activity
+    // of the three raises and is recommended for the SUPRASPINATUS, so a lateral_delt-primary tag
+    // would overstate it; empty-can raise — most middle-deltoid activity in the same study but the
+    // authors describe it as provocative for impingement; bent-elbow raise — less medial deltoid
+    // (Coratella 2020); band upright row — banned by the shoulder rule.
+    // NO study compares one-arm and two-arm band raises: the unilateral form is a separate exercise
+    // so the week can spread lateral-delt sets across two lifts (D35), not a claim of a different effect.
+    // oneRmFactor null and no ACCESSORY_ALIASES row: band tension is not expressible in pounds
+    // (band-lateral-raise precedent).
+    // relatedOnly: a template slot never picks it; only addRelatedLifts() does (BUG-290's pass,
+    // via bank({related:true})). Measured 2026-12-06 with it as an ordinary entry: it filled the
+    // home pull day's empty lateral_delt slot in EVERY home program, which lengthened that day,
+    // so at 30 minutes the minPerDay backfill (dedupeConsecutiveDays) no longer added Table
+    // Inverted Row and lat_dorsi fell below MEV in 996 training muscle-weeks, plus lateral_delt
+    // 102 and hamstring 30, that met it before (Kerwin 2026-12-06: no muscle drops below its
+    // floor). As a related lift it only goes where Band Lateral Raise would otherwise stack, and
+    // every build the clock decides on stays exactly what it was.
+    name:'Single-Arm Band Lateral Raise', videoId:null,
+    muscleGroups:{primary:['lateral_delt'],secondary:['supraspinatus','anterior_delt','upper_trap']},
+    emphasis:['shoulders','upper_body'], equipment:'band', tier:'home', category:'isolation', oneRmFactor:null, relatedOnly:true,
+    why:'The band lateral raise done one arm at a time, so the week can spread side-delt work across two different lifts instead of piling sets onto one. Raising a straight arm out to the side works the middle (side) deltoid in each lateral raise variation measured in trained lifters (Coratella et al., 2020), and an elastic-band lateral raise activated it to a level not different from a dumbbell raise at the same effort (Andersen et al., 2010). Your free hand can hold a wall or door frame for balance. No study has compared one-arm and two-arm band raises, so treat it as the same movement done one side at a time.',
+    cues:['Stand on one end of the band with the foot on the working side; hold the other end in that hand','Rest the free hand on a wall or door frame for balance','Raise the arm out to the side to shoulder height with a slight bend in the elbow','Stop at shoulder height','Lower slowly; the band still resists on the way down']},
   'landmine-press':{
     name:'Landmine Press', videoId:null,
     muscleGroups:{primary:['anterior_delt'],secondary:['tricep','serratus_anterior']},
@@ -1982,7 +2028,8 @@ const MOVEMENT_FAMILIES = {
   // ── SHOULDER / SCAPULAR ISOLATION ────────────────────
   'lateral-raise':{ label:'Lateral Raise', pattern:'isolation', canonicalLift:null,
     variants:['db-lateral-raise','cable-lateral-raise','single-arm-cable-lateral-raise',
-              'lateral-raise-machine','band-lateral-raise']},
+              'lateral-raise-machine','band-lateral-raise',
+              'single-arm-band-lateral-raise']},  // BUG-294: second home-tier lateral raise
   'front-raise':{ label:'Front Raise', pattern:'isolation', canonicalLift:null,
     variants:['db-front-raise','cable-front-raise','band-front-raise']},
   'rear-delt-fly':{ label:'Rear Delt Fly', pattern:'isolation', canonicalLift:null,
@@ -2664,7 +2711,7 @@ function getSingleDay(focus, opts = {}) {
     // functional-proof check below before this was fixed).
     const isFresh = (e) => freshSet && (e.muscleGroups.primary || []).some(a => freshSet.has(a));
     const g = freshSet ? [...groups, ...freshGroups] : groups;
-    const eligible = (e) => tierOk(e) && e.category === cat && groupsMatch(e, g) && !injuryBlocked(e.name) && !used.has(e.name);
+    const eligible = (e) => tierOk(e) && !e.relatedOnly && e.category === cat && groupsMatch(e, g) && !injuryBlocked(e.name) && !used.has(e.name);
     // See primaryOnlyMatch above: a COMPOUND slot must be trained by its requested
     // muscle as the candidate's OWN primary target, not merely a synergist —
     // isolation/core/cardio slots are unaffected (unchanged). SOFT, same guarantee
@@ -3079,8 +3126,10 @@ function buildDynamicProgram(goal, days, weeks, sex, tier, emphasis, injuries, m
   // see each rank's own declaration; oneRmFactor is no longer a ranking input
   // at all (2026-09-18, council ruling R1 — see the comment on that removal
   // below), only a load-estimation input read by defW()/seedWeight().
-  const bank = ({groups, cat, excl=[], usedPatterns=null}) => {
-    const eligible = (e) => tierOk(e) && e.category===cat && groupsMatch(e, groups) && !excl.includes(e.name) && !injuryBlocked(e.name);
+  // `related` (BUG-294): only addRelatedLifts()'s picker may return a `relatedOnly` bank entry;
+  // a template slot never does. See the comment on single-arm-band-lateral-raise.
+  const bank = ({groups, cat, excl=[], usedPatterns=null, related=false}) => {
+    const eligible = (e) => tierOk(e) && (related || !e.relatedOnly) && e.category===cat && groupsMatch(e, groups) && !excl.includes(e.name) && !injuryBlocked(e.name);
     // SOFT fallback — see identical rationale on getSingleDay's select() above:
     // never let the stricter primary-only compound filter silently empty a slot
     // (D18/BUG-82). Verified: at 'home' tier this fallback IS live (0 primary-
@@ -3721,6 +3770,18 @@ function buildDynamicProgram(goal, days, weeks, sex, tier, emphasis, injuries, m
       result.shouldersArmsDay = {key:sa.key, label:sa.label, color:sa.color, rationale:sa.rationale, blocks:saBlocks};
     }
 
+    // BUG-290 — the related-lift picker addRelatedLifts() (getProgram) asks for a muscle a stacked
+    // week is short of. Same bank() and pick() as every slot above, so tier, injury filter, emphasis
+    // and the accessory rotation cadence all hold; primary-only, isolation-only, and never a lift
+    // already in the week (`inWeek`, not `used`: a lift a day-count wrapper dropped is eligible).
+    // Non-enumerable: a picker, not a generator decision, so it stays out of anything that walks the
+    // result's own keys (program-snapshot serializes enumerable extras like shouldersArmsDay).
+    Object.defineProperty(result, 'relatedLift', { enumerable: false, value: (token, inWeek) => {
+      const cands = bank({groups:[token], cat:'isolation', excl:[...inWeek], related:true}).filter(e => primaryOnlyMatch(e, [token]));
+      const chosen = pick(cands, {role:'acc3'});
+      return chosen ? makeEx(chosen, 'related', {sets:3}) : null;
+    } });
+
     return result;
   } catch(err) {
     console.warn('buildDynamicProgram error:', err);
@@ -4095,6 +4156,126 @@ function estimateSessionMinutes(day, goal, phase) {
     for (const e of exs) { sec += work(e) + Math.max(0, (e.sets || 0) - 1) * rest(e); items++; }
   }
   return Math.round((sec + Math.max(0, items - 1) * SECONDS_BETWEEN_EXERCISES) / 60);
+}
+// ── RELATED LIFT (BUG-290, 2026-12-06, Kerwin ruling "2. B": keep the spread, and no muscle drops
+// below its floor) — D35 "a weekly floor is met by SPREADING across exercises, never by stacking
+// one lift", and the standing D33/D6d ruling that where a week has too few lifts for a muscle "the
+// engine should add a RELATED LIFT, not more sets on the one lift present".
+// THE DEFECT, measured: the day-count wrappers (build2's Full Body A/B above all) keep only some
+// of the base days' accessories, so a 2-day week carried ONE lateral_delt-primary lift (the
+// overhead press) and applyGoalVolume()'s uncapped pass stacked it to 8-10 sets, on every tier;
+// and a rotation week that moves the push day's acc3 to a rear-delt lift leaves the same hole on
+// 3-5 days when an injury filter has removed the press. The first fix (claude/keen-lovelace-o32fk3)
+// added ONE named slot in build2; trim-to-fit then made a different choice in 30/60-minute
+// sessions and 6 combos lost hamstring MEV, so it was held. This pass is the mechanism instead:
+// it runs on the FINAL week (after every wrapper, any day count) and is measured with the SAME
+// volume pass that would stack, so "does this need a related lift" is never re-derived by hand.
+// RULE: while the volume pass would leave a lift above PER_EXERCISE_SET_CEILING, try one related
+// isolation for each suspect muscle (a primary muscle of a stacked lift, or a major muscle below
+// MEV), chosen by the generator's own bank()/pick() (tier, injury filter, emphasis, rotation —
+// relatedLift below) from lifts NOT already in the week. Keep the one that leaves the fewest
+// stacked lifts (then the least volume still carried only by stacking), and only if it puts no
+// major muscle below MEV that was at it, nor past a cited MAV cap (D8) that was under it; a PAIR
+// when no single lift qualifies. It goes into the Accessory Block (a new one if the trim emptied
+// it) of a day that already trains that body region (upper/lower), the day giving the muscle the
+// least credit (spread across sessions, D35). A week with no stack is untouched.
+// NOT done here, said plainly: a muscle below MEV with NO stacked lift (D6d's cells) is left
+// alone — that is D6d's PENDING row, not D35's, and adding lifts there would lengthen short
+// sessions the user chose; and a candidate is never a compound (D3 ordering stays as built).
+function addRelatedLifts(program, goal, compoundRef, relatedLift, seed = [], log = null, reference = null) {
+  const lm = VOLUME_LANDMARKS[goal];
+  if (!Array.isArray(program) || typeof relatedLift !== 'function' || !lm || !lm.mev) return program;
+  const byName = {};
+  for (const e of Object.values(EXERCISE_BANK)) if (e && e.name) byName[e.name] = e;
+  const weightOf = (name, t) => {
+    const g = byName[name]?.muscleGroups || {};
+    const hit = m => m === t || m.startsWith(t + '_');
+    return (g.primary || []).filter(hit).length + 0.5 * (g.secondary || []).filter(hit).length;
+  };
+  const working = (blocks) => (blocks || []).filter(b => !b.cardio).flatMap(b => b.exs || []).filter(e => e && !e.isCore && !e.cardioOnly);
+  const lifts = (p) => p.flatMap(d => working(d.blocks));
+  const score = (p, applied = false) => {
+    const ls = lifts(applied ? p : applyGoalVolume(p, goal, compoundRef));
+    const weekly = {}, capped = {};
+    for (const e of ls) for (const t of MAJOR_MUSCLE_GROUP_TOKENS) {
+      const w = weightOf(e.name, t);
+      weekly[t] = (weekly[t] || 0) + e.sets * w;
+      capped[t] = (capped[t] || 0) + Math.min(e.sets, PER_EXERCISE_SET_CEILING) * w;
+    }
+    // shortfall: how far each muscle would sit under MEV if no lift went past the cap — the volume
+    // the week still carries only BY stacking. Two muscles can lean on one stacked lift (a deadlift
+    // held at 7 for hamstring AND glutes), so relieving one of them leaves the stack in place but
+    // still moves that muscle's volume onto a second lift; this is what lets the pass see that step.
+    return { stacked: ls.filter(e => e.sets > PER_EXERCISE_SET_CEILING),
+      below: new Set(MAJOR_MUSCLE_GROUP_TOKENS.filter(t => weekly[t] < lm.mev)),
+      overMav: new Set(lm.mav ? MAJOR_MUSCLE_GROUP_TOKENS.filter(t => weekly[t] > lm.mav) : []),
+      shortfall: MAJOR_MUSCLE_GROUP_TOKENS.reduce((n, t) => n + Math.max(0, lm.mev - (capped[t] || 0)), 0) };
+  };
+  const regionOf = (name) => ['upper_body', 'lower_body'].find(r => (byName[name]?.emphasis || []).includes(r)) || null;
+  const place = (p, ex, t) => {
+    const region = regionOf(ex.name);
+    let best = -1, bestKey = null;
+    p.forEach((d, di) => {
+      const ls = working(d.blocks);
+      if (region && !ls.some(e => regionOf(e.name) === region)) return;
+      const key = [ls.reduce((n, e) => n + (e.sets || 0) * weightOf(e.name, t), 0), ls.length, di];
+      if (!bestKey || key[0] < bestKey[0] || (key[0] === bestKey[0] && key[1] < bestKey[1])) { best = di; bestKey = key; }
+    });
+    return best;
+  };
+  // Appended to the day's Accessory Block; a day whose accessories were all trimmed gets a new one,
+  // placed before its Core Block / finisher (measured: a 60-minute 4-day week had no Accessory Block
+  // left on either upper day, and its incline press stayed at 8 sets for want of a place to spread).
+  const withLift = (p, di, ex) => p.map((d, i) => {
+    if (i !== di) return d;
+    const lift = { ...ex, id: `${d.key}-r${working(d.blocks).filter(e => /-r\d+$/.test(e.id || '')).length}` };
+    if (d.blocks.some(b => b.label === 'Accessory Block'))
+      return { ...d, blocks: d.blocks.map(b => b.label !== 'Accessory Block' ? b : ({ ...b, exs: [...b.exs, lift] })) };
+    const at = d.blocks.findIndex(b => b.cardio || /core/i.test(b.label || ''));
+    const blocks = [...d.blocks];
+    blocks.splice(at < 0 ? blocks.length : at, 0, { label: 'Accessory Block', exs: [lift] });
+    return { ...d, blocks };
+  });
+  // `reference` (short sessions only, see buildFinal): the volume-applied pass-free build. Every
+  // major muscle it holds at MEV is a floor this pass must keep (`keep`), even with no stack left.
+  const keep = reference ? MAJOR_MUSCLE_GROUP_TOKENS.filter(t => !score(reference, true).below.has(t)) : [];
+  const missed = (x) => keep.filter(t => x.below.has(t)).length;
+  let cur = program;
+  // A short session (compoundRef set) inherits the full-length session's compound sets (D28 x D33),
+  // and those sets were sized WITH the full session's related lifts. Measured without this: the
+  // press was fixed at 5 sets, nothing was left to stack, and 30-minute weeks fell below MEV.
+  // So the short session first takes a related lift for every muscle the full session took one for.
+  for (const t of seed) {
+    const ex = relatedLift(t, new Set(lifts(cur).map(e => e.name)));
+    const di = ex ? place(cur, ex, t) : -1;
+    if (di >= 0) { cur = withLift(cur, di, ex); if (log) log.push(t); }
+  }
+  // One related lift per suspect muscle, scored by the volume pass itself.
+  const expand = (p, sp) => MAJOR_MUSCLE_GROUP_TOKENS
+    .filter(t => sp.below.has(t) || sp.stacked.some(e => weightOf(e.name, t) >= 1))
+    .map(t => { const ex = relatedLift(t, new Set(lifts(p).map(e => e.name))); const di = ex ? place(p, ex, t) : -1;
+      if (di < 0) return null; const cand = withLift(p, di, ex); return { cand, s: score(cand), ts: [t] }; })
+    .filter(Boolean);
+  const better = (a, b) => missed(a) < missed(b) || (missed(a) === missed(b)
+    && (a.stacked.length < b.stacked.length || (a.stacked.length === b.stacked.length && a.shortfall < b.shortfall)));
+  let s = score(cur);
+  for (let n = 0; n < MAJOR_MUSCLE_GROUP_TOKENS.length && (s.stacked.length || missed(s)); n++) {
+    // D8: for a goal with a cited MAV cap (maintenance) a related lift may not push a muscle past it
+    // either (measured: a hamstring curl let a maintenance 2-day squat rise to 6 sets, quad 27 of 15).
+    const ok = (x) => better(x.s, s) && [...x.s.below].every(k => s.below.has(k)) && [...x.s.overMav].every(k => s.overMav.has(k));
+    const pickBest = (xs) => xs.filter(ok).reduce((b, x) => (!b || better(x.s, b.s)) ? x : b, null);
+    const singles = expand(cur, s);
+    // Two muscles can need two lifts at once: a maintenance hip thrust held at 11 for hamstring
+    // AND glutes is relieved by a hamstring curl only if a glute isolation comes with it (measured:
+    // the curl alone dropped glutes under MEV and was refused). So when no single lift qualifies,
+    // try each pair; the pair is held to exactly the same test.
+    const best = pickBest(singles)
+      || pickBest(singles.flatMap(a => expand(a.cand, a.s).map(b => ({ ...b, ts: [...a.ts, ...b.ts] }))));
+    if (!best) break;
+    cur = best.cand; s = best.s;
+    if (log) log.push(...best.ts);
+  }
+  return cur;
 }
 function costsFloorOrSpread(a, b, goal) {
   const lm = VOLUME_LANDMARKS[goal] || VOLUME_LANDMARKS.build_muscle;
@@ -4477,7 +4658,7 @@ function materializeTemplate(tpl, week, opts) {
   return applyDeload(days, { week: wk }, T);
 }
 
-function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb, rotation, experience, liftHistory, durationMinutes, weight, targetWeight) {
+function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb, rotation, experience, liftHistory, durationMinutes, weight, targetWeight, decisionOnly) {
   const tier  = equipment || 'full_gym';
   const focus = emphasis  || 'balanced';
 
@@ -6300,7 +6481,11 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   // buildDynamicProgram. This block lives here, after the build2/ppl/build5 const
   // helpers above are initialized — calling them from the top of getProgram hit
   // their temporal dead zone (TDZ).
-  const buildFinal = (opts, em = focus) => {
+  // `related` (BUG-290): false builds without addRelatedLifts() — the pass-free build every
+  // decision below is made on. `decisionOnly` (getProgram's last argument) is internal to that:
+  // the short-session comparison asks for the 45-minute build's DECISION build. No caller outside
+  // getProgram passes it.
+  const buildFinal = (opts, em = focus, related = true) => {
   const generated = buildDynamicProgram(goal, days, weeks, sex, tier, em, injuries, maxDb, rotation, experience, liftHistory, durationMinutes, weightDeltaLbs, opts);
   if (generated) {
     // EPIC-8a: applied AFTER the 2/3/5-day wrappers + injury prune, on the
@@ -6315,14 +6500,32 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
     // Final injury prune — catches statically-injected exercises (build5's
     // shoulder block) that bypass the bank-level filter inside the generator.
     // Then apply the deload week (Part B / doctrine D4) on every path.
-    const wrap = (gen) => pruneInjuries(ensureUniqueExerciseIds(days === 2 ? build2(gen) : days === 3 ? ppl(gen) : days === 5 ? build5(gen) : days === 6 ? build6(gen) : gen), injuries);
+    // BUG-290: then addRelatedLifts() (see its declaration) on the final week, so the related-lift
+    // rule binds every day count's wrapper at once. Its picker is read off the generator's result
+    // BEFORE the wrapper, which returns a new array.
+    let keep = null;
+    const wrap = (gen, ref, seed, log) => { const w = pruneInjuries(ensureUniqueExerciseIds(days === 2 ? build2(gen) : days === 3 ? ppl(gen) : days === 5 ? build5(gen) : days === 6 ? build6(gen) : gen), injuries);
+      return related ? addRelatedLifts(w, goal, ref, gen.relatedLift, seed, log, keep) : w; };
     // D28 × D33: a short session keeps the full-length session's compound sets.
     let compoundRef = null;
+    const relatedTokens = [];
     if (Number.isFinite(durationMinutes) && durationMinutes < SHORT_SESSION_MAX_MINUTES) {
       const full = buildDynamicProgram(goal, days, weeks, sex, tier, em, injuries, maxDb, rotation, experience, liftHistory, null, weightDeltaLbs, opts);
-      if (full) compoundRef = compoundSetsOf(applyGoalVolume(wrap(full), goal));
+      if (full) compoundRef = compoundSetsOf(applyGoalVolume(wrap(full, null, [], relatedTokens), goal));
+      // BUG-290: the full session's compound sets now come from a week WITH related lifts, so they
+      // can be lower than before, while the short session sheds one accessory (D28). Measured: a
+      // 30-minute 2-day transform week inherited Deadlift x4 (it was x7), shed its hamstring
+      // curl, and hamstring fell to 6 of 10. So the short session is told which major muscles its
+      // PASS-FREE build (the build every decision is made on, compound sets from the pass-free
+      // full week) meets, and addRelatedLifts() must keep every one of them at its floor.
+      if (full && related) {
+        related = false;
+        const freeRef = compoundSetsOf(applyGoalVolume(wrap(full, null), goal));
+        keep = applyGoalVolume(wrap(generated, freeRef), goal, freeRef);
+        related = true;
+      }
     }
-    return flagAdvanced(applyDeload(applySupersets(applyGoalVolume(wrap(generated), goal, compoundRef), goal), rotation, weeks));
+    return flagAdvanced(applyDeload(applySupersets(applyGoalVolume(wrap(generated, compoundRef, relatedTokens), goal, compoundRef), goal), rotation, weeks));
   }
   return null;
   };
@@ -6338,17 +6541,29 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   // and 30-minute programs, 18 cells). One check, here at the seam, binds every goal, day-count,
   // tier, experience, duration and injury at once. Guarded by scripts/emphasis-program-smoke.mjs.
   // withGuard(extra) -> { p, level }: level 2 = full emphasis, 1 = pool-filter-only, 0 = balanced.
-  const withGuard = (extra) => {
+  // BUG-290 — the CLOCK's decisions below (how many accessories to trim, short build vs the
+  // 45-minute build) are made on builds WITHOUT addRelatedLifts(), and only the chosen build is
+  // then rebuilt with it (`related`). The pass spreads volume inside a build; it must not change
+  // which build the clock picks. Measured when it did (claude/keen-lovelace
+  // -o32fk3 and this fix's first drafts): a lift added for D35 made the 60-minute trim, or the
+  // short-session comparison, choose a different build, and hamstring (2-day, lower-back, 60 min)
+  // or lat_dorsi (3-5 days, 30 min) fell below MEV in programs that met it before. Deciding on
+  // the pass-free build keeps each decision exactly what it was; the pass can then only add.
+  const withGuard = (extra, related = true) => {
+    // BUG-290: an emphasis level must pass the guard on the pass-free builds (what every clock
+    // decision below compares) AND on the builds with related lifts (what the user gets).
+    // Measured with only the pass-free check: the balanced week gained a related lift the
+    // emphasised one could not, and 22 emphasis programs came out below a floor balanced met;
+    // with only the with-pass check, 18 emphasis programs estimated longer at 30 minutes than at 45.
     const o = extra ? { extraAccessoryDrops: extra } : null;
-    const emphasized = buildFinal(o);
-    if (emphasized && focus !== 'balanced') {
-      const balanced = buildFinal(o, 'balanced');
-      if (balanced && costsFloorOrSpread(emphasized, balanced, goal)) {
-        const plain = days >= 3 ? buildFinal({ ...(o || {}), noEmphasisRewrite: true }) : null;
-        return (plain && !costsFloorOrSpread(plain, balanced, goal)) ? { p: plain, level: 1 } : { p: balanced, level: 0 };
-      }
+    const costs = (a, b) => costsFloorOrSpread(buildFinal(a[0], a[1], false), buildFinal(b[0], b[1], false), goal)
+      || costsFloorOrSpread(buildFinal(a[0], a[1]), buildFinal(b[0], b[1]), goal);
+    let pick = [o, focus], level = 2;
+    if (focus !== 'balanced' && buildFinal(o, focus, false) && buildFinal(o, 'balanced', false) && costs([o, focus], [o, 'balanced'])) {
+      const plainOpts = { ...(o || {}), noEmphasisRewrite: true };
+      [pick, level] = (days >= 3 && buildFinal(plainOpts, focus, false) && !costs([plainOpts, focus], [o, 'balanced'])) ? [[plainOpts, focus], 1] : [[o, 'balanced'], 0];
     }
-    return { p: emphasized, level: 2 };
+    return { p: buildFinal(pick[0], pick[1], related), level };
   };
   // TRIM TO FIT (2026-11-17, Kerwin: "Trim to fit"). Measured before: 45/60/90-minute choices
   // produced the identical program, and a 60-minute Build Muscle day estimated ~72-85 minutes
@@ -6362,14 +6577,14 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   // back to a lower level than the untrimmed build reached) is refused, exactly like a floor.
   // Measured: Glute Focus 3-day untrimmed is 102 min vs balanced 89; without this the 60-minute
   // trim "fit" by quietly reverting to balanced.
-  const ut = withGuard(0), untrimmed = ut.p;
+  const ut = withGuard(0, false), untrimmed = ut.p;
   if (untrimmed && Number.isFinite(durationMinutes) && durationMinutes > 0) {
     const longest = (p) => Math.max(...p.map(d => estimateSessionMinutes(d, goal)));
-    let best = untrimmed;
+    let best = untrimmed, bestK = 0, useAlt = false;
     for (let k = 1; k <= 4 && longest(best) > durationMinutes; k++) {
-      const c = withGuard(k), cand = c.p;
+      const c = withGuard(k, false), cand = c.p;
       if (!cand || c.level < ut.level || costsFloorOrSpread(cand, untrimmed, goal) || longest(cand) >= longest(best)) break;
-      best = cand;
+      best = cand; bestK = k;
     }
     // A short session (< SHORT_SESSION_MAX_MINUTES) takes D28/D33's own path (one slot shed,
     // full-length compound sets kept), and the volume pass can then give back more time than the
@@ -6377,15 +6592,17 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
     // cells. So a short session also tries the trimmed build at the cutoff and keeps whichever is
     // shorter, under the same floor/stack check. Both follow D28's order (isolation first).
     if (durationMinutes < SHORT_SESSION_MAX_MINUTES) {
-      const alt = getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb, rotation, experience, liftHistory, SHORT_SESSION_MAX_MINUTES, weight, targetWeight);
+      const alt = getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb, rotation, experience, liftHistory, SHORT_SESSION_MAX_MINUTES, weight, targetWeight, true);
       // alt runs its own guard; for an emphasis, accept it only if it still beats balanced on the
       // area (it kept the emphasis) — compared by the same floor/stack test against untrimmed.
       if (alt && longest(alt) < longest(best) && !costsFloorOrSpread(alt, untrimmed, goal)
-          && (focus === 'balanced' || ut.level === 0 || JSON.stringify(alt) !== JSON.stringify(buildFinal({ extraAccessoryDrops: 0 }, 'balanced')))) best = alt;
+          && (focus === 'balanced' || ut.level === 0 || JSON.stringify(alt) !== JSON.stringify(buildFinal({ extraAccessoryDrops: 0 }, 'balanced', false)))) { best = alt; useAlt = true; }
     }
-    return best;
+    if (decisionOnly) return best;
+    return useAlt ? getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb, rotation, experience, liftHistory, SHORT_SESSION_MAX_MINUTES, weight, targetWeight)
+      : withGuard(bestK).p;
   }
-  if (untrimmed) return untrimmed;
+  if (untrimmed) return decisionOnly ? untrimmed : withGuard(0).p;
 
   // ── Silent emergency fallback ──────────────────────────────────────────────
   // The generator should never return null in normal use. If it does (bank gap,

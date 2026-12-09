@@ -2740,3 +2740,28 @@ question, and I counted "hardening the guard" as outside it.
 **Enforced by:** judgment — not mechanically checkable. Nothing counts verifier rounds; the
 cycle log's per-story line should state the round count so a reader can see the cap was kept.
 
+## SC-89 — I added work inside a build and let the builds' own comparisons see it, so the clock picked different builds (2026-12-06)
+
+**What happened (BUG-290).** addRelatedLifts() adds a lift wherever the volume pass would stack one.
+My first drafts ran it inside every build getProgram compares: the 60-minute trim, the 30-minute
+short-vs-45 choice and the emphasis guard all measured builds WITH the new lifts. Each comparison then
+chose a different build than before, and muscles fell below MEV in programs that met it on c536747
+(hamstring at 2 days / 60 min, lat_dorsi at 3-5 days / 30 min, 486 muscle-weeks in one draft). I
+patched the symptoms twice before seeing the shape: a "floors win over the clock" clause in the
+short-session choice turned nearly every 30-minute 3/4/5-day week into its 45-minute build (D28's
+short shape gone, duration-smoke red), and a costsFloorOrSpread() fix changed base trim decisions in
+cells the row never touched. Both were reverted. The fix that held: the clock decides on the
+pass-free build, the pass runs only on the chosen one; the emphasis guard checks both.
+
+**The mechanism.** The held fix for this same row failed for the same reason (the slot changed
+session size, so trim-to-fit chose differently). A change that ADDS to a build is also a change to
+every decision that compares builds, and I measured the output, not the decisions.
+
+> **THE RULE — SC-89.** Before adding work inside a build that getProgram compares (trim, short
+> session, emphasis guard), list every comparison that reads that build and decide, per comparison,
+> whether it should see the change. Measure base vs new per program over durations 30/60 and
+> rotation weeks before patching a regression, and do not patch a regression by changing a
+> different decision's rule.
+
+**Enforced by:** scripts/related-lift-smoke.mjs R2 (the floor ratchet) for this pass;
+judgment — not mechanically checkable — for the next change of the same shape.
