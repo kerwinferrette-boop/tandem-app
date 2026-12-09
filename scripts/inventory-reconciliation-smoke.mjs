@@ -45,6 +45,25 @@
 //       ratchet it down with --write-baseline so the improvement is locked in.
 //   R3  (D) may not grow / R3s (D) stale, same rules, per direction.
 //   R4  every baseline entry carries a tracker row id and a one-line reason.
+//   R4v BUG-280 VERDICT (2026-12-09). Every (D) entry filed under the sex-divergence row BUG-280 must
+//       say whether that divergence is cited sex-specific programming, as structured fields, not prose:
+//         verdict   'CITED' or 'UNCITED' (nothing else), and the reason must begin with that same word
+//                   followed by a space, so the prose cannot open by claiming the opposite of the field
+//                   (later words are not read);
+//         cites     CITED: a non-empty list, every item a citation the script can check the shape of —
+//                   'notion:<id>' where <id> is one of the Source-of-truth Notion docs listed in
+//                   DOCTRINE.md, 'doi:10.<registrant>/<suffix>', 'pmid:<6-9 digits>', or 'repo:<path>' to
+//                   a file that exists in the repo. A locator may follow: ' <text>' after a notion/doi/pmid
+//                   token, ' §<text>' after a repo path (paths may contain spaces).
+//                   UNCITED: absent or empty (an uncited entry that carries a citation contradicts itself);
+//         searched  BOTH verdicts: what was checked, every item in the same token grammar, and it must contain at
+//                   least one canonical Notion doc AND at least one doi:/pmid: item, i.e. SC-16's two
+//                   steps (canonical sources, then live research) both on the record.
+//       It checks token shape, that a notion: id is in DOCTRINE.md's list and that a repo: file exists, and no
+//       more. It cannot open Notion or a DOI, so it cannot prove that a cited page says what the reason
+//       claims; that stays a reviewer's job. The two BUG-281 entries in (D)
+//       are not covered: their divergence comes from cardio protocol names owned by that row, and nothing
+//       has yet reviewed them for sex-specificity.
 //   R5  TEMPLATES slots carry no `name` field (see above).
 //   R6  scripts/verify.mjs still registers selection-reachability-smoke.mjs (owner of B/C), on a
 //       non-comment line, as a join(scriptsDir, ...) argument.
@@ -60,10 +79,12 @@
 // Regenerate ONLY with `node scripts/inventory-reconciliation-smoke.mjs --write-baseline`, and
 // only when a set SHRANK. --write-baseline refuses to add an entry unless --allow-growth is
 // also passed, and never invents a reason: new entries get reason 'UNREVIEWED' and fail R4
-// until a human writes one. Never hand-edit to make it green.
+// until a human writes one. Never hand-edit to make it green. Set MEMBERSHIP changes only
+// through --write-baseline; an entry's row, reason and R4v fields (verdict, cites, searched) are
+// written by a human in the fixture, and --write-baseline carries every one of them forward.
 //
 // MUTATION RECORD (each assertion individually, every mutation shown to have LANDED) is in
-// the commit body that introduced this file.
+// the commit body that introduced this file; R4v's is in the BUG-280 commit body (2026-12-09).
 // ═══════════════════════════════════════════════════════
 import vm from 'vm';
 import { readFileSync, writeFileSync, existsSync } from 'fs';
@@ -75,6 +96,7 @@ const root = join(dirname(here), '..');
 const PROGRAMS = process.env.INVENTORY_PROGRAMS_JS || join(root, 'programs.js');
 const BASELINE = process.env.INVENTORY_BASELINE || join(root, 'scripts', 'fixtures', 'inventory-reconciliation-baseline.json');
 const VERIFY = process.env.INVENTORY_VERIFY || join(root, 'scripts', 'verify.mjs');   // env overrides exist for mutation tests only
+const DOCTRINE = process.env.INVENTORY_DOCTRINE || join(root, 'DOCTRINE.md');
 const WRITE = process.argv.includes('--write-baseline');
 const ALLOW_GROWTH = process.argv.includes('--allow-growth');
 
@@ -225,10 +247,12 @@ if (WRITE) {
   const mk = (sec, names) => names.map(n => {
     const p = keepReason(sec, n);
     if (!p) growth.push(`${sec}:${n}`);
-    return { name: n, row: p?.row || 'UNREVIEWED', reason: p?.reason || 'UNREVIEWED' };
+    // carry every human-written field forward (R4v's verdict/cites/searched included); hits is recomputed
+    const { name: _n, row: _r, reason: _s, hits: _h, ...kept } = p || {};
+    return { name: n, row: p?.row || 'UNREVIEWED', reason: p?.reason || 'UNREVIEWED', ...kept };
   });
   const out = {
-    _comment: 'BUG-108 inventory reconciliation baseline. Regenerate only via --write-baseline (see scripts/inventory-reconciliation-smoke.mjs header). Never hand-edit to go green.',
+    _comment: 'BUG-108 inventory reconciliation baseline. Set membership changes only via --write-baseline (see scripts/inventory-reconciliation-smoke.mjs header); row, reason and the BUG-280 verdict/cites/searched fields are written by hand and carried forward. Never hand-edit to go green.',
     floors: prev?.floors || {},
     other_name_keys: prev?.other_name_keys ?? otherNameKeys,
     A: mk('A', Object.keys(setA).sort()).map(e => ({ ...e, hits: setA[e.name] })),
@@ -252,6 +276,40 @@ else {
   cmp('A', Object.keys(setA), 'R1/R2 (A) prescribed-but-unbanked');
   cmp('D_programs_only', setD.programs_only, 'R3 (D) programs-only');
   cmp('D_femalePrograms_only', setD.femalePrograms_only, 'R3 (D) femalePrograms-only');
+  // R4v — see the header. Canonical Notion docs = the backticked 32-hex ids in DOCTRINE.md's
+  // "Source-of-truth Notion docs" section; if that section yields none, this fails (never defaults).
+  const doctrineSrc = existsSync(DOCTRINE) ? readFileSync(DOCTRINE, 'utf8') : '';
+  const srcSection = (doctrineSrc.split(/^## Source-of-truth Notion docs.*$/m)[1] || '').split(/^## /m)[0];
+  const canonicalNotion = new Set([...srcSection.matchAll(/`([0-9a-f]{32})`/g)].map(m => m[1]));
+  if (canonicalNotion.size === 0) fail(`R4v found no Source-of-truth Notion ids in ${DOCTRINE} (a missing list must fail)`);
+  // a token's kind, or null when it is not a well-formed citation token
+  const tokenKind = t => {
+    if (typeof t !== 'string') return null;
+    const [tok] = t.split(' ');
+    let m;
+    if ((m = /^notion:([0-9a-f]{32})$/.exec(tok))) return canonicalNotion.has(m[1]) ? 'notion' : null;
+    if (/^doi:10\.\d{4,9}\/\S+$/.test(tok)) return 'research';
+    if (/^pmid:\d{6,9}$/.test(tok)) return 'research';
+    if ((m = /^repo:(.+)$/.exec(t)) && m[1].split(' §')[0] && existsSync(join(root, m[1].split(' §')[0]))) return 'repo';
+    return null;
+  };
+  for (const sec of ['D_programs_only', 'D_femalePrograms_only']) for (const e of prev[sec] || []) {
+    if (e.row !== 'BUG-280') continue;
+    const tag = `R4v ${sec} '${e.name}'`;
+    if (e.verdict !== 'CITED' && e.verdict !== 'UNCITED') { fail(`${tag}: verdict must be CITED or UNCITED (got ${JSON.stringify(e.verdict)})`); continue; }
+    if (typeof e.reason !== 'string' || !e.reason.startsWith(e.verdict + ' ')) fail(`${tag}: reason must begin with '${e.verdict} ' so the prose agrees with the verdict field`);
+    const cites = e.cites ?? [];
+    if (!Array.isArray(cites)) fail(`${tag}: cites must be a list`);
+    else if (e.verdict === 'CITED') {
+      if (cites.length === 0) fail(`${tag}: verdict CITED with no cites`);
+      for (const c of cites) if (!tokenKind(c)) fail(`${tag}: cite ${JSON.stringify(c)} is not notion:<DOCTRINE.md source id> / doi:10.x/y / pmid:n / repo:<existing file>`);
+    } else if (cites.length) fail(`${tag}: verdict UNCITED but cites ${cites.length} source(s) — an uncited entry cannot carry a citation`);
+    const searched = Array.isArray(e.searched) ? e.searched : [];
+    for (const s of searched) if (!tokenKind(s)) fail(`${tag}: searched item ${JSON.stringify(s)} is not a valid token (notion: must be a DOCTRINE.md Source-of-truth id, repo: an existing file, or doi:10.x/y, pmid:n)`);
+    const kinds = new Set(searched.map(tokenKind));
+    if (!kinds.has('notion')) fail(`${tag}: searched names no canonical Notion doc from DOCTRINE.md (SC-16 step 1)`);
+    if (!kinds.has('research')) fail(`${tag}: searched names no doi:/pmid: item, so no live research is on the record (SC-16 step 2)`);
+  }
   const fl = prev.floors || {};
   for (const k of [...INV, 'TEMPLATES_slots']) {
     const got = k === 'TEMPLATES_slots' ? slots : scanned[k].objs;

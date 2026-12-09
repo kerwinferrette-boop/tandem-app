@@ -5594,6 +5594,16 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   };
 
   // ─── Female programs ────────────────────────────────────────────────────────
+  // BUG-280 (2026-12-09). Where this library and `programs` above prescribe different exercises,
+  // each differing exercise is recorded, with a CITED/UNCITED verdict and what was searched, in
+  // scripts/fixtures/inventory-reconciliation-baseline.json (sections D_programs_only and
+  // D_femalePrograms_only), and scripts/inventory-reconciliation-smoke.mjs (R3, R4v) holds that
+  // record to the code. Read the verdicts there before treating a difference as deliberate
+  // sex-specific programming: as of 2026-12-09 none was found to be cited. Both libraries are read only
+  // by the emergency fallback at the end of getProgram() (activePrograms), which runs when
+  // buildDynamicProgram() returns null. The 'Cable Kickback' entries below are TRICEPS
+  // kickbacks (see their why and cues) but share their display text with EXERCISE_BANK
+  // 'cable-kickback', a glute entry, so a lookup by that text resolves to the glute exercise.
   const femalePrograms = {
     fat_burn: {
       4: [
