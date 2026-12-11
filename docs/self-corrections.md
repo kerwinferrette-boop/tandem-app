@@ -2740,3 +2740,34 @@ question, and I counted "hardening the guard" as outside it.
 **Enforced by:** judgment — not mechanically checkable. Nothing counts verifier rounds; the
 cycle log's per-story line should state the round count so a reader can see the cap was kept.
 
+
+## SC-89 — I fixed a status indicator by writing to it once, without listing the other writers that overwrite it (2026-12-11)
+
+**What happened (scheduled Builder, BUG-212).** A failed exercise-note save was invisible. I added
+`setSyncStatus('error')` to `pushExNote()`'s catch, wrote guard [Q1]-[Q8] in `ex-notes-smoke.mjs`
+(proven red on the pre-fix file, every assertion proven by its own mutation), and wrote in the code
+comment that retry is the existing hydrate "on the next sync or Restore". The independent verifier and
+two of three pre-ship advisors found that the pill does not stay red: `renderTracker()` repaints it
+'synced' on every render for a signed-in user, and `syncToCloud()` and `restoreFromCloud()` set
+'synced' too. The verifier ran the real `restoreFromCloud()` with a failing re-push at 1, 10 and 50 ms
+latency, and the final pill was "Synced to cloud" every time. The retry claim was also wrong: Sync Now
+never pushes notes, `syncFromCloud()` only runs with no local config, and a failed DELETE is brought
+back by the very Restore the pill points at. Nothing reached main. The fix sits on
+`claude/keen-lovelace-9vl2tl` (7c68dcc, af4f654), and the row is parked for Kerwin.
+
+**The mechanism.** The indicator is a shared, last-write-wins value with 14 call sites (`grep -c
+"setSyncStatus(" tandem.html` is 15 lines, one the definition). I treated "my path writes 'error'" as "the user sees 'error'", and my
+guard sliced the one function I edited, so it could only ever see my write, never the next one. The
+retry sentence came from the hydrate function's own header, not from tracing which callers reach it.
+This is CLAUDE.md's "wired is not working" aimed at a display value: the surface the user sees is the
+indicator's FINAL state after the real caller sequence, not the call I added.
+
+> **THE RULE — SC-89.** Before fixing anything by writing to a shared indicator or state value (the sync
+> pill, a toast slot, a status field), grep every writer of it and state, for each, whether it can run
+> after yours and overwrite it. The guard asserts the value's FINAL state after the real caller that
+> follows (render, sync, restore), not only that your call happened. Any sentence that names a retry or
+> recovery path lists the callers that reach it, traced, before it goes into a comment or commit.
+
+**Enforced by:** judgment, not mechanically checkable. What caught it was the verifier brief's "read
+the real setSyncStatus() and the History/Restore path and say whether the label is TRUE". Keep a line
+like that in every brief for a change to a shared indicator.
