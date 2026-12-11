@@ -32,6 +32,10 @@
  *   [K] a legacy bare-string note (written before the cloud half) normalizes and
  *       loses to a timestamped cloud copy
  *   [L] anonymous pushes NOTHING — "look-around mode saves nothing" is a ruling
+ *   [Q] BUG-212: a FAILED push turns the sync pill to 'error' (upsert {error}, upsert
+ *       rejection, delete {error}, and a hydrate-time push), once per settled push; a
+ *       SUCCESSFUL push and an anonymous one leave the pill alone. Retry is the existing
+ *       hydrate (local-newer notes are re-pushed on the next sync), not a new queue.
  */
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -95,13 +99,16 @@ for (const needed of ['escNoteKey', 'exNotesAll', 'exNoteFor', '_exNoteTimers', 
   }
 }
 
-function makeCtx({ signedIn = true } = {}) {
+function makeCtx({ signedIn = true, upsertError = null, upsertThrows = null, deleteError = null } = {}) {
   const store = {};
   const calls = [];            // every Supabase operation this run performed
+  const syncStates = [];       // every setSyncStatus() call, in order ([Q] below)
   const table = () => ({
-    upsert: (row) => { calls.push({ op: 'upsert', row }); return Promise.resolve({ error: null }); },
+    upsert: (row) => { calls.push({ op: 'upsert', row });
+      if (upsertThrows) return Promise.reject(upsertThrows);
+      return Promise.resolve({ error: upsertError }); },
     delete: () => { const f = { _eq: {}, eq(k, v) { this._eq[k] = v; return this; },
-      then: (r) => { calls.push({ op: 'delete', eq: f._eq }); return Promise.resolve(r({ error: null })); } };
+      then: (r) => { calls.push({ op: 'delete', eq: f._eq }); return Promise.resolve(r({ error: deleteError })); } };
       return f; },
     select: () => ({ eq: () => Promise.resolve({ data: ctx.__cloudRows || [], error: null }) }),
   });
@@ -112,7 +119,9 @@ function makeCtx({ signedIn = true } = {}) {
     LS: { get: (k) => store[k], set: (k, v) => { store[k] = v; } },
     currentUser: signedIn ? { id: 'u1' } : null,
     sb: { from: table },
-    __store: store, __calls: calls, __cloudRows: [], __warns: warns,
+    setSyncStatus: (st) => { syncStates.push(st); },
+    showToast: () => {},       // stubbed so a toast mutation fails [Q8] rather than crashing the run
+    __store: store, __calls: calls, __cloudRows: [], __warns: warns, __sync: syncStates,
   };
   vm.createContext(ctx);
   new vm.Script(NOTES_SRC +
@@ -278,6 +287,58 @@ check('[L1] anonymous pushes NOTHING to the cloud', c5.__calls.length === 0,
 check('[L2] it RETURNS on the guard, rather than throwing into its own catch',
   c5.__warns.length === 0,
   `warned: ${JSON.stringify(c5.__warns)} — that is the catch block, not the guard`);
+
+// ── [Q] BUG-212: a failed push is VISIBLE, through the pill that already exists ──
+// Before this, every failure below ended in console.warn and nothing else: the user saw
+// a saved-looking note that never reached the cloud. The surface is setSyncStatus('error')
+// (label: "Sync failed — tap History to retry"), and the retry is the existing hydrate,
+// which re-pushes any note that is newer locally. Each "nothing happened" assertion also
+// pins WHICH path produced the nothing (SC-38 / [L2]): no warn means the catch never ran.
+const fail = { message: 'permission denied', code: '42501' };
+const q1 = makeCtx({ upsertError: fail });
+await q1.__api.pushExNote('Deadlift', 'grip slipped', '2026-12-11T00:00:00Z');
+check('[Q1] an upsert that resolves {error} turns the pill to error, once',
+  JSON.stringify(q1.__sync) === '["error"]', `sync states ${JSON.stringify(q1.__sync)}`);
+const q2 = makeCtx({ upsertThrows: new TypeError('Failed to fetch') });
+await q2.__api.pushExNote('Deadlift', 'offline note', '2026-12-11T00:00:00Z');
+check('[Q2] an upsert that REJECTS (offline) turns the pill to error, once',
+  JSON.stringify(q2.__sync) === '["error"]', `sync states ${JSON.stringify(q2.__sync)}`);
+const q3 = makeCtx({ deleteError: fail });
+await q3.__api.pushExNote('Deadlift', '');
+check('[Q3] a cleared note whose DELETE resolves {error} turns the pill to error',
+  JSON.stringify(q3.__sync) === '["error"]' && q3.__warns.length === 1,
+  `sync states ${JSON.stringify(q3.__sync)}, warns ${q3.__warns.length} — supabase-js RESOLVES with {error}; an unchecked delete fails in silence`);
+const q4 = makeCtx();
+await q4.__api.pushExNote('Deadlift', 'fine', '2026-12-11T00:00:00Z');
+await q4.__api.pushExNote('Deadlift', '');
+check('[Q4] successful upsert and delete leave the pill alone, via the success path',
+  q4.__sync.length === 0 && q4.__warns.length === 0 && q4.__calls.length === 2,
+  `sync ${JSON.stringify(q4.__sync)}, warns ${JSON.stringify(q4.__warns)}, calls ${q4.__calls.length}`);
+const q5 = makeCtx({ signedIn: false, upsertError: fail });
+await q5.__api.pushExNote('Deadlift', 'look-around');
+check('[Q5] anonymous: no pill change and no call (the guard returns, not the catch)',
+  q5.__sync.length === 0 && q5.__calls.length === 0 && q5.__warns.length === 0,
+  `sync ${JSON.stringify(q5.__sync)}, calls ${q5.__calls.length}, warns ${q5.__warns.length}`);
+// Debounced surface: a failing burst of keystrokes settles into ONE push, so ONE error.
+const q6 = makeCtx({ upsertError: fail });
+for (const k of 'sore'.split('')) q6.__api.saveExNote('Deadlift', k);
+await new Promise(r => setTimeout(r, 1100));
+check('[Q6] four failing keystrokes produce one push and one error, not four',
+  q6.__calls.length === 1 && JSON.stringify(q6.__sync) === '["error"]',
+  `calls ${q6.__calls.length}, sync ${JSON.stringify(q6.__sync)}`);
+// The hydrate-time push (fire-and-forget inside hydrateNotesFromCloud) is the retry path;
+// if IT fails the pill must say so too.
+const q7 = makeCtx({ upsertError: fail });
+q7.__store['tandem_ex_notes'] = { 'Local Only': { note: 'never reached cloud', at: '2026-12-01T00:00:00Z' } };
+await q7.__api.hydrateNotesFromCloud('u1');
+await new Promise(r => setTimeout(r, 0));
+check('[Q7] a failed hydrate-time re-push turns the pill to error',
+  q7.__calls.filter(c => c.op === 'upsert').length === 1 && q7.__sync.includes('error'),
+  `upserts ${q7.__calls.filter(c => c.op === 'upsert').length}, sync ${JSON.stringify(q7.__sync)}`);
+const pushAt = code.indexOf('async function pushExNote(');
+const pushBody = pushAt === -1 ? '' : code.slice(pushAt, code.indexOf('\n}', pushAt) + 2);
+check('[Q8] the failure surface is the pill, not a toast (no per-push notification)',
+  !!pushBody && !/showToast\(/.test(pushBody), 'pushExNote() calls showToast — that is per-push noise');
 
 // ── [M] the round-trip is actually CALLED — "wired is not working" ──
 // Everything above proves hydrateNotesFromCloud behaves. None of it proves anything
