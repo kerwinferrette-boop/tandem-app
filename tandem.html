@@ -7482,14 +7482,24 @@ async function pushExNote(name, text, at) {
   if (!currentUser || typeof sb === 'undefined' || !sb) return;   // anonymous saves nothing, by design
   try {
     if (!text) {
-      await sb.from('exercise_notes').delete().eq('user_id', currentUser.id).eq('exercise_name', name);
+      const { error } = await sb.from('exercise_notes').delete().eq('user_id', currentUser.id).eq('exercise_name', name);
+      if (error) throw error;
       return;
     }
     const { error } = await sb.from('exercise_notes').upsert(
       { user_id: currentUser.id, exercise_name: name, note: text, updated_at: at || new Date().toISOString() },
       { onConflict: 'user_id,exercise_name' });
     if (error) throw error;
-  } catch (e) { console.warn('note push skipped (offline or denied):', e); }
+  } catch (e) {
+    console.warn('note push skipped (offline or denied):', e);
+    // BUG-212: a failed push used to end here, invisible: the note looked saved and never
+    // reached the cloud. Surface it on the sync pill that already exists (no toast: this
+    // runs once per settled, debounced push). Retry is the existing hydrateNotesFromCloud(),
+    // which re-pushes any note newer locally on the next sync or Restore. Success leaves
+    // the pill alone. Residual: a failed DELETE is not retried that way (the next hydrate
+    // pulls the cloud copy back); that is BUG-210's missing tombstone, not this row.
+    setSyncStatus('error');
+  }
 }
 
 // clearHistory() clears the LOCAL notes key. Without this the next hydrate reads
