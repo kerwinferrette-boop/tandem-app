@@ -951,6 +951,16 @@ body.tabbed .bug-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));}
 .bnav-btn:hover{color:var(--text);}
 .bnav-btn.primary{flex:1.5 1 0;background:var(--accent);color:#04130b;font-weight:700;box-shadow:0 4px 14px var(--accent-glow);}
 .bnav-btn:active{transform:scale(.97);}
+/* BUG-123/190/254 PREVIEW (2026-12-12, held for Kerwin): the workout bar wears Home's tab-bar
+   buttons (.tab-btn: icon over label, Finish as the raised centre circle like START), per his
+   2026-11-15 picks on PR #30. Every value comes from the .tab-btn rules; these lines only seat
+   six of them in the existing #bottomNav flex row. */
+.bottom-nav{padding-top:6px;}
+.bottom-nav .tab-btn{flex:1 1 0;min-height:48px;justify-content:center;border-radius:0;
+  background:transparent;color:var(--muted2);font-family:var(--font-display);font-size:11px;font-weight:700;box-shadow:none;}
+.bottom-nav .tab-btn.tab-start{flex:0 0 68px;width:68px;height:68px;margin:0 6px;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,var(--accent2),var(--accent) 55%,var(--accent-deep));
+  color:#04130b;font-size:10px;font-weight:900;box-shadow:0 8px 24px var(--accent-glow),0 0 0 6px var(--bg);}
 
 @media(max-width:420px){
   .ob-row{grid-template-columns:1fr;}
@@ -2859,12 +2869,12 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
      itself uses to boot mid-session (renderTracker(); showView('dashboard')),
      so leaving and returning to a live session is already a supported state. -->
 <div class="bottom-nav" id="bottomNav">
-  <button class="bnav-btn" onclick="showView('dashboard')">Home</button>
-  <button class="bnav-btn" onclick="openModal('plates')">Plates</button>
-  <button class="bnav-btn" onclick="openModal('calc')">1RM</button>
-  <button class="bnav-btn" onclick="openModal('history')">Log</button>
-  <button class="bnav-btn" onclick="skipWorkout()">Skip</button>
-  <button class="bnav-btn primary" onclick="finishSession()">Finish</button>
+  <button class="tab-btn bnav-btn" onclick="showView('dashboard')"><span class="tab-ico" data-icon="home"></span>Home</button>
+  <button class="tab-btn bnav-btn" onclick="openModal('plates')"><span class="tab-ico" data-icon="plate"></span>Plates</button>
+  <button class="tab-btn bnav-btn" onclick="openModal('calc')"><span class="tab-ico" data-icon="chart"></span>1RM</button>
+  <button class="tab-btn tab-start bnav-btn primary" onclick="finishSession()" aria-label="Finish workout"><span class="tab-ico">✓</span>Finish</button>
+  <button class="tab-btn bnav-btn" onclick="openModal('history')"><span class="tab-ico" data-icon="clipboard"></span>Log</button>
+  <button class="tab-btn bnav-btn" onclick="skipWorkout()"><span class="tab-ico" data-icon="clock"></span>Skip</button>
 </div>
 
 <!-- Wave 1 — tab bar B (top-level views only; see .tab-bar CSS). START opens the
