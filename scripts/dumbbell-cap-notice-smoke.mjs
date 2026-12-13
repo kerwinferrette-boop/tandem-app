@@ -19,8 +19,17 @@
  * was removed from control-reachability-walkthrough.mjs as non-evidence, and BUG-206's
  * prompt forbids re-adding it until the load behaviour is decided.
  *
- * Drives the real tracker render in Chromium with the Supabase SDK served as a stub
- * (no network). Exit 0 = all pass, 1 = any failure.
+ * Coverage, stated at the size of what runs: the weekly tracker render (home dumbbells and
+ * full gym), a cap 1 lb under and exactly at a rendered weight, the session cap overriding
+ * a different saved cap, one D21 ladder card on a build_muscle one-off (cap between rungs),
+ * and three in-place applySwap() cases (dumbbell -> barbell, dumbbell -> dumbbell with a
+ * rescaled weight, barbell -> dumbbell). The wording check is a word match: it requires the
+ * "Over your dumbbell limit" lead and rejects "within"/"under"/"not over", so a rewording
+ * that keeps those words but changes the meaning would pass. Typed edits to a weight cell
+ * are not tracked by the notice and are not tested.
+ *
+ * Drives the real app in Chromium with the Supabase SDK served as a stub (no network).
+ * Exit 0 = all pass, 1 = any failure.
  */
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -63,46 +72,56 @@ const check = (label, cond, detail) => {
   if (!cond) failures++;
 };
 
-// Render the tracker for a home-dumbbell program with `cap` declared and `oneRM` seeded
-// as an EARNED working 1RM on every dumbbell lift of the day. Returns, per dumbbell card,
-// the rendered first-set weight and the cap-notice text (null when absent).
-async function renderWith(page, { cap, oneRM, equipment = 'home_dumbbells', seedAll = false }) {
-  return page.evaluate(({ cap, oneRM, equipment, seedAll }) => {
+// In-page helpers, installed once after boot. __scan(root) returns, per exercise card,
+// its card id, current exercise, whether that is a bank dumbbell entry, the heaviest weight
+// in its weight cells (inputs whose id ends -w<i>; a D21 ladder gives rows different
+// loads) and the visible cap-notice text (null when hidden or absent).
+const HELPERS = () => {
+  window.__scan = (root = document) => [...root.querySelectorAll('.ex-card')].map(c => {
+    const n = c.dataset.curName;
+    const e = bankEntryByName(n);
+    const ws = [...c.querySelectorAll('.set-logger input')]
+      .filter(i => /-w\d+$/.test(i.id) && i.value !== '').map(i => Number(i.value));
+    const note = c.querySelector('.db-cap-note');
+    return { id: c.id.slice(3), name: n, dumbbell: !!(e && e.equipment === 'dumbbell'),
+      w: ws.length ? Math.max(...ws) : NaN, wmin: ws.length ? Math.min(...ws) : NaN,
+      note: note && getComputedStyle(note).display !== 'none' ? note.textContent.trim() : null };
+  });
+  window.__setup = ({ cap, cfgCap, oneRM, equipment, seedAll }) => {
     setLSScope('cap-notice-uid');
+    // A one-off rendered by an earlier case stays in the DOM; clear it so a document-wide
+    // __scan() sees only the weekly tracker this case renders.
+    const oneoffHost = document.getElementById('oneoffDay');
+    if (oneoffHost) oneoffHost.innerHTML = '';
+    oneOffState.goal = null;
     cfg = {
       goal: 'build_muscle', days: 4, weeks: 8, sex: 'M', experience: 'intermediate',
       equipment, emphasis: 'balanced', weight: 200, targetWeight: 190,
-      programSource: 'generated', startDate: null, maxDb: cap || null,
+      programSource: 'generated', startDate: null, maxDb: cfgCap || null,
     };
     LS.set('tandem_cfg', cfg);
     LS.set('tandem_week', 1);
     sessionStorage.setItem('eq_max_db', String(cap || 0));
     currentWeek = 1;
     showView('tracker');
+    LS.set('tandem_working1rm', {});
     renderTracker();
-    const names = [...document.querySelectorAll('.ex-card')].map(c => c.dataset.curName);
     const work = {};
-    for (const n of names) {
+    for (const n of [...document.querySelectorAll('.ex-card')].map(c => c.dataset.curName)) {
       const e = bankEntryByName(n);
       if (e && (seedAll || e.equipment === 'dumbbell') && oneRM) work[n] = { rm: oneRM, date: '2026-09-01', dir: 'earned' };
     }
     LS.set('tandem_working1rm', work);
     renderTracker();
-    const out = [];
-    for (const c of document.querySelectorAll('.ex-card')) {
-      const n = c.dataset.curName;
-      const e = bankEntryByName(n);
-      // Heaviest weight the card pre-fills across its set rows (the weight cells are
-      // the inputs whose id ends -w<i>; a D21 ladder can give rows different loads).
-      const ws = [...c.querySelectorAll('.set-logger input')]
-        .filter(i => /-w\d+$/.test(i.id) && i.value !== '').map(i => Number(i.value));
-      const w = ws.length ? Math.max(...ws) : NaN;
-      const note = c.querySelector('.db-cap-note');
-      out.push({ name: n, dumbbell: !!(e && e.equipment === 'dumbbell'), w,
-        note: note && getComputedStyle(note).display !== 'none' ? note.textContent.trim() : null });
-    }
-    return { cap: resolveMaxDb(), cards: out };
-  }, { cap, oneRM, equipment, seedAll });
+  };
+};
+
+// Render the weekly tracker with `cap` in this tab's session (and `cfgCap`, default the
+// same, saved on cfg) and `oneRM` seeded as an EARNED working 1RM on every dumbbell lift
+// (every lift with seedAll). Returns resolveMaxDb() and the scanned cards.
+async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_dumbbells', seedAll = false }) {
+  return page.evaluate((o) => { __setup(o); return { cap: resolveMaxDb(), cards: __scan() }; },
+    { cap, cfgCap, oneRM, equipment, seedAll });
 }
 
 (async () => {
@@ -115,6 +134,7 @@ async function renderWith(page, { cap, oneRM, equipment = 'home_dumbbells', seed
       route.fulfill({ contentType: 'application/javascript', body: SUPABASE_STUB }));
     await page.goto(`http://localhost:${PORT}/tandem.html`);
     await page.waitForFunction(() => typeof window.setLSScope === 'function', { timeout: 15000 });
+    await page.evaluate(HELPERS);
 
     // [D0] fixture integrity: the day has dumbbell cards, and the earned 1RM pushes at
     // least one ABOVE the cap. Without this every assertion below could pass on an empty set.
@@ -146,6 +166,73 @@ async function renderWith(page, { cap, oneRM, equipment = 'home_dumbbells', seed
     const bad2b = gym.cards.filter(c => c.note && !c.dumbbell);
     check('[D2b] full gym: heavy non-dumbbell cards (>=1 present) carry no notice', heavyOther.length > 0 && bad2b.length === 0,
       `heavy non-dumbbell=${heavyOther.length}, spurious: ${JSON.stringify(bad2b.map(c => [c.name, c.w, c.note]))}`);
+
+    // [D1w] wording: every shown notice leads with the "over" statement and does not
+    // say the opposite. A word match (see the header for what it cannot see).
+    const bad1w = hi.cards.filter(c => c.note && (!c.note.startsWith('Over your dumbbell limit') || /\b(within|under|not over)\b/i.test(c.note)));
+    check('[D1w] each notice leads with "Over your dumbbell limit" and never says within/under/not over', over.length > 0 && bad1w.length === 0,
+      `bad: ${JSON.stringify(bad1w.map(c => [c.name, c.note]))}`);
+
+    // [D4] boundary: a cap 1 lb under a rendered weight shows the notice on those cards; a
+    // cap exactly equal to it shows none (the rule is strictly "above").
+    const W = over.length ? over[0].w : NaN;
+    const justUnder = await renderWith(page, { cap: W - 1, oneRM: 200 });
+    const atW1 = justUnder.cards.filter(c => c.dumbbell && c.w === W);
+    const equal = await renderWith(page, { cap: W, oneRM: 200 });
+    const atW2 = equal.cards.filter(c => c.dumbbell && c.w === W);
+    check(`[D4] cap ${W - 1} lb: every ${W} lb dumbbell card notices; cap ${W} lb: none does`,
+      atW1.length > 0 && atW1.every(c => c.note && c.note.includes(`${W} lb`) && c.note.includes(`${W - 1} lb`))
+        && atW2.length > 0 && atW2.every(c => !c.note),
+      `under=${JSON.stringify(atW1.map(c => [c.name, c.note]))} equal=${JSON.stringify(atW2.map(c => [c.name, c.note]))}`);
+
+    // [D5] precedence: this tab's cap (25) wins over a different saved cfg.maxDb (1000), as
+    // resolveMaxDb() documents; a notice keyed on the saved value alone would show nothing.
+    const prec = await renderWith(page, { cap: 25, cfgCap: 1000, oneRM: 200 });
+    const precOver = prec.cards.filter(c => c.dumbbell && c.w > 25);
+    check('[D5] the session cap (25) is the one compared, not a different saved cap (1000)',
+      prec.cap === 25 && precOver.length > 0 && precOver.every(c => c.note && c.note.includes('25 lb')),
+      `cap=${prec.cap}, over=${JSON.stringify(precOver.map(c => [c.name, c.w, c.note]))}`);
+
+    // [D6] D21 ladder (build_muscle one-off): with the cap between the rungs, the notice
+    // names the HEAVIEST rung, not the first or lightest.
+    const ladder = await page.evaluate(() => {
+      __setup({ cap: 44, cfgCap: 44, oneRM: 0, equipment: 'home_dumbbells', seedAll: false });
+      oneOffState.goal = 'build_muscle';
+      renderOneOff('chest');
+      const host = document.getElementById('oneoffDay');
+      const work = {};
+      for (const c of __scan(host)) work[c.name] = { rm: 60, date: '2026-09-01', dir: 'earned' };
+      LS.set('tandem_working1rm', work);
+      renderOneOff('chest');
+      return __scan(host).filter(c => c.dumbbell);
+    });
+    const straddle = ladder.filter(c => c.wmin < c.w && c.wmin <= 44 && c.w > 44);
+    check('[D6] one-off ladder card straddling the cap (>=1 present) names its heaviest rung',
+      straddle.length > 0 && straddle.every(c => c.note && c.note.includes(`${c.w} lb`)),
+      `ladder dumbbell cards=${JSON.stringify(ladder.map(c => [c.name, c.wmin, c.w, c.note]))}`);
+
+    // [D7] in-place swap (applySwap rewrites the card without re-rendering). The notice
+    // must describe the card's NEW lift and NEW weight in all three directions.
+    const swapCase = (o, from, to) => page.evaluate(({ o, from, to }) => {
+      __setup(o);
+      const card = __scan().find(c => c.name === from);
+      if (!card) return { missing: from };
+      const before = card;
+      applySwap(card.id, to);
+      const after = __scan().find(c => c.id === card.id);
+      return { before, after };
+    }, { o, from, to });
+    const home = { cap: 25, cfgCap: 25, oneRM: 200, equipment: 'home_dumbbells', seedAll: false };
+    const gymO = { cap: 25, cfgCap: 25, oneRM: 200, equipment: 'full_gym', seedAll: true };
+    const a = await swapCase(home, 'Step-Up', 'Barbell Back Squat');
+    check('[D7a] dumbbell -> barbell swap: the notice goes away',
+      !a.missing && a.before.note && a.after.name === 'Barbell Back Squat' && !a.after.note, JSON.stringify(a));
+    const b = await swapCase(home, 'Alternating DB Bench Press', 'DB Bench Press');
+    check('[D7b] dumbbell -> dumbbell swap with a rescaled weight: the notice names the new weight',
+      !b.missing && b.before.note && b.after.w !== b.before.w && b.after.note && b.after.note.includes(`${b.after.w} lb`), JSON.stringify(b));
+    const c7 = await swapCase(gymO, 'Flat Barbell Press', 'DB Bench Press');
+    check('[D7c] barbell -> dumbbell swap above the cap: the notice appears with the new weight',
+      !c7.missing && !c7.before.note && c7.after.w > 25 && c7.after.note && c7.after.note.includes(`${c7.after.w} lb`), JSON.stringify(c7));
 
     // [D3] no declared cap → no notice anywhere, however heavy the prescription.
     const none = await renderWith(page, { cap: 0, oneRM: 200 });

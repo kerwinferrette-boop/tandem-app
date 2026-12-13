@@ -3896,6 +3896,47 @@ function resolveMaxDb() {
   const d = parseInt(cfg?.maxDb, 10);
   return Number.isFinite(d) && d > 0 ? d : 0;
 }
+
+// BUG-206: the declared dumbbell cap (resolveMaxDb) bounds only seedWeight(), i.e. an
+// untrained lift's STARTING load. Once a lift has a working 1RM or logged history the card
+// prescribes from that, and nothing compared it with the cap: a 25 lb hotel gym was shown
+// 135 lb in silence. Whether the LOAD should yield (clamp, rep-based prescription at the
+// available weight, or a swap) is the 1RM/load layer and waits on Kerwin. This only does
+// what the row's Expected Behavior allows without that ruling: say plainly when a dumbbell
+// card's weight is above the cap. Returns the notice's inner HTML, or '' when the lift is not
+// a bank dumbbell entry, no cap is set, or the weight is at or under it. ASSUMPTION, not
+// verified: the cap and the card's dumbbell weight are both per hand (seedWeight's matrix
+// says its dumbbell entries are; nothing states it for the earned-1RM path). Names absent
+// from EXERCISE_BANK get no notice. One owner for the text; two readers: the render in
+// buildDayHTML, and refreshDbCapNote() after applySwap(). Guarded by
+// scripts/dumbbell-cap-notice-smoke.mjs.
+function dbCapNoteInner(name, weight) {
+  const cap = resolveMaxDb();
+  const e = cap > 0 ? bankEntryByName(name) : null;
+  const w = Number(weight);
+  return (e && e.equipment === 'dumbbell' && Number.isFinite(w) && w > cap)
+    ? `<strong>Over your dumbbell limit:</strong> this targets ${w} lb, and you set your dumbbells as topping out at ${cap} lb. Log what you actually lift, or tap Swap.`
+    : '';
+}
+// Recompute one card's notice after an in-place change (applySwap rewrites the name and
+// rescales the weight inputs without re-rendering). Reads the card's current exercise
+// (data-cur-name) and the heaviest number now in its weight inputs (rescaled by applySwap,
+// or typed by the user before the swap). A non-dumbbell lift hides it whatever the inputs
+// hold; empty cells contribute nothing.
+function refreshDbCapNote(id) {
+  const el = document.getElementById('dbcap-' + id);
+  const card = document.getElementById('ec-' + id);
+  if (!el || !card) return;
+  let i = 0, inp, max = NaN;
+  while ((inp = document.getElementById(`${id}-w${i}`))) {
+    const v = parseFloat(inp.value);
+    if (Number.isFinite(v)) max = Number.isFinite(max) ? Math.max(max, v) : v;
+    i++;
+  }
+  const html = dbCapNoteInner(card.dataset.curName, max);
+  el.innerHTML = html;
+  el.style.display = html ? '' : 'none';
+}
 // Variety context for the engine: the current wall-clock week. pick() in programs.js
 // derives every rotation cadence from it (primaries via primaryBlockIndex, D15;
 // accessories via ACC1_PHASE_WEEKS / ACC_PHASE_WEEKS, BUG-108b).
@@ -5913,22 +5954,13 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
         ? Array.from({ length: ex.sets }, (_, i) => tierSets[Math.min(i, tierSets.length - 1)])
         : null;
 
-      // BUG-206: the declared dumbbell cap (resolveMaxDb) bounds only seedWeight(), i.e.
-      // an untrained lift's STARTING load. Once a lift has a working 1RM or logged history
-      // the card prescribes from that, and nothing compared it with the cap: a 25 lb hotel
-      // gym was shown 135 lb in silence. Whether the LOAD should yield (clamp, rep-based
-      // prescription at the available weight, or a swap) is the 1RM/load layer and waits on
-      // Kerwin. This only does what the row's Expected Behavior allows without that ruling:
-      // say plainly when the weight pre-filled below is more than the user's dumbbells go.
-      // Keyed on the number actually rendered (startW, or the heaviest D21 ladder rung), so
-      // it covers every source of that number. Weighted rows only: a 'bw'/'sec' row
-      // pre-fills no weight. Guarded by scripts/dumbbell-cap-notice-smoke.mjs.
-      const _capDb = resolveMaxDb();
-      const _capEntry = (_capDb > 0 && inputMode === 'reps') ? bankEntryByName(ex.name) : null;
+      // BUG-206: the dumbbell-cap notice (see dbCapNoteInner). At render it reads the weight
+      // this card pre-fills: startW, or the heaviest D21 ladder rung. Weighted rows only: a
+      // 'bw'/'sec' row pre-fills no weight. The element is always emitted (hidden when empty)
+      // so applySwap() can recompute it in place via refreshDbCapNote().
       const _shownW = tierRows ? Math.max(...tierRows.map(t => Number(t.weight) || 0)) : Number(startW);
-      const dbCapNote = (_capEntry && _capEntry.equipment === 'dumbbell' && _shownW > _capDb)
-        ? `<div class="po-reason db-cap-note tx-amber" style="margin-top:3px;"><strong>Over your dumbbell limit:</strong> this targets ${_shownW} lb, and you set your dumbbells as topping out at ${_capDb} lb. Log what you actually lift, or tap Swap.</div>`
-        : '';
+      const _dbCapInner = inputMode === 'reps' ? dbCapNoteInner(ex.name, _shownW) : '';
+      const dbCapNote = `<div class="po-reason db-cap-note tx-amber" id="dbcap-${ex.id}" style="margin-top:3px;${_dbCapInner ? '' : 'display:none;'}">${_dbCapInner}</div>`;
 
       const arrowIcon = rec.arrow === 'up' ? '↑' : rec.arrow === 'down' ? '↓' : rec.arrow === 'new' ? '★' : '→';
       const videoId = VIDEO_IDS[ex.name];
@@ -7035,6 +7067,8 @@ function applySwap(id, newName) {
   // would still name the lift this card was serving before it.
   const swapCard = document.getElementById('ec-' + id);
   if (swapCard) swapCard.dataset.curName = entry.name;
+  // BUG-206: the cap notice describes this card's lift and weight, both just changed.
+  refreshDbCapNote(id);
   if (badgeEl) {
     const badge = entry.category === 'compound' ? 'compound' : 'isolation';
     badgeEl.textContent = badge;
