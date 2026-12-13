@@ -2771,3 +2771,28 @@ indicator's FINAL state after the real caller sequence, not the call I added.
 **Enforced by:** judgment, not mechanically checkable. What caught it was the verifier brief's "read
 the real setSyncStatus() and the History/Restore path and say whether the label is TRUE". Keep a line
 like that in every brief for a change to a shared indicator.
+
+## SC-90 — SC-89 one day later: I derived a display from a card's inputs at render time and did not list the functions that change those inputs in place (2026-12-13)
+
+**What happened (scheduled Builder, BUG-206).** I added a notice to each tracker card: "Over your dumbbell
+limit: this targets X lb". It was computed once, in the render, from the card's exercise and pre-filled
+weight. My code comment said it "covers every source of that number". `applySwap()` rewrites a card's
+exercise and rescales its weight cells in place, without re-rendering. I found that myself only after
+the gate chain had started. The pre-ship council (3/3) and verifier attempt 1 then measured it:
+27 of 43 live swaps left a stale notice, and 29 left one missing. One example was a barbell squat
+labelled "Over your dumbbell limit". The notice's own text tells the user to "tap Swap". Fixed in attempt 2: one owner for the text
+(`dbCapNoteInner`), recomputed by `refreshDbCapNote()` from `applySwap()`, and gate cases [D7a-d].
+Verifier attempt 2 PASSED. Nothing false reached main.
+
+**The mechanism.** SC-89 named the shared VALUE's other writers. Here the display was not shared, but its
+INPUTS were: the card's exercise and weight cells have more writers than the render (`applySwap`,
+`deleteSet`, typing, and a Setup change that re-renders only the weekly tracker, not a one-off day). I listed
+the producers of the number, not the mutators of the DOM it is read from.
+
+> **THE RULE — SC-90.** Before shipping any value derived at render time from a card's or row's
+> contents, grep every function that writes those contents in place (`getElementById(`<id>-...`)`,
+> `.value =`, `dataset.* =`, `textContent =` on that card) and, for each, either recompute the derived
+> value there or name it in the code comment as not refreshed. Never write "every source"; list them.
+
+**Enforced by:** for BUG-206, `scripts/dumbbell-cap-notice-smoke.mjs` [D7a-d] (each proven red by
+removing the refresh call). The general rule: judgment — not mechanically checkable.
