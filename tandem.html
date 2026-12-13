@@ -3908,7 +3908,10 @@ function resolveMaxDb() {
 // verified: the cap and the card's dumbbell weight are both per hand (seedWeight's matrix
 // says its dumbbell entries are; nothing states it for the earned-1RM path). Names absent
 // from EXERCISE_BANK get no notice. One owner for the text; two readers: the render in
-// buildDayHTML, and refreshDbCapNote() after applySwap(). Guarded by
+// buildDayHTML, and refreshDbCapNote() after applySwap(). NOT refreshed (known, stated so
+// nobody reads this as covering them): a Today's Setup change while a one-off day is on
+// screen (that day is not re-rendered, BUG-298), deleteSet() removing the heaviest rung,
+// and typed edits (the notice describes the prescription). Guarded by
 // scripts/dumbbell-cap-notice-smoke.mjs.
 function dbCapNoteInner(name, weight) {
   const cap = resolveMaxDb();

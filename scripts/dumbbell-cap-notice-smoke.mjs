@@ -25,8 +25,11 @@
  * and three in-place applySwap() cases (dumbbell -> barbell, dumbbell -> dumbbell with a
  * rescaled weight, barbell -> dumbbell). The wording check is a word match: it requires the
  * "Over your dumbbell limit" lead and rejects "within"/"under"/"not over", so a rewording
- * that keeps those words but changes the meaning would pass. Typed edits to a weight cell
- * are not tracked by the notice and are not tested.
+ * that keeps those words but changes the meaning would pass (e.g. "Over your dumbbell
+ * limit? No: ... that is fine" passed attempt 2's verifier). Plus a ladder-card swap and a
+ * half-pound cap boundary. NOT covered, because the app does not refresh the notice there
+ * either: typed edits to a weight cell, deleteSet removing the heaviest rung, and a Today's
+ * Setup change while a one-off day is on screen (filed as BUG-298).
  *
  * Drives the real app in Chromium with the Supabase SDK served as a stub (no network).
  * Exit 0 = all pass, 1 = any failure.
@@ -233,6 +236,37 @@ async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_du
     const c7 = await swapCase(gymO, 'Flat Barbell Press', 'DB Bench Press');
     check('[D7c] barbell -> dumbbell swap above the cap: the notice appears with the new weight',
       !c7.missing && !c7.before.note && c7.after.w > 25 && c7.after.note && c7.after.note.includes(`${c7.after.w} lb`), JSON.stringify(c7));
+
+    // [D4b] half-pound boundary: dumbbell weights step by 2.5 lb and caps are whole
+    // pounds, so a 42.5 lb weight at a 42 lb cap is over it and 42 lb is not. Calls the
+    // notice's one owner directly (no card renders exactly 42.5 at a chosen cap).
+    const half = await page.evaluate(() => {
+      sessionStorage.setItem('eq_max_db', '42');
+      return { over: dbCapNoteInner('DB Bench Press', 42.5), at: dbCapNoteInner('DB Bench Press', 42) };
+    });
+    check('[D4b] cap 42: 42.5 lb notices, 42 lb does not', half.over.includes('42.5 lb') && half.at === '', JSON.stringify(half));
+
+    // [D7d] in-place swap on a one-off LADDER card: the rescaled rungs differ, and the
+    // notice must name the heaviest of them after the swap (not the first or lightest).
+    const d = await page.evaluate(() => {
+      // Cap 30 sits below every rung, so the notice shows both before and after; the check
+      // is WHICH number it names. Whichever bench variant the day serves is swapped to the
+      // other (different oneRmFactor, so applySwap rescales the rungs).
+      __setup({ cap: 30, cfgCap: 30, oneRM: 0, equipment: 'home_dumbbells', seedAll: false });
+      oneOffState.goal = 'build_muscle';
+      renderOneOff('chest');
+      const host = document.getElementById('oneoffDay');
+      const work = {};
+      for (const c of __scan(host)) work[c.name] = { rm: 60, date: '2026-09-01', dir: 'earned' };
+      LS.set('tandem_working1rm', work);
+      renderOneOff('chest');
+      const card = __scan(host).find(c => c.dumbbell && c.wmin < c.w && /Bench Press$/.test(c.name));
+      if (!card) return { missing: true, cards: __scan(host).map(c => [c.name, c.wmin, c.w]) };
+      applySwap(card.id, card.name === 'DB Bench Press' ? 'Alternating DB Bench Press' : 'DB Bench Press');
+      return { before: card, after: __scan(host).find(c => c.id === card.id) };
+    });
+    check('[D7d] ladder card swap: the rungs differ and the notice names the heaviest after the swap',
+      !d.missing && d.after.wmin < d.after.w && d.after.w > 30 && d.after.note && d.after.note.includes(`${d.after.w} lb`), JSON.stringify(d));
 
     // [D3] no declared cap → no notice anywhere, however heavy the prescription.
     const none = await renderWith(page, { cap: 0, oneRM: 200 });
