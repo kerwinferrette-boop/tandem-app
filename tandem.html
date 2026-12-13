@@ -5913,6 +5913,23 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
         ? Array.from({ length: ex.sets }, (_, i) => tierSets[Math.min(i, tierSets.length - 1)])
         : null;
 
+      // BUG-206: the declared dumbbell cap (resolveMaxDb) bounds only seedWeight(), i.e.
+      // an untrained lift's STARTING load. Once a lift has a working 1RM or logged history
+      // the card prescribes from that, and nothing compared it with the cap: a 25 lb hotel
+      // gym was shown 135 lb in silence. Whether the LOAD should yield (clamp, rep-based
+      // prescription at the available weight, or a swap) is the 1RM/load layer and waits on
+      // Kerwin. This only does what the row's Expected Behavior allows without that ruling:
+      // say plainly when the weight pre-filled below is more than the user's dumbbells go.
+      // Keyed on the number actually rendered (startW, or the heaviest D21 ladder rung), so
+      // it covers every source of that number. Weighted rows only: a 'bw'/'sec' row
+      // pre-fills no weight. Guarded by scripts/dumbbell-cap-notice-smoke.mjs.
+      const _capDb = resolveMaxDb();
+      const _capEntry = (_capDb > 0 && inputMode === 'reps') ? bankEntryByName(ex.name) : null;
+      const _shownW = tierRows ? Math.max(...tierRows.map(t => Number(t.weight) || 0)) : Number(startW);
+      const dbCapNote = (_capEntry && _capEntry.equipment === 'dumbbell' && _shownW > _capDb)
+        ? `<div class="po-reason db-cap-note tx-amber" style="margin-top:3px;"><strong>Over your dumbbell limit:</strong> this targets ${_shownW} lb, and you set your dumbbells as topping out at ${_capDb} lb. Log what you actually lift, or tap Swap.</div>`
+        : '';
+
       const arrowIcon = rec.arrow === 'up' ? '↑' : rec.arrow === 'down' ? '↓' : rec.arrow === 'new' ? '★' : '→';
       const videoId = VIDEO_IDS[ex.name];
 
@@ -5931,6 +5948,7 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
               <div class="po-reason">${rec.reason}</div>
               ${ex.technique && TECHNIQUE_TIPS[ex.technique] ? `<div class="po-reason tx-accent2" style="margin-top:3px;"><strong>${TECHNIQUE_TIPS[ex.technique].name}:</strong> ${TECHNIQUE_TIPS[ex.technique].tip}</div>` : ''}
               ${ex.substitutedFrom ? `<div class="po-reason tx-amber" style="margin-top:3px;"><strong>Swapped:</strong> the program calls for ${ex.substitutedFrom}, which your equipment or injury profile rules out. This trains the same muscle.</div>` : ''}
+              ${dbCapNote}
               <div class="po-reason swap-note tx-amber" id="swapnote-${ex.id}" style="margin-top:3px;${ex.userSwappedFrom ? '' : 'display:none;'}">${ex.userSwappedFrom ? `<strong>Your swap:</strong> replaces ${exDisplayName(ex.userSwappedFrom)}. <span style="text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation();clearExSwap('${escNoteKey(ex.userSwappedFrom)}');applySwap('${ex.id}','${escNoteKey(ex.userSwappedFrom)}')">Undo</span>` : ''}</div>
             </div>
             <div class="ex-expand">▾</div>
