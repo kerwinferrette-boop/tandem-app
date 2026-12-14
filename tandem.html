@@ -12339,7 +12339,7 @@ async function submitBugReport() {
       .insert({ user_id: currentUser.id, description: desc, screenshot_url: screenshotUrl })
       .select('id').single();
     if (error) throw error;
-    // fire and forget — expand-and-log-bug enriches the report
+    // fire and forget — expand-and-log-bug files the report in the Notion Bug Log
     sb.auth.getSession().then(({ data: { session } }) => {
       fetch('https://zsvktcvqmppsshtpeljt.supabase.co/functions/v1/expand-and-log-bug', {
         method: 'POST',
@@ -12370,6 +12370,12 @@ const QA_UID = 'e636007d-194f-4440-a2cc-9bc514957c64';
 //   'submitted'        a user filed it; nothing tracks it yet  -> NEEDS KERWIN
 //   'logged_to_notion' an Epic/Bug row now tracks it in Notion -> tracked THERE
 //   'resolved'         done
+//   'sync_failed'      the Notion write failed; the row carries the error and
+//                      no page exists yet -> NEEDS KERWIN. Added 2026-12-14:
+//                      before this, a failed sync was invisible here, which is
+//                      how the Nov 30 and Dec 14 reports sat unlogged with a
+//                      badge of 0 (the intake function's own comment promised
+//                      they would show in this feed).
 // The old filter was .neq('status','resolved'), which made the badge
 // UN-DRAINABLE: resolution happens in NOTION and nothing ever syncs it back to
 // Postgres, so every already-filed row nagged forever. Measured 2026-09-30:
@@ -12383,7 +12389,7 @@ const QA_UID = 'e636007d-194f-4440-a2cc-9bc514957c64';
 // not-in form has no precedent here and this container's egress policy blocks
 // supabase.co, so it could not be verified by running. Do not "improve" this to
 // not-in without testing it against the live endpoint first.
-const QA_BUG_OPEN = ['submitted'];
+const QA_BUG_OPEN = ['submitted', 'sync_failed'];
 
 async function refreshQACount() {
   if (!currentUser || currentUser.id !== QA_UID) return;
