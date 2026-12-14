@@ -2796,3 +2796,26 @@ the producers of the number, not the mutators of the DOM it is read from.
 
 **Enforced by:** for BUG-206, `scripts/dumbbell-cap-notice-smoke.mjs` [D7a-d] (each proven red by
 removing the refresh call). The general rule: judgment — not mechanically checkable.
+
+## SC-91 — I edited a quoted string inside a gate script and ran the gate without syntax-checking the script (2026-12-14)
+
+**What happened (scheduled Builder, BUG-298).** BUG-298's prompt asked me to correct one clause of the
+cap-notice check's registration name in `scripts/verify.mjs`. I rewrote it with a Python string replace.
+The new wording contained "one-off day's" and "one-off's". Those apostrophes sat inside a single-quoted JS
+string, so `verify.mjs` no longer parsed. I started the full `npm run verify` without checking the file.
+It died at module load (`SyntaxError: Unexpected identifier 's'`) and printed no check results. No
+commit was made from that tree, and nothing false reached main. I removed the possessives, `node --check`
+passed, and I re-ran the whole gate.
+
+**The mechanism.** The standing syntax check covers `tandem.html` and `programs.js`. I edited a third
+file, and I edited it as prose, not as code. "It is only a label" made me skip the check I would have run
+on app code.
+
+> **THE RULE — SC-91.** After editing ANY `.js`/`.mjs` file, run `node --check` on it before running a gate
+> that loads it. This includes a comment-only edit or a string-only edit. Text pasted into a quoted
+> literal must be checked for that literal's own quote character.
+
+**Enforced by:** partly mechanical. A broken `verify.mjs` fails loudly at load, so it cannot pass green.
+That is what caught it here. It costs a full gate run, though, and a broken string inside a script that
+verify only spawns would show up as that one check failing, mislabelled as a test failure. Running
+`node --check` first is judgment, not mechanically enforced.
