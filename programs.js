@@ -5601,9 +5601,13 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   // record to the code. Read the verdicts there before treating a difference as deliberate
   // sex-specific programming: as of 2026-12-09 none was found to be cited. Both libraries are read only
   // by the emergency fallback at the end of getProgram() (activePrograms), which runs when
-  // buildDynamicProgram() returns null. The 'Cable Kickback' entries below are TRICEPS
-  // kickbacks (see their why and cues) but share their display text with EXERCISE_BANK
-  // 'cable-kickback', a glute entry, so a lookup by that text resolves to the glute exercise.
+  // buildDynamicProgram() returns null. The three triceps kickbacks below (fbf-kick, bmf-kick,
+  // trf-kick) were named 'Cable Kickback' until 2026-12-14, the display name of EXERCISE_BANK
+  // 'cable-kickback', a GLUTE entry, so every lookup by name (muscle tags, weekly set accounting,
+  // swaps, PR and set history, ACCESSORY_FACTORS' Hip Thrust derivation) treated them as the glute
+  // exercise. They are now 'Single-Arm Cable Kickback', the bank's triceps entry. Rule R11 in
+  // scripts/inventory-reconciliation-smoke.mjs now checks every hard-coded exercise whose name is a
+  // bank name against the muscle group of that bank entry.
   const femalePrograms = {
     fat_burn: {
       4: [
@@ -5621,9 +5625,9 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
               {id:'fbf-lat', name:'Cable Lateral Raise', badge:'isolation', sets:3, w:7.5, r:20, rest:45, compound:false,
                why:'Lateral delt creates shoulder-to-waist ratio. High reps and short rest maximize development.',
                cues:['Lead with elbow — pinky slightly higher than thumb.','Stop at shoulder height.','4-sec negative.']},
-              {id:'fbf-kick', name:'Cable Kickback', badge:'isolation', sets:3, w:15, r:20, rest:45, compound:false,
+              {id:'fbf-kick', name:'Single-Arm Cable Kickback', badge:'isolation', sets:3, w:15, r:20, rest:45, compound:false,
                why:'Tricep isolation at higher reps. Full extension at the top builds definition.',
-               cues:['Slight forward hinge. Upper arm stays parallel to floor.','Full extension — squeeze 1 second.','Controlled return.']},
+               cues:['One arm at a time from a low pulley: every rep on one side, then switch.','Slight forward hinge. Upper arm stays parallel to floor.','Full extension — squeeze 1 second.','Controlled return.']},
               {id:'fbf-push', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:20, r:20, rest:45, compound:false,
                why:'High-rep pushdowns create metabolic demand and definition in the tricep.',
                cues:['15° forward hinge.','Full extension at bottom. Squeeze 1 second.','Drop weight on final set, continue to failure.']},
@@ -5765,9 +5769,9 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
               {id:'bmf-lat', name:'Cable Lateral Raise', badge:'isolation', sets:3, w:7.5, r:15, rest:60, compound:false,
                why:'Lateral delt builds shoulder-to-waist ratio.',
                cues:['Lead with elbow. Stop at shoulder height.','4-sec negative.']},
-              {id:'bmf-kick', name:'Cable Kickback', badge:'isolation', sets:3, w:15, r:15, rest:75, compound:false,
+              {id:'bmf-kick', name:'Single-Arm Cable Kickback', badge:'isolation', sets:3, w:15, r:15, rest:75, compound:false,
                why:'Tricep isolation for arm definition.',
-               cues:['Upper arm parallel to floor. Full extension — squeeze 1 second.']},
+               cues:['One arm at a time from a low pulley: every rep on one side, then switch.','Upper arm parallel to floor. Full extension — squeeze 1 second.']},
               {id:'bmf-push', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:20, r:15, rest:75, compound:false,
                why:'Lateral and medial head finisher.',
                cues:['15° lean. Full extension. Drop set on last set.']},
@@ -5930,9 +5934,9 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
               {id:'trf-lat', name:'Cable Lateral Raise', badge:'isolation', sets:3, w:7.5, r:15, rest:45, compound:false,
                why:'Shoulder-to-waist ratio builder. Constant cable tension.',
                cues:['Lead with elbow. Stop at shoulder height. 4-sec negative.']},
-              {id:'trf-kick', name:'Cable Kickback', badge:'isolation', sets:3, w:15, r:15, rest:45, compound:false,
+              {id:'trf-kick', name:'Single-Arm Cable Kickback', badge:'isolation', sets:3, w:15, r:15, rest:45, compound:false,
                why:'Tricep definition. Full extension for maximum contraction.',
-               cues:['Upper arm parallel to floor. Full extension, squeeze.']},
+               cues:['One arm at a time from a low pulley: every rep on one side, then switch.','Upper arm parallel to floor. Full extension, squeeze.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'trf-mon-db', name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',

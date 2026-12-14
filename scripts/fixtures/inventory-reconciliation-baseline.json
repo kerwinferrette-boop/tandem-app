@@ -268,9 +268,14 @@
   ],
   "D_femalePrograms_only": [
     {
-      "name": "Cable Kickback",
+      "name": "Elliptical — Zone 2",
+      "row": "BUG-281",
+      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated"
+    },
+    {
+      "name": "Single-Arm Cable Kickback",
       "row": "BUG-280",
-      "reason": "UNCITED — the three femalePrograms entries (fbf-kick, bmf-kick, trf-kick) are TRICEPS kickbacks by their why and cues, so the Programming Architecture Reference's 'Cable kickback' (a glute accessory in its Glutes table) is a different exercise and does not cite them. The name also matches EXERCISE_BANK 'cable-kickback', a glute_max entry: a name collision reported for a new tracker row, not fixed here. No source found assigns triceps kickbacks by sex.",
+      "reason": "UNCITED — the three femalePrograms triceps kickbacks (fbf-kick, bmf-kick, trf-kick) fill the slot where the male library has Tricep Overhead Extension. They were named 'Cable Kickback' until 2026-12-14, which is the display name of the glute entry EXERCISE_BANK 'cable-kickback'; they now carry the bank's triceps name, so the divergence is unchanged and only the name moved (research of 2026-12-09 carried over, not redone). The Programming Architecture Reference's 'Cable kickback' is a glute accessory in its Glutes table, a different exercise, so it does not cite these. No source found assigns triceps kickbacks by sex.",
       "verdict": "UNCITED",
       "searched": [
         "notion:37aca37f935b811b90c7c880631c66a8 Programming Architecture Reference, Parts 1-2",
@@ -284,11 +289,6 @@
         "doi:10.7717/peerj.19042 Refalo et al. 2025, PeerJ 13:e19042 (PMID 40028215)",
         "doi:10.3389/fphys.2023.1279170 Plotkin et al. 2023, Front Physiol 14"
       ]
-    },
-    {
-      "name": "Elliptical — Zone 2",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated"
     },
     {
       "name": "Single-Leg Curl",

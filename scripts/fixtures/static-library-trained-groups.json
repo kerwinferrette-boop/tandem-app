@@ -1,0 +1,632 @@
+{
+  "_comment": "BUG-280 R11 (scripts/inventory-reconciliation-smoke.mjs). For every hard-coded exercise whose display name is an EXERCISE_BANK name: the muscle group it TRAINS, decided by reading its why and cues (`basis`), and the inventory:id entries that were read. First written 2026-12-14 by Claude (BUG-280 Cable Kickback fix), from the entries' copy only; not yet reviewed by Kerwin. R11 fails when the bank entry of that name has no primary muscle in that group, when a name or entry is not listed here, or when a listed one no longer exists. Edit by hand after reading the entry; never copy the bank's group into `trains`.",
+  "names": {
+    "Ab Wheel Rollout": {
+      "trains": "core",
+      "basis": "anti-extension work for the rectus abdominis",
+      "entries": [
+        "femalePrograms:bmf-thu-aw",
+        "femalePrograms:mtf-aw",
+        "femalePrograms:stf-aw",
+        "femalePrograms:trf-fri-aw",
+        "programs:bm-thu-aw",
+        "programs:mt-aw",
+        "programs:st-aw",
+        "programs:tr-fri-aw"
+      ]
+    },
+    "Abductor Machine": {
+      "trains": "glutes",
+      "basis": "glute medius",
+      "entries": [
+        "femalePrograms:bmf-abd",
+        "femalePrograms:fbf-abd",
+        "femalePrograms:fbf-abd2",
+        "programs:bm-abd",
+        "programs:fb-abd"
+      ]
+    },
+    "Arnold Press": {
+      "trains": "shoulders",
+      "basis": "all three delt heads",
+      "entries": [
+        "PRESS_ALTERNATES:s5-ap-arnold",
+        "build5_fallback:s5-ap",
+        "femalePrograms:bmf-press",
+        "femalePrograms:fbf-press",
+        "femalePrograms:mtf-press",
+        "femalePrograms:trf-apress",
+        "programs:bm-press",
+        "programs:fb-press",
+        "programs:mt-press",
+        "programs:tr-press"
+      ]
+    },
+    "Band Pull-Apart": {
+      "trains": "shoulders",
+      "basis": "rear delt / upper back",
+      "entries": [
+        "SUBSTITUTIONS:sub-bpa"
+      ]
+    },
+    "Barbell Overhead Press": {
+      "trains": "shoulders",
+      "basis": "overhead press, total shoulder girdle",
+      "entries": [
+        "PRESS_ALTERNATES:s5-ap-ohp"
+      ]
+    },
+    "Bayesian Cable Curl": {
+      "trains": "biceps",
+      "basis": "bicep isolation",
+      "entries": [
+        "SUBSTITUTIONS:sub-bayrow"
+      ]
+    },
+    "Bird Dog": {
+      "trains": "core",
+      "basis": "McGill Big 3: lumbar extensors, glute and core coordination",
+      "entries": [
+        "femalePrograms:fbf-thu-bd",
+        "femalePrograms:trf-thu-bd",
+        "programs:fb-thu-bd",
+        "programs:tr-thu-bd"
+      ]
+    },
+    "Bodyweight Squat": {
+      "trains": "quads",
+      "basis": "squat pattern, quads through full range",
+      "entries": [
+        "SUBSTITUTIONS:sub-bwsq"
+      ]
+    },
+    "Bulgarian Split Squat": {
+      "trains": "quads",
+      "basis": "single-leg squat",
+      "entries": [
+        "femalePrograms:bmf-bss",
+        "femalePrograms:bmf-bss2",
+        "femalePrograms:fbf-bss",
+        "femalePrograms:mtf-bss",
+        "femalePrograms:stf-bss",
+        "femalePrograms:trf-bss",
+        "programs:bm-bss",
+        "programs:fb-bss",
+        "programs:mt-bss",
+        "programs:st-bss",
+        "programs:tr-bss"
+      ]
+    },
+    "Cable Crunch": {
+      "trains": "core",
+      "basis": "loaded rectus abdominis flexion",
+      "entries": [
+        "femalePrograms:bmf-mon-cc",
+        "femalePrograms:fbf-thu-cc",
+        "femalePrograms:trf-thu-cc",
+        "programs:bm-mon-cc",
+        "programs:fb-thu-cc",
+        "programs:tr-thu-cc"
+      ]
+    },
+    "Cable Lateral Raise": {
+      "trains": "shoulders",
+      "basis": "lateral delt",
+      "entries": [
+        "build5_fallback:s5-lat",
+        "femalePrograms:bmf-lat",
+        "femalePrograms:fbf-lat",
+        "femalePrograms:mtf-lat",
+        "femalePrograms:trf-lat",
+        "programs:bm-lat",
+        "programs:fb-lat",
+        "programs:mt-lat",
+        "programs:tr-lat"
+      ]
+    },
+    "Cable Low-to-High Fly": {
+      "trains": "chest",
+      "basis": "chest fly (static copy says sternal pec, bank says clavicular; same group)",
+      "entries": [
+        "femalePrograms:bmf-fly",
+        "femalePrograms:trf-fly",
+        "programs:bm-fly",
+        "programs:fb-fly",
+        "programs:tr-fly"
+      ]
+    },
+    "DB Bench Press": {
+      "trains": "chest",
+      "basis": "dumbbell press for chest",
+      "entries": [
+        "femalePrograms:bmf-bench",
+        "femalePrograms:fbf-bench",
+        "femalePrograms:mtf-bench",
+        "femalePrograms:stf-bench",
+        "femalePrograms:trf-bench",
+        "programs:mt-bench",
+        "programs:tr-dbench"
+      ]
+    },
+    "DB Shoulder Press": {
+      "trains": "shoulders",
+      "basis": "overhead push for delts",
+      "entries": [
+        "SUBSTITUTIONS:sub-dbsp"
+      ]
+    },
+    "Dead Bug": {
+      "trains": "core",
+      "basis": "deep core / anti-extension",
+      "entries": [
+        "femalePrograms:bmf-mon-db",
+        "femalePrograms:fbf-mon-db",
+        "femalePrograms:mtf-db",
+        "femalePrograms:mtf-db3",
+        "femalePrograms:stf-db",
+        "femalePrograms:stf-db3",
+        "femalePrograms:trf-mon-db",
+        "programs:bm-mon-db",
+        "programs:fb-mon-db",
+        "programs:mt-db",
+        "programs:mt-db3",
+        "programs:st-db",
+        "programs:st-db3",
+        "programs:tr-mon-db"
+      ]
+    },
+    "Diamond Push-Up": {
+      "trains": "triceps",
+      "basis": "narrow push-up loading the triceps",
+      "entries": [
+        "SUBSTITUTIONS:sub-dpu"
+      ]
+    },
+    "Dumbbell Row": {
+      "trains": "back",
+      "basis": "row to hip, lat path",
+      "entries": [
+        "femalePrograms:trf-row",
+        "programs:tr-row"
+      ]
+    },
+    "Elliptical": {
+      "trains": "cardio",
+      "basis": "cardio block, no muscle copy",
+      "entries": [
+        "femalePrograms:bmf-c3",
+        "programs:bm-c3"
+      ]
+    },
+    "Face Pull": {
+      "trains": "shoulders",
+      "basis": "rear delt and external rotation",
+      "entries": [
+        "build5_fallback:s5-fp",
+        "femalePrograms:bmf-face",
+        "femalePrograms:fbf-face",
+        "femalePrograms:mtf-fp",
+        "femalePrograms:stf-fp",
+        "femalePrograms:trf-face",
+        "programs:bm-face",
+        "programs:fb-face",
+        "programs:mt-fp",
+        "programs:st-fp",
+        "programs:tr-face"
+      ]
+    },
+    "Flat Barbell Press": {
+      "trains": "chest",
+      "basis": "horizontal press, chest primary",
+      "entries": [
+        "programs:st-bench"
+      ]
+    },
+    "Glute Bridge": {
+      "trains": "glutes",
+      "basis": "floor hip thrust",
+      "entries": [
+        "SUBSTITUTIONS:sub-glb"
+      ]
+    },
+    "Goblet Squat": {
+      "trains": "quads",
+      "basis": "front-loaded squat",
+      "entries": [
+        "femalePrograms:fbf-gob",
+        "femalePrograms:mtf-gob",
+        "femalePrograms:stf-gob",
+        "femalePrograms:trf-goblet",
+        "programs:mt-gob",
+        "programs:tr-gsquat"
+      ]
+    },
+    "Hack Squat": {
+      "trains": "quads",
+      "basis": "machine quad compound",
+      "entries": [
+        "programs:bm-hack",
+        "programs:fb-hack",
+        "programs:st-hack"
+      ]
+    },
+    "Hammer Curl": {
+      "trains": "biceps",
+      "basis": "brachialis, neutral-grip elbow flexion",
+      "entries": [
+        "build5_fallback:s5-hc",
+        "femalePrograms:bmf-ham",
+        "femalePrograms:fbf-ham",
+        "femalePrograms:mtf-hc",
+        "femalePrograms:stf-hc",
+        "programs:bm-ham",
+        "programs:fb-ham",
+        "programs:mt-hc",
+        "programs:st-hc",
+        "programs:tr-ham"
+      ]
+    },
+    "Hanging Knee Raise": {
+      "trains": "core",
+      "basis": "hip-flexion core work",
+      "entries": [
+        "femalePrograms:bmf-tue-hlr",
+        "femalePrograms:fbf-fri-hkr",
+        "femalePrograms:mtf-hkr",
+        "femalePrograms:stf-hkr",
+        "femalePrograms:trf-fri-hkr",
+        "programs:fb-fri-hkr",
+        "programs:mt-hkr",
+        "programs:st-hkr",
+        "programs:tr-fri-hkr"
+      ]
+    },
+    "Hanging Leg Raise": {
+      "trains": "core",
+      "basis": "lower rectus and hip flexors",
+      "entries": [
+        "programs:bm-tue-hlr"
+      ]
+    },
+    "Hip Thrust": {
+      "trains": "glutes",
+      "basis": "glutes at full hip extension",
+      "entries": [
+        "femalePrograms:bmf-hip",
+        "femalePrograms:bmf-hip2",
+        "femalePrograms:fbf-hip",
+        "femalePrograms:mtf-hip",
+        "femalePrograms:stf-hip",
+        "femalePrograms:trf-hip",
+        "femalePrograms:trf-hip2",
+        "programs:bm-hip",
+        "programs:fb-hip",
+        "programs:mt-hip",
+        "programs:st-hip",
+        "programs:tr-hip"
+      ]
+    },
+    "Incline DB Curl": {
+      "trains": "biceps",
+      "basis": "stretch-position biceps curl",
+      "entries": [
+        "build5_fallback:s5-ic",
+        "femalePrograms:bmf-icurl",
+        "femalePrograms:fbf-curl",
+        "femalePrograms:trf-icurl",
+        "programs:bm-icurl",
+        "programs:fb-curl",
+        "programs:tr-icurl"
+      ]
+    },
+    "Incline DB Press": {
+      "trains": "chest",
+      "basis": "incline press for the pressing muscles",
+      "entries": [
+        "femalePrograms:stf-incdb",
+        "programs:st-incdb"
+      ]
+    },
+    "Lat Pulldown": {
+      "trains": "back",
+      "basis": "lats, vertical pull",
+      "entries": [
+        "femalePrograms:bmf-pull",
+        "femalePrograms:fbf-pull",
+        "femalePrograms:mtf-pull",
+        "femalePrograms:stf-pull",
+        "femalePrograms:trf-pull",
+        "programs:bm-pull",
+        "programs:fb-pull",
+        "programs:mt-pull",
+        "programs:st-pull",
+        "programs:tr-pull"
+      ]
+    },
+    "Leg Extension": {
+      "trains": "quads",
+      "basis": "quad isolation",
+      "entries": [
+        "femalePrograms:bmf-ext",
+        "femalePrograms:fbf-ext",
+        "femalePrograms:mtf-ext",
+        "femalePrograms:stf-ext",
+        "femalePrograms:trf-ext",
+        "programs:bm-ext",
+        "programs:fb-ext",
+        "programs:mt-ext",
+        "programs:st-ext",
+        "programs:tr-ext"
+      ]
+    },
+    "Leg Press": {
+      "trains": "quads",
+      "basis": "machine leg press",
+      "entries": [
+        "programs:tr-lpress"
+      ]
+    },
+    "Low Incline Barbell Press": {
+      "trains": "chest",
+      "basis": "incline press, chest primary",
+      "entries": [
+        "programs:bm-bench",
+        "programs:fb-bench"
+      ]
+    },
+    "Lying Leg Curl": {
+      "trains": "hamstrings",
+      "basis": "knee-flexion hamstring isolation",
+      "entries": [
+        "femalePrograms:bmf-lcurl",
+        "femalePrograms:fbf-lcurl",
+        "femalePrograms:mtf-curl",
+        "femalePrograms:stf-curl",
+        "femalePrograms:trf-lcurl",
+        "programs:bm-curl",
+        "programs:fb-curl",
+        "programs:mt-curl",
+        "programs:st-curl",
+        "programs:tr-lcurl"
+      ]
+    },
+    "Pallof Press": {
+      "trains": "core",
+      "basis": "anti-rotation, obliques and deep stabilisers",
+      "entries": [
+        "femalePrograms:bmf-thu-pp",
+        "femalePrograms:trf-mon-pp",
+        "programs:bm-thu-pp",
+        "programs:tr-mon-pp"
+      ]
+    },
+    "Plank": {
+      "trains": "core",
+      "basis": "anti-extension baseline",
+      "entries": [
+        "femalePrograms:fbf-fri-pl",
+        "programs:fb-fri-pl"
+      ]
+    },
+    "Prone T-Raise": {
+      "trains": "back",
+      "basis": "middle trapezius and rear delt",
+      "entries": [
+        "SUBSTITUTIONS:sub-ptr"
+      ]
+    },
+    "Push Press": {
+      "trains": "shoulders",
+      "basis": "leg-driven overhead press for the delts",
+      "entries": [
+        "PRESS_ALTERNATES:s5-ap-pushpress"
+      ]
+    },
+    "Push-Up": {
+      "trains": "chest",
+      "basis": "bodyweight chest press",
+      "entries": [
+        "femalePrograms:trf-push",
+        "programs:tr-push"
+      ]
+    },
+    "Reverse Crunch": {
+      "trains": "core",
+      "basis": "lower rectus through hip flexion",
+      "entries": [
+        "femalePrograms:bmf-fri-rc",
+        "femalePrograms:fbf-tue-rc",
+        "femalePrograms:mtf-rc",
+        "femalePrograms:stf-rc",
+        "programs:bm-fri-rc",
+        "programs:fb-mon-rc",
+        "programs:mt-rc",
+        "programs:st-rc"
+      ]
+    },
+    "Reverse Fly": {
+      "trains": "shoulders",
+      "basis": "rear delt isolation",
+      "entries": [
+        "SUBSTITUTIONS:sub-rfly"
+      ]
+    },
+    "Romanian Deadlift": {
+      "trains": "hamstrings",
+      "basis": "hip hinge, hamstring tension",
+      "entries": [
+        "femalePrograms:bmf-rdl",
+        "femalePrograms:fbf-rdl",
+        "femalePrograms:mtf-rdl",
+        "femalePrograms:stf-rdl",
+        "femalePrograms:trf-rdl",
+        "programs:bm-rdl",
+        "programs:fb-rdl",
+        "programs:mt-rdl",
+        "programs:st-rdl",
+        "programs:tr-rdl"
+      ]
+    },
+    "Seated Cable Row": {
+      "trains": "back",
+      "basis": "horizontal pull, rhomboids and mid back",
+      "entries": [
+        "femalePrograms:bmf-row",
+        "femalePrograms:fbf-row",
+        "femalePrograms:mtf-row",
+        "femalePrograms:stf-row",
+        "femalePrograms:trf-crow",
+        "programs:bm-row",
+        "programs:fb-row",
+        "programs:mt-row",
+        "programs:st-row",
+        "programs:tr-crow"
+      ]
+    },
+    "Seated Calf Raise": {
+      "trains": "calves",
+      "basis": "bent-knee raise, soleus",
+      "entries": [
+        "femalePrograms:bmf-calf2",
+        "programs:bm-calf2",
+        "programs:fb-calf2"
+      ]
+    },
+    "Seated DB Shoulder Press": {
+      "trains": "shoulders",
+      "basis": "overhead press",
+      "entries": [
+        "PRESS_ALTERNATES:s5-ap-dbsp",
+        "femalePrograms:stf-ohp",
+        "programs:st-ohp"
+      ]
+    },
+    "Seated Leg Curl": {
+      "trains": "hamstrings",
+      "basis": "seated knee flexion",
+      "entries": [
+        "programs:bm-slc"
+      ]
+    },
+    "Side Plank": {
+      "trains": "core",
+      "basis": "lateral core, quadratus lumborum and obliques",
+      "entries": [
+        "femalePrograms:bmf-fri-sp",
+        "femalePrograms:fbf-mon-sp",
+        "femalePrograms:mtf-sp",
+        "femalePrograms:mtf-sp4",
+        "femalePrograms:stf-sp",
+        "femalePrograms:stf-sp4",
+        "femalePrograms:trf-tue-sp",
+        "programs:bm-fri-sp",
+        "programs:fb-tue-sp",
+        "programs:mt-sp",
+        "programs:mt-sp4",
+        "programs:st-sp",
+        "programs:st-sp4",
+        "programs:tr-tue-sp"
+      ]
+    },
+    "Single-Arm Cable Kickback": {
+      "trains": "triceps",
+      "basis": "triceps kickback: upper arm parallel to floor, full elbow extension",
+      "entries": [
+        "femalePrograms:bmf-kick",
+        "femalePrograms:fbf-kick",
+        "femalePrograms:trf-kick"
+      ]
+    },
+    "Single-Arm DB Row": {
+      "trains": "back",
+      "basis": "unilateral row to hip",
+      "entries": [
+        "SUBSTITUTIONS:sub-sarm",
+        "femalePrograms:bmf-dbr",
+        "programs:bm-dbr"
+      ]
+    },
+    "Single-Leg Romanian Deadlift": {
+      "trains": "hamstrings",
+      "basis": "single-leg hinge, hamstring and glute",
+      "entries": [
+        "SUBSTITUTIONS:sub-slrdl"
+      ]
+    },
+    "Standing Calf Raise": {
+      "trains": "calves",
+      "basis": "straight-knee raise, gastrocnemius",
+      "entries": [
+        "femalePrograms:bmf-calf1",
+        "femalePrograms:mtf-calf",
+        "femalePrograms:mtf-calf2",
+        "femalePrograms:stf-calf",
+        "femalePrograms:stf-calf2",
+        "femalePrograms:trf-calf",
+        "programs:bm-calf1",
+        "programs:fb-calf1",
+        "programs:mt-calf",
+        "programs:mt-calf2",
+        "programs:st-calf",
+        "programs:st-calf2",
+        "programs:tr-calf"
+      ]
+    },
+    "Stationary Bike": {
+      "trains": "cardio",
+      "basis": "cardio block, no muscle copy",
+      "entries": [
+        "femalePrograms:bmf-c2",
+        "femalePrograms:bmf-c4",
+        "programs:bm-c2",
+        "programs:bm-c4"
+      ]
+    },
+    "Straight-Arm Pulldown": {
+      "trains": "back",
+      "basis": "lat isolation",
+      "entries": [
+        "SUBSTITUTIONS:sub-sapl"
+      ]
+    },
+    "Table Inverted Row": {
+      "trains": "back",
+      "basis": "bodyweight horizontal pull",
+      "entries": [
+        "SUBSTITUTIONS:sub-tir"
+      ]
+    },
+    "Tricep Overhead Extension": {
+      "trains": "triceps",
+      "basis": "long head, overhead",
+      "entries": [
+        "build5_fallback:s5-ohe",
+        "programs:bm-ohe"
+      ]
+    },
+    "Tricep Rope Pushdown": {
+      "trains": "triceps",
+      "basis": "lateral and medial head",
+      "entries": [
+        "build5_fallback:s5-pd",
+        "femalePrograms:bmf-push",
+        "femalePrograms:fbf-push",
+        "femalePrograms:mtf-push",
+        "femalePrograms:stf-push",
+        "femalePrograms:trf-pushd",
+        "programs:bm-push",
+        "programs:fb-push",
+        "programs:mt-push",
+        "programs:st-push",
+        "programs:tr-pushd"
+      ]
+    },
+    "Z-Press": {
+      "trains": "shoulders",
+      "basis": "seated floor press for the shoulders",
+      "entries": [
+        "PRESS_ALTERNATES:s5-ap-zpress"
+      ]
+    }
+  }
+}
