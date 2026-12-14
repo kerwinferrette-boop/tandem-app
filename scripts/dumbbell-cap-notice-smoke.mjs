@@ -27,9 +27,15 @@
  * "Over your dumbbell limit" lead and rejects "within"/"under"/"not over", so a rewording
  * that keeps those words but changes the meaning would pass (e.g. "Over your dumbbell
  * limit? No: ... that is fine" passed attempt 2's verifier). Plus a ladder-card swap and a
- * half-pound cap boundary. NOT covered, because the app does not refresh the notice there
- * either: typed edits to a weight cell, deleteSet removing the heaviest rung, and a Today's
- * Setup change while a one-off day is on screen (filed as BUG-298).
+ * half-pound cap boundary. BUG-298 [D8a-e]: a Today's Setup apply (driven through the real
+ * tier button, Max DB input and applySetupSelection) with a one-off day on screen, the cap
+ * raised, introduced and lowered; and deleteSet() removing the heaviest added row, and
+ * removing a lighter one so the weight-input ids have a gap. NOT covered, because the app
+ * does not refresh the notice there: typing into a weight cell (no recompute until the next
+ * swap, delete or Setup apply, which then reads the typed value), and a cap changed by cloud
+ * sync rather than by a Setup apply. [D8f] pins the refresh to weighted rows, as the render is. The one-off's
+ * WEIGHTS are not re-derived on a Setup apply (only the notice is); that is BUG-298's parked
+ * half and BUG-206's parked load question, not asserted here.
  *
  * Drives the real app in Chromium with the Supabase SDK served as a stub (no network).
  * Exit 0 = all pass, 1 = any failure.
@@ -267,6 +273,105 @@ async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_du
     });
     check('[D7d] ladder card swap: the rungs differ and the notice names the heaviest after the swap',
       !d.missing && d.after.wmin < d.after.w && d.after.w > 30 && d.after.note && d.after.note.includes(`${d.after.w} lb`), JSON.stringify(d));
+
+    // [D8] BUG-298: a Today's Setup apply re-renders the weekly views but not the one-off
+    // day, and deleteSet() changes a card's rows without re-rendering it. Each case renders a
+    // build_muscle chest one-off (D21 ladder, earned 1RM 60) at `cap`, optionally edits rows,
+    // then drives the REAL Setup control (Hotel · Small DB + the Max DB input +
+    // applySetupSelection) to `apply`, and scans the one-off host. `rows` runs on the first
+    // straddling-or-over dumbbell card before the apply: 'add2' appends two sets via addSet()
+    // and types 60 into the second (a typed edit alone refreshes nothing, by design).
+    // `del` then deletes an added row by its own ✕ button AFTER the apply.
+    const oneoffCase = (o) => page.evaluate(({ cap, apply, rows, del }) => {
+      __setup({ cap, cfgCap: cap, oneRM: 0, equipment: 'home_dumbbells', seedAll: false });
+      oneOffState.goal = 'build_muscle';
+      renderOneOff('chest');
+      const host = document.getElementById('oneoffDay');
+      const work = {};
+      for (const c of __scan(host)) work[c.name] = { rm: 60, date: '2026-09-01', dir: 'earned' };
+      LS.set('tandem_working1rm', work);
+      renderOneOff('chest');
+      const target = __scan(host).find(c => c.dumbbell && Number.isFinite(c.w) && c.w > 30);
+      if (!target) return { missing: true, cards: __scan(host).map(c => [c.name, c.w]) };
+      const id = target.id;
+      let added = [];
+      if (rows === 'add2') {
+        const base = document.querySelectorAll(`#ec-${id} .set-row`).length;
+        // Log every prescribed row first, as a user does before tapping + Set: addSet()
+        // numbers the new row from loggedSetsMap's length, so on an unlogged card it would
+        // reuse an existing row's ids (a separate defect, filed with this ticket's cycle).
+        // loggedSetsMap is page-lifetime and keyed by card id; a previous case's one-off
+        // reused this id, so start this card's log empty.
+        delete loggedSetsMap[id];
+        for (let i = 0; i < base; i++) logSet(id, i);
+        addSet(id, target.w, 10, 'reps'); addSet(id, target.w, 10, 'reps');
+        added = [base, base + 1];
+        document.getElementById(`${id}-w${base + 1}`).value = '60';
+      }
+      const before = __scan(host);
+      // The real control: the Setup card's tier button and Max DB input, then its apply.
+      document.querySelectorAll('.eq-btn').forEach(b => b.classList.toggle('active', b.dataset.tier === 'hotel_small'));
+      document.getElementById('eqDbWeight').value = String(apply);
+      applySetupSelection();
+      const afterApply = __scan(host);
+      if (del != null) {
+        const btn = document.querySelector(`#sr-${id}-${added[del]} .set-del`);
+        if (!btn) return { missing: 'delete button', id, added };
+        btn.click();
+      }
+      return { id, cap: resolveMaxDb(), before, afterApply, after: __scan(host) };
+    }, o);
+    // [D8a] cap RAISED above every rung: the one-off's stale notices go away.
+    const r8a = await oneoffCase({ cap: 30, apply: 200 });
+    check('[D8a] Setup apply raises the cap: the one-off card notices (>=1 before) all go away',
+      !r8a.missing && r8a.cap === 200 && r8a.before.some(c => c.note) && r8a.after.every(c => !c.note), JSON.stringify(r8a).slice(0, 600));
+    // [D8b] cap INTRODUCED where there was none: over-cap one-off dumbbell cards now say so.
+    const r8b = await oneoffCase({ cap: 0, apply: 30 });
+    const over8b = r8b.missing ? [] : r8b.after.filter(c => c.dumbbell && c.w > 30);
+    check('[D8b] Setup apply introduces a cap: every over-cap one-off dumbbell card (>=1) notices, naming 30 lb and its heaviest weight',
+      !r8b.missing && r8b.before.every(c => !c.note) && over8b.length > 0
+        && over8b.every(c => c.note && c.note.includes('30 lb') && c.note.includes(`${c.w} lb`)), JSON.stringify(r8b).slice(0, 600));
+    // [D8c] cap LOWERED: the notices name the new cap, not the old one.
+    const r8c = await oneoffCase({ cap: 44, apply: 30 });
+    const over8c = r8c.missing ? [] : r8c.after.filter(c => c.dumbbell && c.w > 30);
+    check('[D8c] Setup apply lowers the cap 44 -> 30: every over-cap one-off notice (>=1) names 30 lb, none names 44 lb',
+      !r8c.missing && over8c.length > 0 && over8c.every(c => c.note && c.note.includes('30 lb') && !c.note.includes('44 lb')),
+      JSON.stringify(r8c).slice(0, 600));
+    // [D8d] deleting the HEAVIEST row (the typed 60): the notice stops naming 60 and names
+    // the heaviest weight still on the card.
+    const r8d = await oneoffCase({ cap: 30, apply: 30, rows: 'add2', del: 1 });
+    const t8d = r8d.missing ? null : r8d.after.find(c => c.id === r8d.id);
+    const a8d = r8d.missing ? null : r8d.afterApply.find(c => c.id === r8d.id);
+    check('[D8d] deleteSet removes the heaviest row: the notice named 60 lb before and names the new heaviest after',
+      !!t8d && a8d.note && a8d.note.includes('60 lb') && t8d.w < 60 && t8d.note && t8d.note.includes(`${t8d.w} lb`) && !t8d.note.includes('60 lb'),
+      JSON.stringify({ a8d, t8d, r8d: r8d.missing ? r8d : undefined }));
+    // [D8e] deleting a NON-heaviest row out of the middle leaves a gap in the -w<i> ids;
+    // the heaviest row (60, after the gap) is still on the card and the notice must still
+    // name it, not stop reading at the gap.
+    const r8e = await oneoffCase({ cap: 30, apply: 30, rows: 'add2', del: 0 });
+    const t8e = r8e.missing ? null : r8e.after.find(c => c.id === r8e.id);
+    check('[D8e] deleteSet leaves an id gap: the notice still names the heaviest row after the gap (60 lb)',
+      !!t8e && t8e.w === 60 && t8e.note && t8e.note.includes('60 lb'), JSON.stringify({ t8e, r8e: r8e.missing ? r8e : undefined }));
+
+    // [D8f] the recompute counts weighted ('reps') rows only, as the render does. Mark every
+    // row of an over-cap dumbbell card as a bodyweight row (the unit a 'bw' card renders
+    // with; its weight box is optional and editable) and recompute via a delete of an added
+    // row: no notice. Synthetic on the unit attribute, because no bank dumbbell lift renders
+    // bodyweight rows today; it pins that refresh and render agree on which rows count.
+    const r8f = await page.evaluate(() => {
+      __setup({ cap: 25, cfgCap: 25, oneRM: 200, equipment: 'home_dumbbells', seedAll: false });
+      const card = __scan().find(c => c.dumbbell && c.w > 25 && c.note);
+      if (!card) return { missing: true };
+      const rows = document.querySelectorAll(`#ec-${card.id} .set-row`);
+      delete loggedSetsMap[card.id];
+      for (let i = 0; i < rows.length; i++) logSet(card.id, i);
+      addSet(card.id, card.w, 10, 'reps');
+      document.querySelectorAll(`#ec-${card.id} .set-row`).forEach(r => { r.dataset.unit = 'bw'; });
+      document.querySelector(`#sr-${card.id}-${rows.length} .set-del`).click();
+      return { before: card, after: __scan().find(c => c.id === card.id) };
+    });
+    check('[D8f] recompute ignores bodyweight-unit rows: an all-bw card shows no notice after a delete',
+      !r8f.missing && r8f.before.note && !r8f.after.note, JSON.stringify(r8f));
 
     // [D3] no declared cap → no notice anywhere, however heavy the prescription.
     const none = await renderWith(page, { cap: 0, oneRM: 200 });
