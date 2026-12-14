@@ -20,7 +20,6 @@
       "basis": "glute medius",
       "entries": [
         "femalePrograms:bmf-abd",
-        "femalePrograms:fbf-abd",
         "femalePrograms:fbf-abd2",
         "programs:bm-abd",
         "programs:fb-abd"
@@ -84,7 +83,6 @@
       "trains": "quads",
       "basis": "single-leg squat",
       "entries": [
-        "femalePrograms:bmf-bss",
         "femalePrograms:bmf-bss2",
         "femalePrograms:fbf-bss",
         "femalePrograms:mtf-bss",
@@ -129,6 +127,7 @@
       "basis": "chest fly (static copy says sternal pec, bank says clavicular; same group)",
       "entries": [
         "femalePrograms:bmf-fly",
+        "femalePrograms:fbf-fly",
         "femalePrograms:trf-fly",
         "programs:bm-fly",
         "programs:fb-fly",
@@ -139,10 +138,7 @@
       "trains": "chest",
       "basis": "dumbbell press for chest",
       "entries": [
-        "femalePrograms:bmf-bench",
-        "femalePrograms:fbf-bench",
         "femalePrograms:mtf-bench",
-        "femalePrograms:stf-bench",
         "femalePrograms:trf-bench",
         "programs:mt-bench",
         "programs:tr-dbench"
@@ -219,6 +215,7 @@
       "trains": "chest",
       "basis": "horizontal press, chest primary",
       "entries": [
+        "femalePrograms:stf-bench",
         "programs:st-bench"
       ]
     },
@@ -233,9 +230,7 @@
       "trains": "quads",
       "basis": "front-loaded squat",
       "entries": [
-        "femalePrograms:fbf-gob",
         "femalePrograms:mtf-gob",
-        "femalePrograms:stf-gob",
         "femalePrograms:trf-goblet",
         "programs:mt-gob",
         "programs:tr-gsquat"
@@ -245,6 +240,9 @@
       "trains": "quads",
       "basis": "machine quad compound",
       "entries": [
+        "femalePrograms:bmf-hack",
+        "femalePrograms:fbf-hack",
+        "femalePrograms:stf-hack",
         "programs:bm-hack",
         "programs:fb-hack",
         "programs:st-hack"
@@ -259,6 +257,7 @@
         "femalePrograms:fbf-ham",
         "femalePrograms:mtf-hc",
         "femalePrograms:stf-hc",
+        "femalePrograms:trf-ham",
         "programs:bm-ham",
         "programs:fb-ham",
         "programs:mt-hc",
@@ -270,7 +269,6 @@
       "trains": "core",
       "basis": "hip-flexion core work",
       "entries": [
-        "femalePrograms:bmf-tue-hlr",
         "femalePrograms:fbf-fri-hkr",
         "femalePrograms:mtf-hkr",
         "femalePrograms:stf-hkr",
@@ -285,6 +283,7 @@
       "trains": "core",
       "basis": "lower rectus and hip flexors",
       "entries": [
+        "femalePrograms:bmf-tue-hlr",
         "programs:bm-tue-hlr"
       ]
     },
@@ -293,11 +292,9 @@
       "basis": "glutes at full hip extension",
       "entries": [
         "femalePrograms:bmf-hip",
-        "femalePrograms:bmf-hip2",
         "femalePrograms:fbf-hip",
         "femalePrograms:mtf-hip",
         "femalePrograms:stf-hip",
-        "femalePrograms:trf-hip",
         "femalePrograms:trf-hip2",
         "programs:bm-hip",
         "programs:fb-hip",
@@ -363,6 +360,7 @@
       "trains": "quads",
       "basis": "machine leg press",
       "entries": [
+        "femalePrograms:trf-lpress",
         "programs:tr-lpress"
       ]
     },
@@ -370,6 +368,8 @@
       "trains": "chest",
       "basis": "incline press, chest primary",
       "entries": [
+        "femalePrograms:bmf-bench",
+        "femalePrograms:fbf-bench",
         "programs:bm-bench",
         "programs:fb-bench"
       ]
@@ -488,6 +488,7 @@
       "basis": "bent-knee raise, soleus",
       "entries": [
         "femalePrograms:bmf-calf2",
+        "femalePrograms:fbf-calf2",
         "programs:bm-calf2",
         "programs:fb-calf2"
       ]
@@ -505,6 +506,7 @@
       "trains": "hamstrings",
       "basis": "seated knee flexion",
       "entries": [
+        "femalePrograms:bmf-slc",
         "programs:bm-slc"
       ]
     },
@@ -528,15 +530,6 @@
         "programs:tr-tue-sp"
       ]
     },
-    "Single-Arm Cable Kickback": {
-      "trains": "triceps",
-      "basis": "triceps kickback: upper arm parallel to floor, full elbow extension",
-      "entries": [
-        "femalePrograms:bmf-kick",
-        "femalePrograms:fbf-kick",
-        "femalePrograms:trf-kick"
-      ]
-    },
     "Single-Arm DB Row": {
       "trains": "back",
       "basis": "unilateral row to hip",
@@ -558,6 +551,7 @@
       "basis": "straight-knee raise, gastrocnemius",
       "entries": [
         "femalePrograms:bmf-calf1",
+        "femalePrograms:fbf-calf1",
         "femalePrograms:mtf-calf",
         "femalePrograms:mtf-calf2",
         "femalePrograms:stf-calf",
@@ -601,6 +595,7 @@
       "basis": "long head, overhead",
       "entries": [
         "build5_fallback:s5-ohe",
+        "femalePrograms:bmf-ohe",
         "programs:bm-ohe"
       ]
     },

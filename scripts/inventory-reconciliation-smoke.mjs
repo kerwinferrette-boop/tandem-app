@@ -61,9 +61,9 @@
 //                   steps (canonical sources, then live research) both on the record.
 //       It checks token shape, that a notion: id is in DOCTRINE.md's list and that a repo: file exists, and no
 //       more. It cannot open Notion or a DOI, so it cannot prove that a cited page says what the reason
-//       claims; that stays a reviewer's job. The two BUG-281 entries in (D)
-//       are not covered: their divergence comes from cardio protocol names owned by that row, and nothing
-//       has yet reviewed them for sex-specificity.
+//       claims; that stays a reviewer's job. Since 2026-12-14 (D) is empty (see R12), so R4v has no
+//       entry to check; it stays so that any divergence re-admitted under BUG-280 must carry a verdict.
+//       The 2026-12-09 verdicts themselves are in the fixture as of commit 1a89299.
 //   R5  TEMPLATES slots carry no `name` field (see above).
 //   R6  scripts/verify.mjs still registers selection-reachability-smoke.mjs (owner of B/C), on a
 //       non-comment line, as a join(scriptsDir, ...) argument.
@@ -96,6 +96,16 @@
 //       Limits, stated: it is only as good as the person's reading of the copy; it compares GROUPS, so a
 //       head-level contradiction inside one group (a fly the copy calls sternal, the bank calls
 //       clavicular) passes; and names not in the bank are set (A)'s business, not this rule's.
+//   R12 SAME EXERCISE IN EVERY SLOT (BUG-280, Kerwin's ruling 2026-12-14: the women's backup library uses
+//       the same lifts as the men's). Set (D) and R3 compare name SETS, so a reorder, a swap between days,
+//       or a second copy of a name already in both libraries leaves them green. R12 compares SLOTS: both
+//       libraries must have the same goals; femalePrograms must have every goal's [4] (the only day key
+//       getProgram()'s fallback reads); and for every day key femalePrograms has, programs must have the
+//       same number of days, blocks per day and exercises per block, and the same exercise name, exact
+//       string, at every (day, block, position). Cardio entries are compared too. It compares NAMES only:
+//       sets, reps, rest, load and copy may differ by sex (the ruling covers selection). Day keys only
+//       `programs` has (fat_burn 3 and 5, which the fallback never reads) are printed, not failed.
+//       Fails if it compared no slot (anti-vacuity).
 //
 // Regenerate ONLY with `node scripts/inventory-reconciliation-smoke.mjs --write-baseline`, and
 // only when a set SHRANK. --write-baseline refuses to add an entry unless --allow-growth is
@@ -388,6 +398,37 @@ else {
   }
   if (checked === 0) fail('R11 checked no banked inventory object (anti-vacuity)');
   console.log(`  R11 same-name/same-group: ${checked} banked inventory objects across ${seenNames.size} names checked against ${GROUPS.split('/').slice(-2).join('/')}`);
+}
+// R12 — see the header. Reads the two libraries captured in step 1.
+{
+  const Mp = __inv.programs, Fp = __inv.femalePrograms;
+  const gm = Object.keys(Mp).sort(), gf = Object.keys(Fp).sort();
+  if (JSON.stringify(gm) !== JSON.stringify(gf)) fail(`R12 goals differ: programs [${gm}] vs femalePrograms [${gf}]`);
+  let compared = 0; const maleOnly = [];
+  for (const g of gf) {
+    if (!Mp[g]) continue;
+    if (!Array.isArray(Fp[g][4])) fail(`R12 femalePrograms.${g} has no [4], the day key the fallback reads`);
+    for (const d of Object.keys(Mp[g])) if (!(d in Fp[g])) maleOnly.push(`${g}[${d}]`);
+    for (const d of Object.keys(Fp[g])) {
+      const md = Mp[g][d], fd = Fp[g][d], at = `${g}[${d}]`;
+      if (!Array.isArray(md) || !Array.isArray(fd)) { fail(`R12 ${at}: ${Array.isArray(md) ? 'femalePrograms' : 'programs'} has no day list there`); continue; }
+      if (md.length !== fd.length) { fail(`R12 ${at}: programs has ${md.length} days, femalePrograms ${fd.length}`); continue; }
+      md.forEach((mday, i) => {
+        const mb = mday.blocks || [], fb = fd[i].blocks || [];
+        if (mb.length !== fb.length) { fail(`R12 ${at} day ${i + 1}: programs has ${mb.length} blocks, femalePrograms ${fb.length}`); return; }
+        mb.forEach((b, j) => {
+          const me = b.exs || [], fe = fb[j].exs || [];
+          if (me.length !== fe.length) fail(`R12 ${at} day ${i + 1} block ${j} '${b.label}': programs has ${me.length} exercises, femalePrograms ${fe.length}`);
+          for (let k = 0; k < Math.min(me.length, fe.length); k++) {
+            compared++;
+            if (me[k].name !== fe[k].name) fail(`R12 ${at} day ${i + 1} block ${j} '${b.label}' slot ${k}: programs selects '${me[k].name}', femalePrograms selects '${fe[k].name}' (Kerwin 2026-12-14: same lifts in both libraries)`);
+          }
+        });
+      });
+    }
+  }
+  if (compared === 0) fail('R12 compared no slot (anti-vacuity)');
+  console.log(`  R12 same exercise per slot: ${compared} slots compared; day keys only programs has (not read by the fallback): ${maleOnly.join(', ') || 'none'}`);
 }
 if (!readFileSync(VERIFY, 'utf8').split('\n').some(l => !/^\s*\/\//.test(l) && /join\(scriptsDir, 'selection-reachability-smoke\.mjs'\)/.test(l)))
   fail('R6 scripts/verify.mjs no longer registers selection-reachability-smoke.mjs, the owner of sets (B)/(C)');
