@@ -3908,11 +3908,14 @@ function resolveMaxDb() {
 // verified: the cap and the card's dumbbell weight are both per hand (seedWeight's matrix
 // says its dumbbell entries are; nothing states it for the earned-1RM path). Names absent
 // from EXERCISE_BANK get no notice. One owner for the text; two readers: the render in
-// buildDayHTML, and refreshDbCapNote() after applySwap(). NOT refreshed (known, stated so
-// nobody reads this as covering them): a Today's Setup change while a one-off day is on
-// screen (that day is not re-rendered, BUG-298), deleteSet() removing the heaviest rung,
-// and typed edits (the notice describes the prescription). Guarded by
-// scripts/dumbbell-cap-notice-smoke.mjs.
+// buildDayHTML, and refreshDbCapNote(), which recomputes a card in place and is called after
+// applySwap(), after deleteSet(), and (BUG-298) for every one-off card after a Today's Setup
+// apply, since that apply re-renders the weekly views but not the one-off day. NOT refreshed
+// (known, stated so nobody reads this as covering them): typing a weight (no recompute until
+// the next swap/delete/Setup apply, which then reads the typed value), and a cap that changes by cloud sync (syncFromCloud rehydrating cfg.maxDb)
+// rather than by a Setup apply. Refreshing makes the NOTICE current; the one-off's weights
+// were computed under the old cap and stay that way (the load question is parked, BUG-206).
+// Guarded by scripts/dumbbell-cap-notice-smoke.mjs.
 function dbCapNoteInner(name, weight) {
   const cap = resolveMaxDb();
   const e = cap > 0 ? bankEntryByName(name) : null;
@@ -3925,16 +3928,24 @@ function dbCapNoteInner(name, weight) {
 // rescales the weight inputs without re-rendering). Reads the card's current exercise
 // (data-cur-name) and the heaviest number now in its weight inputs (rescaled by applySwap,
 // or typed by the user before the swap). A non-dumbbell lift hides it whatever the inputs
-// hold; empty cells contribute nothing.
+// hold; empty cells contribute nothing. Reads EVERY <id>-w<i> input on the card, not a
+// contiguous run from 0: deleteSet() removes a row without renumbering the rest, so a
+// counting loop would stop at the gap and miss the rows after it (BUG-298). Weighted rows
+// only (data-unit 'reps'), the same gate the render applies: a 'bw' row's optional typed
+// load or a 'sec' row never raises the notice. NOTE: this reads the cells as they are now,
+// so after a swap, a delete or a Setup apply the notice reflects any weight the user TYPED,
+// not only the prescription; typing alone does not trigger a recompute.
 function refreshDbCapNote(id) {
   const el = document.getElementById('dbcap-' + id);
   const card = document.getElementById('ec-' + id);
   if (!el || !card) return;
-  let i = 0, inp, max = NaN;
-  while ((inp = document.getElementById(`${id}-w${i}`))) {
+  const pre = id + '-w';
+  let max = NaN;
+  for (const inp of card.querySelectorAll('input')) {
+    if (!inp.id.startsWith(pre) || !/^\d+$/.test(inp.id.slice(pre.length))) continue;
+    if (inp.closest('.set-row')?.dataset.unit !== 'reps') continue;
     const v = parseFloat(inp.value);
     if (Number.isFinite(v)) max = Number.isFinite(max) ? Math.max(max, v) : v;
-    i++;
   }
   const html = dbCapNoteInner(card.dataset.curName, max);
   el.innerHTML = html;
@@ -4909,6 +4920,11 @@ function applySetupSelection() {
   // Regenerate the workout from the engine with the new tier — real exercise
   // swaps, not warning chips.
   renderProgramViews();
+  // BUG-298: renderProgramViews() rewrites only the weekly views. A one-off day on screen is
+  // NOT re-rendered (that could discard its logged sets; whether a tier change should rebuild
+  // it is parked for Kerwin), so its dumbbell-cap notices are recomputed in place against the
+  // cap just applied. The notice only: the one-off's weights stay as they were computed.
+  document.querySelectorAll('#oneoffDay .db-cap-note').forEach(n => refreshDbCapNote(n.id.slice(6)));
 }
 
 // C-fix (2026-07-13): key lastsets by exercise NAME, mirroring the C7 PR fix.
@@ -6617,6 +6633,9 @@ function deleteSet(id, i, btn) {
   // removing a set locally must also delete the Supabase row it was synced to.
   deleteCloudSetRow(id, i);
   updateProgress();
+  // BUG-206/298: the cap notice names the card's heaviest weight; the row just removed may
+  // have been it.
+  refreshDbCapNote(id);
 }
 
 function checkExComplete(id) {
