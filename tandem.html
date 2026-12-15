@@ -6608,9 +6608,15 @@ async function deleteCloudSetRow(id, i) {
 function addSet(id, w, r, unit) {
   const sl = document.getElementById('sl-' + id);
   const acts = sl.querySelector('.set-actions');
-  const i = loggedSetsMap[id]?.length || 0;
+  // BUG-300: the new row's index must be one no row on this card uses. loggedSetsMap[id]
+  // only reaches the highest row LOGGED so far (logSet pads it to the index it logs), so
+  // its length is not the row count; and deleteSet() leaves gaps in the rendered indices.
+  // Take one past the highest index rendered on the card (or past the map, if longer).
+  const rendered = [...sl.querySelectorAll('.set-row')]
+    .map(el => parseInt(el.id.slice(`sr-${id}-`.length), 10)).filter(Number.isFinite);
+  const i = Math.max(loggedSetsMap[id]?.length || 0, rendered.length ? Math.max(...rendered) + 1 : 0);
   if (!loggedSetsMap[id]) loggedSetsMap[id] = [];
-  loggedSetsMap[id].push(false);
+  while (loggedSetsMap[id].length <= i) loggedSetsMap[id].push(false);
   const lastW = document.getElementById(`${id}-w${i-1}`)?.value || w;
   const lastR = document.getElementById(`${id}-r${i-1}`)?.value || r;
   const div = document.createElement('div');
