@@ -18,7 +18,12 @@
  *   [B4] log every row but the last, delete the last (unlogged) row: the card shows
  *        complete, since every remaining row is logged.
  *   [B5] log the first row only of a fresh card: the card is NOT complete.
- * NOT covered: bodyweight/timed rows and the one-off day (same functions, other markup).
+ *   [B6] a one-off card: delete the middle row, log the rest -> complete; [B6b] log only
+ *        the first one-off row -> not complete.
+ *   [B7] a bodyweight and a timed weekly card: delete the middle row, log the rest -> complete.
+ * NOT covered here: B1-B5's other sequences on one-off, bodyweight and timed cards. The
+ * attempt-2 independent verifier's own probes ran those (every one-off focus) by hand;
+ * attempt 1's probe is what found the one-off completion defect that [B6] now guards.
  *
  * Drives the real app in Chromium with the Supabase SDK served as a stub (no network).
  * Exit 0 = all pass, 1 = any failure.
@@ -85,6 +90,30 @@ const HELPERS = () => {
       return rows.length >= 3 && [...rows].every(r => r.dataset.unit === 'reps');
     });
     return card ? card.id.slice(3) : null;
+  };
+  // First card on the weekly tracker whose rows are all of `unit` and number >= 3.
+  window.__byUnit = (unit) => {
+    __fresh();
+    const c = [...document.querySelectorAll('.ex-card')].find(c => {
+      const rows = c.querySelectorAll('.set-row');
+      return rows.length >= 3 && [...rows].every(r => r.dataset.unit === unit);
+    });
+    return c ? c.id.slice(3) : null;
+  };
+  // First card of a freshly rendered one-off day with >= 3 rows.
+  window.__oneoff = () => {
+    __fresh();
+    renderOneOff(ONEOFF_FOCUSES[0]);
+    const c = [...document.querySelectorAll('#oneoffDay .ex-card')]
+      .find(c => c.querySelectorAll('.set-row').length >= 3);
+    return c ? c.id.slice(3) : null;
+  };
+  // Delete the middle row, then log every remaining row; report completion.
+  window.__delMidThenLogRest = (id) => {
+    if (!id) return { id };
+    __tapDel(__rows(id)[1]);
+    __rows(id).forEach(r => { if (!__logged(r)) __tapLog(r); });
+    return { id, rows: __rows(id).length, allRowsLogged: __rows(id).every(__logged), complete: __complete(id) };
   };
   window.__rows = (id) => [...document.querySelectorAll(`#sl-${id} .set-row`)];
   window.__tapLog = (row) => row.querySelector('.set-btn').click();
@@ -160,6 +189,26 @@ const HELPERS = () => {
     });
     check('[B5] logging only the first row of a multi-row card does not mark it complete',
       b5.id && b5.rows >= 3 && b5.complete === false, JSON.stringify(b5));
+
+    // [B6] one-off day: logSet() returns early for 'oneoff-' ids, so completion must be
+    // refreshed on that path too (verifier attempt 1 found it was not).
+    const b6 = await page.evaluate(() => __delMidThenLogRest(__oneoff()));
+    check('[B6] one-off card: delete the middle row, log the rest: the card shows complete',
+      b6.id && b6.id.startsWith('oneoff-') && b6.allRowsLogged && b6.complete, JSON.stringify(b6));
+    const b6b = await page.evaluate(() => {
+      const id = __oneoff(); if (!id) return { id };
+      __tapLog(__rows(id)[0]);
+      return { id, complete: __complete(id) };
+    });
+    check('[B6b] one-off card: logging only the first row does not mark it complete',
+      b6b.id && b6b.complete === false, JSON.stringify(b6b));
+
+    // [B7] bodyweight and timed rows: same shared functions, other row markup.
+    for (const unit of ['bw', 'sec']) {
+      const r = await page.evaluate((u) => __delMidThenLogRest(__byUnit(u)), unit);
+      check(`[B7-${unit}] ${unit} card: delete the middle row, log the rest: the card shows complete`,
+        r.id && r.allRowsLogged && r.complete, JSON.stringify(r));
+    }
   } catch (e) {
     check(`harness ran without throwing (${e.message.slice(0, 160)})`, false);
   } finally {

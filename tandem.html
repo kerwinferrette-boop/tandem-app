@@ -6480,7 +6480,14 @@ function logSet(id, i) {
     // and a one-off set has nothing to do with that day. sessionSetsMap[id] above
     // already tracked this set; finishOneOff() batch-writes it under its own
     // session_type='oneoff' row when the user taps Finish.
-    if (id.startsWith('oneoff-')) return;
+    if (id.startsWith('oneoff-')) {
+      // BUG-302: refresh this one-off card's completion here, since this early return skips
+      // the shared tail below. updateProgress() only repaints the program-day bar
+      // (wv-<currentDay>); the one-off view has none, so for the user it is a no-op here.
+      checkExComplete(id);
+      updateProgress();
+      return;
+    }
 
     // Fire-and-forget real-time set sync to Supabase
     if (currentUser) {
