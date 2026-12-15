@@ -6627,17 +6627,23 @@ function addSet(id, w, r, unit) {
     const delBtn = newRow.querySelector('.set-del');
     if (delBtn) delBtn.style.display = 'inline';
   }
+  checkExComplete(id);   // BUG-302: an added, unlogged row means the card is not complete
+  updateProgress();
 }
 
 function deleteSet(id, i, btn) {
   const row = btn.closest('.set-row');
   if (!row) return;
   row.remove();
-  if (loggedSetsMap[id]) loggedSetsMap[id].splice(i, 1);
+  // BUG-302: slots are keyed by the row's DOM index, as logSet/forgetLoggedSet/
+  // deleteCloudSetRow are. Clear this row's slot; never splice, which shifted every later
+  // row's logged state onto its neighbour.
+  if (loggedSetsMap[id]) loggedSetsMap[id][i] = false;
   forgetLoggedSet(id, i);   // same rule as logSet()'s un-log branch — one home
   // BUG-16 Part A: same orphan-row fix as the un-log branch of logSet() —
   // removing a set locally must also delete the Supabase row it was synced to.
   deleteCloudSetRow(id, i);
+  checkExComplete(id);   // BUG-302: the deleted row may have been the only unlogged one
   updateProgress();
   // BUG-206/298: the cap notice names the card's heaviest weight; the row just removed may
   // have been it.
@@ -6647,7 +6653,12 @@ function deleteSet(id, i, btn) {
 function checkExComplete(id) {
   const card = document.getElementById('ec-' + id);
   if (!card) return;
-  const allDone = loggedSetsMap[id]?.every(Boolean) && loggedSetsMap[id]?.length > 0;
+  // BUG-302: complete when every row ON THE CARD is logged, read by each row's own DOM
+  // index. The map can hold slots for deleted rows, and is shorter than the card until
+  // its last row is logged, so every(Boolean) over the map answered a different question.
+  const rows = [...document.querySelectorAll(`#sl-${id} .set-row`)];
+  const allDone = rows.length > 0 && rows.every(r =>
+    loggedSetsMap[id]?.[parseInt(r.id.slice(`sr-${id}-`.length), 10)] === true);
   card.classList.toggle('completed', allDone);
   const chk = card.querySelector('.ex-check');
   if (chk) chk.textContent = allDone ? '✓' : '';
