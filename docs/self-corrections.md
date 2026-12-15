@@ -2819,3 +2819,27 @@ on app code.
 That is what caught it here. It costs a full gate run, though, and a broken string inside a script that
 verify only spawns would show up as that one check failing, mislabelled as a test failure. Running
 `node --check` first is judgment, not mechanically enforced.
+
+## SC-92 — I listed the functions that mutate a card, and missed the early return inside one of them (2026-12-15)
+
+**What happened (scheduled Builder, BUG-302).** I made card completion count the rows on the card and
+recomputed it from every function that adds, removes or logs a row: `addSet`, `deleteSet` and `logSet`'s
+shared tail. My gate [B1-B5] and every gate run were green, and a 3/3 pre-ship council found no defect.
+The independent verifier found that `logSet()` returns early for `oneoff-` ids, above that shared tail,
+so a one-off card never recomputed completion after a log: 4 of 8 one-off scenarios failed. The gate's
+own header listed the one-off day as "NOT covered", so it could not see it. Nothing reached main: the
+first attempt sat on the session branch only, and attempt 2 added the recompute inside the early-return
+branch plus gate cases [B6] (one-off) and [B7] (bodyweight, timed), with [B6] proven red by that piece alone.
+
+**The mechanism.** SC-90 says list every function that mutates the card. I listed the functions, and
+treated "logSet calls checkExComplete" as true for every caller of logSet. It is true only for the
+paths that reach the line. A function with an early return is two paths, and an axis value my gate
+named as "not covered" was exactly the one that took the other path.
+
+> **THE RULE — SC-92.** When a fix relies on an existing call inside a function ("X already
+> recomputes it"), read that function for every `return` above the call and name, for each, which
+> inputs take it. Any axis value the gate lists as "NOT covered" is checked against those returns
+> before the claim is written; if one of them takes an early return, it gets a gate case.
+
+**Enforced by:** for BUG-302, `scripts/set-delete-state-smoke.mjs` [B6] (red with only the one-off
+recompute removed). The general rule: judgment — not mechanically checkable.
