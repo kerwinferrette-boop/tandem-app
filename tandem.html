@@ -5896,6 +5896,10 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
       // ex.name and therefore see the substitute automatically.
       const _phEx = (phase.subs && phase.subs[_ex.id]) ? {..._ex, ...phase.subs[_ex.id]} : _ex;
       const ex = resolveUserSwap(_phEx);
+      // BUG-303: this card's rows are about to be drawn UNLOGGED (setRowHTML takes no logged
+      // flag), so drop any logged state held for it — the map must match the rows on screen.
+      // Per card, never the whole map: a one-off render must not wipe live weekly ticks.
+      delete loggedSetsMap[ex.id];
       // LOG 3-way input model: 'sec' = timed hold (seconds only, weight locked),
       // 'bw' = bodyweight/band reps (weight blank w/ BW placeholder — still typeable
       // for weighted pull-ups/dips), 'reps' = standard weight × reps.
