@@ -2843,3 +2843,31 @@ named as "not covered" was exactly the one that took the other path.
 
 **Enforced by:** for BUG-302, `scripts/set-delete-state-smoke.mjs` [B6] (red with only the one-off
 recompute removed). The general rule: judgment — not mechanically checkable.
+
+## SC-93 — I cleared one of four parallel per-card stores and asserted only the one I cleared (2026-12-16)
+
+**What happened (scheduled Builder, BUG-303).** The row's prompt said to delete `loggedSetsMap[ex.id]` in
+`buildDayHTML()` so held tick state matches freshly drawn (unlogged) rows. I built it, proved my guard
+[R1]-[R6] red-then-green with two mutations, and started the ship gates. Two of three pre-ship advisors
+returned HOLD, and I measured their claim myself: after an ordinary `showView('dashboard')` ->
+`showView('tracker')` and one re-tick, `sessionSetsMap['day1-c0']` held `[1,2,3,4,1]` on the fixed tree.
+Set 1 was counted twice in the volume Finish saves. The unmodified tree held `[2,3,4,1]`: a confusing
+first tap, but correct data. Nothing reached main. The fix and the guard (now with [R7], red on the fix)
+sit on `claude/keen-lovelace-abb7b3`, and the row is parked for Kerwin.
+
+**The mechanism.** `loggedSetsMap`, `sessionSetsMap`, `cloudSetRowIds` and `pendingSetInserts` are four
+stores keyed by the same card id. The stale-true slot was what kept the other three consistent, because
+it routed the first tap through the un-log branch. I treated "make the tick store match the screen" as
+the goal, and wrote every assertion against the tick store, including [R5], which went green on exactly
+the sequence that duplicates the data. The scope-lock named the sibling stores as forbidden to EDIT; I
+read that as permission not to MEASURE them.
+
+> **THE RULE — SC-93.** Before changing (clearing, resetting, re-keying) any store that has sibling
+> stores keyed by the same id, list every sibling and assert each one's state after the real follow-up
+> user action (re-tap, navigate, Finish). Do this even when the scope-lock forbids editing the siblings.
+> "Out of scope to edit" never means "out of scope to measure". If a sibling breaks and the scope-lock
+> forbids the repair, the fix does not ship: park it.
+
+**Enforced by:** for BUG-303, `scripts/bug303-logged-state-render-smoke.mjs` [R7] (red on the
+clear-the-map fix, green on the pre-fix file). The general rule is judgment and is not mechanically
+checkable.
