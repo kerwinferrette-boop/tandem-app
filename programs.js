@@ -317,20 +317,20 @@ const PHASES = {
        // Evidence-informed pressing progression (Fonseca et al. 2014 JSCR — exercise variation > load variation for balanced hypertrophy).
        // Foundation: DB Bench (stabilisers, bilateral parity). Build: Incline DB (adds upper-pec angle, same implement — ~86% of flat DB strength).
        'tr-dbench': {id:'tr-incdb',  name:'Incline DB Press', badge:'compound',
-         why:'The 30–45° incline angles the press toward the upper (clavicular) chest. DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle. Fonseca et al. 2014 — varied exercises produce greater balanced hypertrophy than repeating the same movement.',
+         why:'The 30–45° incline angles the press toward the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle. Fonseca et al. 2014 — varied exercises produce greater balanced hypertrophy than repeating the same movement.',
          cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — slight arc, not straight up']},
        'trf-bench': {id:'trf-incdb', name:'Incline DB Press', badge:'compound',
-         why:'The 30–45° incline angles the press toward the upper (clavicular) chest. DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle.',
+         why:'The 30–45° incline angles the press toward the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle.',
          cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — slight arc, not straight up']}
      }},
     {name:'Recomp Power',         intent:'Heaviest phase. Body composition changes become visually apparent. 8-rep floor maintained throughout.',                           weeks:[7,9],  reps:'9·8·8',    restComp:120, restAcc:75,  pctComp:5,
      subs:{
        // Power phase: moves from DB to barbell (higher absolute load ceiling). Keeps 30° angle — same upper-pec stimulus, adds barbell strength capacity.
        'tr-dbench': {id:'tr-libar',  name:'Low Incline Barbell Press', badge:'compound',
-         why:'Barbell load ceiling for the power phase. 30° incline is the mechanically safest pressing angle for the shoulder joint. Same vector as the Incline DB from Build, now with barbell to allow heavier absolute loading needed for the power phase.',
+         why:'Barbell load ceiling for the power phase. Same vector as the Incline DB from Build, now with barbell to allow heavier absolute loading needed for the power phase.',
          cues:['Retract scapula into the bench','Lower bar to mid-chest','Drive through heels to the floor','Full lockout at top']},
        'trf-bench': {id:'trf-libar', name:'Low Incline Barbell Press', badge:'compound',
-         why:'Barbell load ceiling for the power phase. 30° incline is the mechanically safest pressing angle for the shoulder joint. Same vector as the Incline DB from Build, now with barbell to allow heavier absolute loading needed for the power phase.',
+         why:'Barbell load ceiling for the power phase. Same vector as the Incline DB from Build, now with barbell to allow heavier absolute loading needed for the power phase.',
          cues:['Retract scapula into the bench','Lower bar to mid-chest','Drive through heels to the floor','Full lockout at top']}
      }},
     {name:'Recomp Peak',          intent:'The results phase. Scale may barely move but the mirror tells the real story. Load is at its peak — 8 reps all week.',           weeks:[10,12],reps:'8·8·8',    restComp:120, restAcc:75,  pctComp:3,
@@ -474,13 +474,13 @@ const EXERCISE_BANK = {
     name:'Incline DB Press', videoId:null,
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt','tricep']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:0.86,
-    why:'The 30–45° incline angles the press toward the upper (clavicular) chest. DB variation adds a deeper bottom-position stretch versus barbell, increasing time under tension through full ROM. Evidence-informed progression from flat DB — same implement, adds upper-pec angle.',
+    why:'The 30–45° incline angles the press toward the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). DB variation adds a deeper bottom-position stretch versus barbell, increasing time under tension through full ROM. Evidence-informed progression from flat DB — same implement, adds upper-pec angle.',
     cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — a slight arc, not straight up']},
   'low-incline-barbell-press':{
     name:'Low Incline Barbell Press', videoId:'DbFgADa2PL8',
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt','tricep']},
     emphasis:['chest','push','upper_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:0.93,
-    why:'30° keeps the bar path over the clavicular pec fibers while keeping the subacromial space open, avoiding the front-delt takeover that starts past ~45°.',
+    why:'In a five-angle EMG study, upper-chest activity was highest at about 30°, while from 45° up the front delts were the most active muscle and upper-chest activity was clearly lower by 60° (Rodríguez-Ridao et al. 2020, PMC7579505). The 30° peak was not clearly above a flat or 15° bench, so treat 30° as a sensible top end before the front delts take over, not a proven upgrade over flat.',
     cues:['Retract scapula','Lower to mid-chest','Drive through heels','Full lockout at top']},
   'high-incline-barbell-press':{
     name:'High Incline Barbell Press', videoId:null,
@@ -4660,7 +4660,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'bm-bench', name:'Low Incline Barbell Press', badge:'compound', sets:4, w:140, r:10, rest:120, compound:true,
-               why:'30° incline suits taller lifters well. Keeps chest as primary driver through full ROM. A shoulder-friendly pressing angle.',
+               why:'A 30° incline is a sensible top end for chest pressing: from about 45° up the front delts become the most active muscle (Rodríguez-Ridao et al. 2020, PMC7579505).',
                warning:svgIcon('alert')+' GRIP: Bar across the base of fingers — diagonal, low pinky side. Use wrist wraps. Switch to DB if palm pain fires.',
                cues:['Scapulae retracted and depressed before unracking.','Bar path diagonal: touches nipple line, drives to above collarbone.','3-second eccentric every rep — the negative builds more than the concentric.','Drive feet into the floor. Leg drive transfers through the chain.']},
               {id:'bm-press', name:'Arnold Press', badge:'compound', sets:3, w:40, r:10, rest:120, compound:true,
