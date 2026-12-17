@@ -2843,3 +2843,33 @@ named as "not covered" was exactly the one that took the other path.
 
 **Enforced by:** for BUG-302, `scripts/set-delete-state-smoke.mjs` [B6] (red with only the one-off
 recompute removed). The general rule: judgment — not mechanically checkable.
+
+## SC-94 — I wrote a guard's coverage list from the row's spec words, and baselined my mutations on a stand-in for the fix (2026-12-17)
+
+(Numbered SC-94 because SC-93 exists on the parked branch `claude/keen-lovelace-abb7b3`, not yet on main.)
+
+**What happened (scheduled Builder, BUG-299).** I built `scripts/incline-press-angle-why-smoke.mjs` from
+the row's guard spec and wrote its header from that spec. The header said the guard was "fail closed",
+walked "any quote style", and matched "°, º, deg or degrees". Verifier round 1 ran one probe per claim.
+"45-degree", "upper pectoralis" and a quoted `"why":` key all passed with the defect present, and [a] fails
+open on any wording outside its vocabulary. Round 2 found smaller misses of the same kind ("sub-acromial",
+"inclined", a PMC-ID superstring). That spent the two-attempt cap, so the guard is parked on a branch
+(SC-88), and only the copy shipped (f4fa290). Separately, my first mutation run used a hand-written
+stand-in for the fix instead of the real fixed file. The stand-in added the word "bench" to one string,
+which made that string a claim, so every probe's result was confounded. I caught it from the output and
+re-ran on the real file. Nothing false reached main.
+
+**The mechanism.** (1) A header's coverage list is a set of claims about a regex. I copied the list from
+the spec, which says what the guard SHOULD match, and never ran one input per listed form to see what it
+DOES match. This is SC-86/SC-87 again, aimed at the coverage list instead of a single assertion. (2) A
+mutation baseline that is not the real artifact can change the very classification the guard makes.
+
+> **THE RULE — SC-94.** (a) Before committing a guard, run one probe per form its header claims to cover
+> (each spelling, quote style and symbol it lists) plus one neighbour of each (hyphenated, plural,
+> inflected, quoted key). Any probe that passes with the defect present goes into the header as a
+> KNOWN LIMIT before the commit, never after a verifier finds it. Never write "fail closed" for a
+> vocabulary match. (b) Mutations run on copies of the REAL fixed file, never on a hand-made stand-in
+> for the fix.
+
+**Enforced by:** judgment, not mechanically checkable. The verifier brief's "try other values on the
+same axis" line is what caught (a). Keep it in every guard brief.
