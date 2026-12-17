@@ -7,27 +7,38 @@
 //   - Rodríguez-Ridao D, et al. (2020). Effect of Five Bench Inclinations on the EMG Activity of the
 //     Pectoralis Major, Anterior Deltoid, and Triceps Brachii during the Bench Press. IJERPH
 //     17(19):7339. PMC7579505. 30 trained adults, barbell bench at 0/15/30/45/60 deg, 60% 1RM.
-//     Upper-pec activity peaked at 30 deg but was not significantly above 0 or 15 deg; the front
-//     delt was the most active muscle at 45 and 60 deg.
+//     Upper-pec activity peaked at 30 deg; it was not significantly above 0 or 15 deg, not lower at
+//     45 deg, and significantly lower only at 60 deg. The front delt was the most active muscle at
+//     45 and 60 deg.
 //   - Chaves SFN, et al. (2020). Effects of Horizontal and Incline Bench Press on Neuromuscular
 //     Adaptations in Untrained Young Men. Int J Exerc Sci 13(6):859-872. PMC7449336. 8 weeks, 44 deg
 //     incline vs flat: the incline group grew the uppermost chest site (2nd intercostal) more.
 // Neither source tested shoulder-joint safety, so no why string may claim it from them.
 //
-// Assertions (fail closed):
-//   [a] every incline-angle claim in a `why:` literal carries PMC7579505 or PMC7449336 on its own
-//       string. A why is an incline-angle claim when it has ALL of: an angle in degrees
-//       (°, º, deg or degrees; a number or a range), "incline" or "bench", and one of
-//       clavicular / upper pec|chest|portion / delt(s) / deltoid / shoulder(s) — and it does not
-//       mention a pulldown, pull-up or row.
-//   [b] no why string mentions "subacromial" (an uncited joint-space claim).
+// Assertions:
+//   [a] every incline-angle claim in a why literal carries PMC7579505 or PMC7449336 on its own
+//       string. A why is an incline-angle claim when it has ALL of: an angle in degrees (a number
+//       or a range followed by °, º, deg, degree(s), including the hyphenated "45-degree"),
+//       "incline" or "bench", and one of clavicular / upper pec|chest|portion|pectoral(is) /
+//       upper fibres|fibers / delt(s) / deltoid / shoulder(s) — and it does not mention a
+//       pulldown, pull-up or row. [a] is a VOCABULARY match: wording outside those lists is not
+//       recognised as a claim and passes (it fails open, not closed).
+//   [b] no why string mentions "subacromial". This is the ONLY joint-safety check: other uncited
+//       safety wording ("safest angle", "shoulder-friendly", "impingement-free", "joint-friendly")
+//       is NOT checked, in a cited or an uncited why.
 //   [c] the walk sees at least 6 incline-angle claims (the incline-db-press, low- and high-incline
-//       bank entries, tr-incdb, trf-incdb, bm-bench). Fewer means the walk went blind: FAIL.
+//       bank entries, tr-incdb, trf-incdb, bm-bench). This is the one fail-closed check: fewer
+//       means the walk went blind. It is a floor, so a claim that drops out of [a]'s vocabulary is
+//       caught only while no other cited claim is added to keep the count at 6.
 //
-// KNOWN LIMITS: [a] proves a citation is PRESENT, not that the sentence agrees with it. A why built
-// by concatenation or a variable is invisible. An angle written in words ("thirty degrees") is
-// missed. A press why that also names a pulldown, pull-up or row is skipped: the skip exists because
-// the inclined-torso lat pulldown cites its own source (PMC12452428).
+// KNOWN LIMITS: [a] proves a citation is PRESENT, not that the sentence agrees with it, so a new
+// claim appended to an already-cited why passes. Only `why:` and quoted `"why":` / `'why':` keys
+// followed by one string literal are walked: a why built by concatenation, a template
+// interpolation or a variable is invisible, and cues and every other field are not scanned. A
+// claim with no "incline" or "bench" word (e.g. "30° keeps the bar over the clavicular fibres") is
+// not a claim to [a]. An angle written in words ("thirty degrees") is missed. A press why that also
+// names a pulldown, pull-up or row is skipped: the skip exists because the inclined-torso lat
+// pulldown cites its own source (PMC12452428).
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -36,10 +47,10 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(process.env.INCLINE_WHY_SRC || join(root, 'programs.js'), 'utf8');
 
-// Walk every `why:` followed by a quoted literal, any quote style, escapes honoured.
+// Walk every why key (bare or quoted) followed by a string literal in ', " or `, escapes honoured.
 function whyLiterals(text) {
   const out = [];
-  const re = /\bwhy\s*:\s*(['"`])/g;
+  const re = /(?:\bwhy|["']why["'])\s*:\s*(['"`])/g;
   let m;
   while ((m = re.exec(text))) {
     const q = m[1];
@@ -58,9 +69,9 @@ function whyLiterals(text) {
 }
 function lineOf(text, idx) { return text.slice(0, idx).split('\n').length; }
 
-const ANGLE   = /\d+\s*(?:[–-]\s*\d+\s*)?(?:°|º|\bdeg\b|\bdegrees?\b)/i;
+const ANGLE   = /\d+\s*(?:[–-]\s*\d+\s*)?(?:°|º|[-\s]*deg(?:ree)?s?\b)/i;
 const INCLINE = /\b(?:incline|bench)\b/i;
-const TARGET  = /\bclavicular\b|\bupper[\s-]+(?:pecs?|chest|portion)\b|\bdelts?\b|\bdeltoids?\b|\bshoulders?\b/i;
+const TARGET  = /\bclavicular\b|\bupper[\s-]+(?:pecs?|chest|portion|pectoral(?:is)?|fib(?:re|er)s)\b|\bpec(?:toralis)?(?:\s+major)?\s+upper\b|\bdelts?\b|\bdeltoids?\b|\bshoulders?\b/i;
 const SKIP    = /\bpull[\s-]?downs?\b|\bpull[\s-]?ups?\b|\brows?\b/i;
 const CITE    = /PMC7579505|PMC7449336/;
 

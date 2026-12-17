@@ -1949,6 +1949,9 @@ const MOVEMENT_FAMILIES = {
   // PMC7579505 / DOI 10.3390/ijerph17197339) but it could not be READ from here — MDPI 403,
   // PMC reCAPTCHA — and its abstract indicates it tested 0-60 degrees, inclines only, so it may not
   // address decline at all. Citing it would be citing a paper nobody here opened.
+  // LATER (BUG-299, 2026-12-17): the 2026-12-13 weekly science run did read it on PMC, with an
+  // independent re-read, and the incline why strings now cite it. It tested inclines only (0-60 deg),
+  // so it still says nothing about flat vs decline: this default stays ENGINEERING_DEFAULT.
   // THE CITATION IS KERWIN'S RULING, 2026-11-06, answering which press should be primary:
   // "Flat as main press". That is product direction, which CLAUDE.md reserves to him, so it is a
   // sufficient basis for a default — and an insufficient basis for a SCIENCE claim, which is why
@@ -3156,6 +3159,9 @@ function buildDynamicProgram(goal, days, weeks, sex, tier, emphasis, injuries, m
         // source (Rodriguez-Ridao et al. 2020, IJERPH, PMID 33049982 / PMC7579505 / DOI
         // 10.3390/ijerph17197339) that could NOT be read from here (MDPI 403, PMC reCAPTCHA) and whose
         // abstract indicates 0-60 degrees, inclines only, so it may not address decline at all.
+        // LATER (BUG-299, 2026-12-17): the 2026-12-13 weekly science run did read it on PMC, with an
+        // independent re-read, and the incline why strings cite it. It tested inclines only, so the
+        // flat-vs-decline posture below is unchanged.
         // THE CITATION IS KERWIN'S RULING of 2026-11-06, "Flat as main press" — product direction,
         // which CLAUDE.md reserves to him. Sufficient for a default; insufficient for a science claim.
         // Same posture as D30's ENGINEERING_DEFAULT.
