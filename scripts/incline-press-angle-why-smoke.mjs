@@ -20,25 +20,35 @@
 //       string. A why is an incline-angle claim when it has ALL of: an angle in degrees (a number
 //       or a range followed by °, º, deg, degree(s), including the hyphenated "45-degree"),
 //       "incline" or "bench", and one of clavicular / upper pec|chest|portion|pectoral(is) /
-//       upper fibres|fibers / delt(s) / deltoid / shoulder(s) — and it does not mention a
+//       upper fibres|fibers / pec (major) upper / delt(s) / deltoid / shoulder(s) — and it does not mention a
 //       pulldown, pull-up or row. [a] is a VOCABULARY match: wording outside those lists is not
 //       recognised as a claim and passes (it fails open, not closed).
 //   [b] no why string mentions "subacromial". This is the ONLY joint-safety check: other uncited
 //       safety wording ("safest angle", "shoulder-friendly", "impingement-free", "joint-friendly")
 //       is NOT checked, in a cited or an uncited why.
 //   [c] the walk sees at least 6 incline-angle claims (the incline-db-press, low- and high-incline
-//       bank entries, tr-incdb, trf-incdb, bm-bench). This is the one fail-closed check: fewer
-//       means the walk went blind. It is a floor, so a claim that drops out of [a]'s vocabulary is
-//       caught only while no other cited claim is added to keep the count at 6.
+//       bank entries, tr-incdb, trf-incdb, bm-bench). Fewer means the walk went blind: FAIL. It is a
+//       floor, so a claim that drops out of [a]'s vocabulary is caught only while no other cited
+//       claim is added to keep the count at 6.
+//   [walk] an unterminated why literal FAILS. [c] and [walk] are the two fail-closed checks.
 //
 // KNOWN LIMITS: [a] proves a citation is PRESENT, not that the sentence agrees with it, so a new
 // claim appended to an already-cited why passes. Only `why:` and quoted `"why":` / `'why':` keys
-// followed by one string literal are walked: a why built by concatenation, a template
-// interpolation or a variable is invisible, and cues and every other field are not scanned. A
+// followed by one string literal are walked: a why built by concatenation or held in a variable is
+// invisible, and in a backtick literal a word inside ${...} is not seen (the rest of the literal
+// is). Cues and every other field are not scanned. A
 // claim with no "incline" or "bench" word (e.g. "30° keeps the bar over the clavicular fibres") is
 // not a claim to [a]. An angle written in words ("thirty degrees") is missed. A press why that also
 // names a pulldown, pull-up or row is skipped: the skip exists because the inclined-torso lat
 // pulldown cites its own source (PMC12452428).
+// FURTHER MISSES found by the 2026-12-17 independent verifier (attempt 2) and NOT closed, per
+// SC-88 (no third round of regex on a text guard): the citation match has no word boundary, so a
+// superstring such as "PMC75795059" passes [a]; [b] misses the hyphenated "sub-acromial"; the
+// "incline"/"bench" word must be exact, so "inclined", "inclines" and "benches" do not count;
+// "upper pectorals" (plural) and other wordings outside the target list are not targets; and
+// lookalike symbols ("˚" U+02DA, a non-breaking hyphen) are not angle marks. As of 2026-12-17 no
+// why string in programs.js escapes [a] or [b] through any of these (grep: the only "inclined" hits
+// are a comment, a slug and a pulldown variant list; none of the other spellings appears).
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
