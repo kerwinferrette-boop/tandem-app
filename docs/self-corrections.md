@@ -2873,3 +2873,28 @@ mutation baseline that is not the real artifact can change the very classificati
 
 **Enforced by:** judgment, not mechanically checkable. The verifier brief's "try other values on the
 same axis" line is what caught (a). Keep it in every guard brief.
+
+## SC-95 — I swept a claim class with my own spellings and called it closed; round 1's verifier found two members by meaning (2026-12-18)
+
+**What happened (scheduled Builder, BUG-304).** I narrowed the row's "uncited joint-safety claim" class to
+shoulder/joint-friendly wording and swept it with a regex built from the words the row quoted (friendly,
+impingement, shoulder safety, reduces risk). The sweep printed 0 in-scope hits and I sent the change to the
+verifier. Round 1 FAILED it: two static lat-pulldown whys said "reduces rotator cuff strain", the same uncited
+shoulder-safety claim as the `fb-pull` line I had fixed, and my `reduces? (the )?risk` alternative could not
+match "strain". The council separately found the Alternating Incline DB Press why still made the row's
+upper-chest claim uncited. Both were fixed in attempt 2 before anything was committed; round 2 PASSED. Nothing
+false reached main. In attempt 2 a further copy edit (EZ-Bar Curl) changed the program-snapshot hash for 300
+combos; I measured that as copy leaking through the snapshot's `shouldersArmsDay` side output (BUG-306),
+dropped that one edit to keep the row's byte-identical-snapshot requirement, and moved the line to BUG-305.
+
+**The mechanism.** SC-86 aimed at a SWEEP instead of a guard: a class defined by meaning ("this exercise or grip
+is easier on a joint") was enumerated by vocabulary, so a synonym was invisible, and a zero-hit grep read as
+"class closed".
+
+> **THE RULE — SC-95.** Before writing that a claim class is cleared, sweep it twice: once with the row's own
+> words, once by meaning (synonyms of the claim's verb and object: strain, stress, sparing, easier on, kinder,
+> protect, pain-free, the anatomical names involved). List each hit as fixed, deferred-and-named on a row, or
+> not a claim. A zero from the first sweep alone is never reported.
+
+**Enforced by:** judgment — not mechanically checkable. The verifier brief's "search by MEANING, not the
+author's words" line is what caught it; keep it in every brief for a copy-class fix.
