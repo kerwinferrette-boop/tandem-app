@@ -317,10 +317,10 @@ const PHASES = {
        // Evidence-informed pressing progression (Fonseca et al. 2014 JSCR — exercise variation > load variation for balanced hypertrophy).
        // Foundation: DB Bench (stabilisers, bilateral parity). Build: Incline DB (adds upper-pec angle, same implement — ~86% of flat DB strength).
        'tr-dbench': {id:'tr-incdb',  name:'Incline DB Press', badge:'compound',
-         why:'The 30–45° incline angles the press toward the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle. Fonseca et al. 2014 — varied exercises produce greater balanced hypertrophy than repeating the same movement.',
+         why:'An incline press biases the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). Set the bench to about 30°: in a five-angle EMG study upper-chest activity was highest at about 30°, and from 45° up the front delts were the most active muscle; the 30° peak was not clearly above a flat bench (Rodríguez-Ridao et al. 2020, PMC7579505). DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle. Fonseca et al. 2014 — varied exercises produce greater balanced hypertrophy than repeating the same movement.',
          cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — slight arc, not straight up']},
        'trf-bench': {id:'trf-incdb', name:'Incline DB Press', badge:'compound',
-         why:'The 30–45° incline angles the press toward the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle.',
+         why:'An incline press biases the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). Set the bench to about 30°: in a five-angle EMG study upper-chest activity was highest at about 30°, and from 45° up the front delts were the most active muscle; the 30° peak was not clearly above a flat bench (Rodríguez-Ridao et al. 2020, PMC7579505). DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle.',
          cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — slight arc, not straight up']}
      }},
     {name:'Recomp Power',         intent:'Heaviest phase. Body composition changes become visually apparent. 8-rep floor maintained throughout.',                           weeks:[7,9],  reps:'9·8·8',    restComp:120, restAcc:75,  pctComp:5,
@@ -474,7 +474,7 @@ const EXERCISE_BANK = {
     name:'Incline DB Press', videoId:null,
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt','tricep']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:0.86,
-    why:'The 30–45° incline angles the press toward the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). DB variation adds a deeper bottom-position stretch versus barbell, increasing time under tension through full ROM. Evidence-informed progression from flat DB — same implement, adds upper-pec angle.',
+    why:'An incline press biases the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). Set the bench to about 30°: in a five-angle EMG study upper-chest activity was highest at about 30°, and from 45° up the front delts were the most active muscle; the 30° peak was not clearly above a flat bench (Rodríguez-Ridao et al. 2020, PMC7579505). DB variation adds a deeper bottom-position stretch versus barbell, increasing time under tension through full ROM. Evidence-informed progression from flat DB — same implement, adds upper-pec angle.',
     cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — a slight arc, not straight up']},
   'low-incline-barbell-press':{
     name:'Low Incline Barbell Press', videoId:'DbFgADa2PL8',
@@ -558,7 +558,7 @@ const EXERCISE_BANK = {
     name:'Incline DB Fly', videoId:null,
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'isolation', oneRmFactor:null,
-    why:'Isolates the clavicular (upper) pec in a deep stretched position — the incline angle plus the fly path loads the upper fibres where hypertrophy signalling is strongest. The chest isolation for upper-pec bias when only dumbbells are available.',
+    why:'A deep-stretch fly on a 30° bench for upper-chest emphasis when only dumbbells are available. The 30° setting follows the bench-press EMG finding that upper-chest activity was highest at about 30° (Rodríguez-Ridao et al. 2020, PMC7579505); no study here measured the fly itself.',
     cues:['Set the bench to 30°, dumbbells above the upper chest, palms facing','Hold a soft, fixed elbow bend — open at the shoulder, not the elbow','Lower until a deep upper-pec stretch, upper arms near parallel to the floor','Squeeze back up along the same arc; do not press']},
   'alternating-db-bench-press':{
     name:'Alternating DB Bench Press', videoId:null,
@@ -570,19 +570,19 @@ const EXERCISE_BANK = {
     name:'Alternating Incline DB Press', videoId:null,
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt','tricep','core']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:0.83,
-    why:'The alternating tempo doubles time under tension on the upper pec while the held arm braces isometrically and the core resists rotation — an upper-chest burnout variant. Best programmed after the primary press when the goal is to accumulate fatigue on the clavicular fibres.',
+    why:'An incline press biases the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). Pressing one arm at a time while the other holds braces the held arm isometrically and makes the core resist rotation — a burnout variant, best programmed after the primary press.',
     cues:['Bench at 30°, both dumbbells locked out to start','Press one side at a time; the other holds at full extension','Keep elbows at ~60–70° from the torso, not flared','Alternate slowly and evenly — control both the lift and the hold']},
   'db-floor-press':{
     name:'DB Floor Press', videoId:null,
     muscleGroups:{primary:['pec_major_sternal'],secondary:['tricep','anterior_delt']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:0.82,
-    why:'The floor stops the elbows at roughly 90°, cutting the bottom range that stresses the shoulder — the most shoulder-friendly heavy pressing option and a strong tricep-lockout builder.',
+    why:'The floor stops the elbows at roughly 90°, shortening the bottom of the press — a heavy pressing option with a shorter range and a strong tricep-lockout builder.',
     cues:['Lie on the floor, knees bent, dumbbells over the chest','Lower until the upper arms rest lightly on the floor — do not bounce','Pause briefly, then press back to full lockout','Keep the wrists stacked over the elbows throughout']},
   'cable-chest-press':{
     name:'Cable Chest Press', videoId:null,
     muscleGroups:{primary:['pec_major_sternal'],secondary:['anterior_delt','tricep']},
     emphasis:['chest','push','upper_body'], equipment:'cable', tier:'full_gym', category:'compound', oneRmFactor:0.80,
-    why:'Standing cable pressing holds constant tension through the whole stroke and lets the hands converge at lockout for a hard chest squeeze a barbell cannot match — while the standing position adds an anti-rotation core demand. A joint-friendly press with a peak-contraction advantage.',
+    why:'Standing cable pressing holds constant tension through the whole stroke and lets the hands converge at lockout for a hard chest squeeze a barbell cannot match — while the standing position adds an anti-rotation core demand. A press with a peak-contraction advantage.',
     cues:['Set both pulleys at chest height, staggered stance for balance','Press the handles forward and together to a squeeze at lockout','Keep the torso upright and braced — do not lean into the press','Control the return; keep constant tension, do not let the stack rest']},
   'squeeze-press':{
     name:'Squeeze Press', videoId:null,
@@ -756,13 +756,13 @@ const EXERCISE_BANK = {
     name:'Upright Row', videoId:null,
     muscleGroups:{primary:['lateral_delt','upper_trap'],secondary:['bicep_brachii','posterior_delt']},
     emphasis:['shoulders','upper_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The upright row is one of the few compound shoulder exercises — it loads lateral delt AND upper trap simultaneously. Wide grip (outside shoulder-width) reduces shoulder impingement risk and shifts load toward lateral delt.',
+    why:'The upright row is one of the few compound shoulder exercises — it loads lateral delt AND upper trap simultaneously. Wide grip (outside shoulder-width) shifts load toward lateral delt.',
     cues:['Wide grip: hands just outside shoulder-width','Pull bar up toward chin — elbows lead and rise above wrists','Stop when hands reach lower chest height — no higher','Lower under control; do not drop the bar']},
   'cable-upright-row':{
     name:'Cable Upright Row', videoId:null,
     muscleGroups:{primary:['lateral_delt','upper_trap'],secondary:['bicep_brachii']},
     emphasis:['shoulders','upper_body'], equipment:'cable', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'Cable version of the upright row with constant tension through the full ROM — particularly useful at the bottom of the movement where barbell tension is low. Attach a wide bar or EZ-bar to keep the shoulder-friendly wide grip.',
+    why:'Cable version of the upright row with constant tension through the full ROM — particularly useful at the bottom of the movement where barbell tension is low. Attach a wide bar or EZ-bar for a grip outside shoulder-width.',
     cues:['Set cable at floor level, wide grip bar attachment','Pull up toward chin, elbows lead','Do not pull above lower chest level — protect AC joint','Slow the eccentric; the cable makes it easy to cheat on the way down']},
   'band-lateral-raise':{
     name:'Band Lateral Raise', videoId:null,
@@ -928,7 +928,7 @@ const EXERCISE_BANK = {
     name:'Neutral-Grip Lat Pulldown', videoId:null,
     muscleGroups:{primary:['lat_dorsi'],secondary:['bicep_brachii','rhomboid','posterior_delt']},
     emphasis:['back','pull','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The neutral (palms-facing) grip keeps the shoulder in its strongest, most impingement-free position and biases the lower lat fibres, allowing a longer pull to the sternum. A shoulder-friendly vertical pull for lifters who feel the wide-grip pulldown in the front of the shoulder.',
+    why:'The neutral (palms-facing) grip biases the lower lat fibres, allowing a longer pull to the sternum. A vertical-pull alternative to the wide-grip pulldown.',
     cues:['Neutral parallel handle, slight backward lean','Drive the elbows down and in toward the hip pockets','Pull the handle to the upper chest; squeeze the lats at the bottom','Let the scapula rise under control at the top for a full stretch']},
   'inclined-torso-lat-pulldown':{
     // Exercise Intake row 3dbca37f-935b-8170-bc4f-e22ebf368856 (2026-10-05 ingestion run).
@@ -1205,7 +1205,7 @@ const EXERCISE_BANK = {
     name:'Tricep Dip Machine', videoId:null,
     muscleGroups:{primary:['tricep_lateral','tricep_medial','tricep_long_head'],secondary:['anconeus']},
     emphasis:['triceps','push','upper_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'The seated dip machine loads all three triceps heads through a full pressing range with a fixed, back-supported path — letting a lifter push close to failure safely and progress in small increments. A joint-friendly heavy triceps option late in a session.',
+    why:'The seated dip machine loads all three triceps heads through a full pressing range with a fixed, back-supported path — letting a lifter push close to failure and progress in small increments. A heavy triceps option late in a session.',
     cues:['Sit tall, back against the pad, hands on the handles','Press down to a full elbow lockout — drive through the triceps','Squeeze at the bottom for one count','Return under control to a 90° elbow; do not let the stack slam']},
   'diamond-push-up':{
     name:'Diamond Push-Up', videoId:null,
@@ -4593,7 +4593,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 60 sec', exs:[
               {id:'fb-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:90, r:15, rest:60, compound:true,
-               why:'Lat pulldown at short rest hits the largest upper body muscle and creates significant metabolic demand. Neutral grip for full range and shoulder safety.',
+               why:'Lat pulldown at short rest hits the largest upper body muscle and creates significant metabolic demand. Neutral grip for full range.',
                cues:['Lean 10–15 degrees back. Correct angle.','Lead with elbows — into back pockets.','Full dead hang at top. Earn the stretch.']},
               {id:'fb-row',  name:'Seated Cable Row', badge:'compound', sets:4, w:95, r:15, rest:60, compound:true,
                why:'Wide overhand grip for upper back and rear delt emphasis — the muscles that make you look athletic in a shirt.',
@@ -4745,7 +4745,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'bm-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:110, r:10, rest:120, compound:true,
-               why:'Neutral grip allows fuller ROM, reduces rotator cuff strain, keeps bicep in stronger position throughout. Replaces behind-neck permanently.',
+               why:'Neutral grip allows fuller ROM and keeps the biceps in a stronger position throughout. Replaces behind-neck permanently.',
                cues:['Lean back 10–15 degrees. Correct body angle.','Lead with elbows — into back pockets.','Full dead hang at top. Earn the lat stretch.','Chest up throughout.']},
               {id:'bm-row',  name:'Seated Cable Row', badge:'compound', sets:4, w:120, r:10, rest:120, compound:true,
                why:'Wide overhand grip: rhomboids, lower traps, rear delts — the muscles responsible for posture improvement visible in a suit or dress shirt.',
@@ -4965,7 +4965,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Metabolic Finisher · 15 min', cardio:true, exs:[
               {id:'tr-c4', name:'Incline Treadmill — Intervals', badge:'cardio', cardioOnly:true,
-               cardioDesc:'1 min fast walk (4.0 mph, 10% incline) / 1 min easy (3.0 mph, 2% incline) × 7–8 rounds. Incline walking intervals are joint-friendly after heavy legs while creating significant calorie burn. Closes the training week.', zone:'HR 140–165 BPM intervals', duration:15}
+               cardioDesc:'1 min fast walk (4.0 mph, 10% incline) / 1 min easy (3.0 mph, 2% incline) × 7–8 rounds. Incline walking intervals add conditioning after heavy legs while creating significant calorie burn. Closes the training week.', zone:'HR 140–165 BPM intervals', duration:15}
             ]}
           ]
         }
@@ -5834,7 +5834,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'bmf-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:40, r:12, rest:120, compound:true,
-               why:'Widest back muscle. Neutral grip allows fuller ROM and reduces rotator cuff strain.',
+               why:'Widest back muscle. Neutral grip allows fuller ROM.',
                cues:['Lean back 10–15 degrees.','Lead with elbows into back pockets.','Full dead hang at top.']},
               {id:'bmf-row', name:'Seated Cable Row', badge:'compound', sets:4, w:45, r:12, rest:120, compound:true,
                why:'Rhomboids, lower traps, rear delts — posture-building muscles.',
@@ -6054,7 +6054,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Metabolic Finisher · 15 min', cardio:true, exs:[
               {id:'trf-c4', name:'Incline Treadmill — Intervals', badge:'cardio', cardioOnly:true,
-               cardioDesc:'1 min fast walk (10% incline) / 1 min easy × 7–8 rounds. Joint-friendly after heavy legs.', zone:'HR 135–160 BPM intervals', duration:15}
+               cardioDesc:'1 min fast walk (10% incline) / 1 min easy × 7–8 rounds. Conditioning after heavy legs.', zone:'HR 135–160 BPM intervals', duration:15}
             ]}
           ]
         }

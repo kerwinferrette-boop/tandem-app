@@ -46,7 +46,6 @@ const offending = (entry) => sentences(entry.why)
 // this list cannot go stale. Remove an entry in the commit that fixes it.
 const KNOWN = {
   'db-shoulder-press': ['critical for lifters with shoulder asymmetries or impingement history.'],
-  'cable-upright-row': ['Attach a wide bar or EZ-bar to keep the shoulder-friendly wide grip.'],
   'reverse-lunge': [
     'far easier on the knee than a forward lunge while still loading the quad and glute hard.',
     'The knee-friendly single-leg builder and a better fit for lifters with knee sensitivity.',
