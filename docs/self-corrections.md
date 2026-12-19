@@ -2898,3 +2898,28 @@ is easier on a joint") was enumerated by vocabulary, so a synonym was invisible,
 
 **Enforced by:** judgment — not mechanically checkable. The verifier brief's "search by MEANING, not the
 author's words" line is what caught it; keep it in every brief for a copy-class fix.
+
+## SC-96 — My meaning sweep's own regex truncated at escaped quotes, and its exclusion filter dropped mixed-topic strings (2026-12-19)
+
+**What happened (scheduled Builder, BUG-305 knee/back/spine slice).** Following SC-95 I ran a second sweep by
+meaning: `grep -oiE "why:'[^']*(spine|lumbar|lower back|knee|...)[^']*'" | grep -viE "shoulder|wrist|elbow|..."`
+and reported the slice cleared. Round 1's verifier FAILED it with two in-slice claims I had not seen:
+EXERCISE_BANK Single-Arm DB Row "the braced position is kind to a sensitive lower back" (L976) and the male
+Abductor Machine "When it's weak, your knees and lower back know it" (L4639), plus a borderline lower-back
+loading claim on Hack Squat (L4793). Re-tracing my own command: (a) `[^']*` stops at the escaped quote in
+`men\'s` and `6\'3"`, so for L4639 and L4793 the regex only ever saw the text BEFORE the apostrophe and never
+reached the in-slice sentence; (b) the `grep -v` meant to drop deferred upper-limb claims dropped L976 because
+the same why string also says "lets the elbow travel" — a string mentioning one deferred word was excluded
+wholesale, in-slice sentence included. All fixed in attempt 2 before anything reached main.
+
+**The mechanism.** The sweep's extraction and its exclusion both worked at the granularity of a whole
+string matched by a quote-naive regex, while the claim class lives at the granularity of a sentence.
+
+> **THE RULE — SC-96.** A copy-class sweep extracts strings with an escape-aware pattern
+> (`why:'(?:[^'\\]|\\.)*'`, or load the file in a vm and read `.why`), splits each string into sentences, and
+> applies in-scope and deferred filters PER SENTENCE — never `grep -v` a whole string because it contains a
+> deferred word. Before reporting the sweep, count the strings it read against the number of `why:` keys in
+> the file; a mismatch means the extractor dropped some.
+
+**Enforced by:** judgment — not mechanically checkable. The independent verifier's by-meaning sweep is what
+caught it; keep "sweep by meaning, in BOTH static libraries and EXERCISE_BANK" in every copy-class verifier brief.
