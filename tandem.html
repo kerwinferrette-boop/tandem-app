@@ -470,6 +470,12 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   cursor:pointer;transition:border-color .15s,color .15s;}
 .set-rpe:focus{border-color:var(--accent);}
 .set-rpe.rated{color:var(--text);border-color:var(--border2);}
+/* BUG-174 (Kerwin, 2026-09-28: "prompt once per exercise, on the last set only"). The
+   unrated picker on every row but the card's final one recedes; the final one stays at
+   full strength. .rpe-ask (set by refreshRpeAsk) promotes the final picker once it is the
+   only set left to log. Every picker stays usable — prompted, never required. */
+.set-row:has(~ .set-row) .set-rpe:not(.rated):not(:focus){opacity:.4;}
+.set-rpe.rpe-ask{border-color:var(--accent);color:var(--text);}
 .set-num{font-family:var(--font-body);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:var(--muted);text-align:center;}
 .set-input{background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);
   font-family:var(--font-body);font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;letter-spacing:-.01em;padding:8px 4px;height:48px;
@@ -5754,6 +5760,7 @@ function renderProgramViews() {
     view.id = 'wv-' + day.key;
     view.innerHTML = buildDayHTML(day, phase);
     viewsEl.appendChild(view);
+    refreshRpeAskIn(view);   // BUG-174: a 1-set exercise's only set is its last
   });
 
   if (program.length) {
@@ -6393,6 +6400,31 @@ function readSetRpe(id, i) {
 function onRpeInput(id, i) {
   const el = document.getElementById(`${id}-p${i}`);
   if (el) el.classList.toggle('rated', !!el.value);
+  refreshRpeAsk(id);
+}
+
+// BUG-174 — the once-per-exercise RPE request (Kerwin's ruling, Decision Queue
+// rpe_optional_or_prompted, 2026-09-28: "PROMPT ONCE PER EXERCISE, ON THE LAST SET ONLY",
+// skippable). Promotes the FINAL row's picker when it is the only row left to log and is
+// still unrated. It fires BEFORE that row is logged, not after, on purpose: logSet() reads
+// the picker once and inserts the set to `sets` at that moment, and nothing writes a later
+// rating back to the row — a rating asked for after the tap would be silently discarded.
+// "Final" and "logged" are read from the card's own rows and loggedSetsMap, the same
+// reading checkExComplete() uses; no set count is stored anywhere new. Returns the
+// promoted row's index, or null.
+function refreshRpeAsk(id) {
+  const rows = [...document.querySelectorAll(`#sl-${id} .set-row`)];
+  const idx = r => parseInt(r.id.slice(`sr-${id}-`.length), 10);
+  const logged = r => loggedSetsMap[id]?.[idx(r)] === true;
+  const final = rows[rows.length - 1];
+  const finalPick = final?.querySelector('.set-rpe');
+  const ask = !!finalPick && !finalPick.value && !logged(final) && rows.slice(0, -1).every(logged);
+  rows.forEach(r => r.querySelector('.set-rpe')?.classList.toggle('rpe-ask', ask && r === final));
+  return ask ? idx(final) : null;
+}
+
+function refreshRpeAskIn(root) {
+  root?.querySelectorAll('.set-logger[id^="sl-"]').forEach(sl => refreshRpeAsk(sl.id.slice(3)));
 }
 
 function logSet(id, i) {
@@ -6669,6 +6701,9 @@ function checkExComplete(id) {
   card.classList.toggle('completed', allDone);
   const chk = card.querySelector('.ex-check');
   if (chk) chk.textContent = allDone ? '✓' : '';
+  // BUG-174: every writer that logs, un-logs, adds or deletes a row ends here, so the
+  // last-set RPE request is refreshed from the one place that already sees them all.
+  refreshRpeAsk(id);
 }
 
 async function saveExerciseToCloud(id) {
@@ -9793,6 +9828,7 @@ async function pickSavedWorkout(id) {
   const goalKey = oneOffGoalKey();
   const host = document.getElementById('oneoffDay');
   host.innerHTML = buildDayHTML(oneOffState.day, getPhase(currentWeek, goalKey, cfg.weeks), goalKey);
+  refreshRpeAskIn(host);   // BUG-174
   showOneOffStep('pulled');
   if (typeof renderIcons === 'function') renderIcons();
   const finishBtn = document.getElementById('oneoffFinishBtn');
@@ -9974,6 +10010,7 @@ function renderOneOff(focus) {
   // band for that goal. goalKey is threaded on so the starting weights come from the
   // same goal as the reps, instead of silently staying on the onboarding goal.
   host.innerHTML = buildDayHTML(day, getPhase(currentWeek, goalKey, cfg.weeks), goalKey);
+  refreshRpeAskIn(host);   // BUG-174
   showOneOffStep(3);
   if (typeof renderIcons === 'function') renderIcons();
   const finishBtn = document.getElementById('oneoffFinishBtn');
