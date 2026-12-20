@@ -3,24 +3,24 @@
   "totals": {
     "combos": 1050,
     "functions": 41,
-    "codeLines": 2463,
-    "dead": 544,
-    "coldOnly": 5,
+    "codeLines": 2460,
+    "dead": 540,
+    "coldOnly": 7,
     "pinpoint": 0,
-    "goalExcl": 42,
-    "daysExcl": 54
+    "goalExcl": 43,
+    "daysExcl": 58
   },
   "functions": {
     "addRelatedLifts": {
-      "codeLines": 108,
+      "codeLines": 105,
       "dead": 15,
       "coldOnly": 0,
       "pinpoint": 0,
-      "goalExcl": 2,
-      "daysExcl": 2,
-      "tierExcl": 4,
+      "goalExcl": 3,
+      "daysExcl": 6,
+      "tierExcl": 6,
       "sexExcl": 0,
-      "injuryExcl": 2,
+      "injuryExcl": 6,
       "goals": [
         "fat_burn",
         "build_muscle",
@@ -125,20 +125,32 @@
       "days": []
     },
     "bankEntryByName": {
-      "codeLines": 6,
-      "dead": 6,
-      "coldOnly": 0,
+      "codeLines": 8,
+      "dead": 2,
+      "coldOnly": 2,
       "pinpoint": 0,
       "goalExcl": 0,
       "daysExcl": 0,
       "tierExcl": 0,
       "sexExcl": 0,
       "injuryExcl": 0,
-      "goals": [],
-      "days": []
+      "goals": [
+        "fat_burn",
+        "build_muscle",
+        "transform",
+        "strength",
+        "maintenance"
+      ],
+      "days": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     "buildDynamicProgram": {
-      "codeLines": 346,
+      "codeLines": 344,
       "dead": 61,
       "coldOnly": 0,
       "pinpoint": 0,
@@ -343,8 +355,8 @@
       "days": []
     },
     "getProgram": {
-      "codeLines": 1453,
-      "dead": 128,
+      "codeLines": 1458,
+      "dead": 129,
       "coldOnly": 0,
       "pinpoint": 0,
       "goalExcl": 0,
@@ -444,8 +456,8 @@
       ]
     },
     "materializeTemplate": {
-      "codeLines": 46,
-      "dead": 46,
+      "codeLines": 45,
+      "dead": 45,
       "coldOnly": 0,
       "pinpoint": 0,
       "goalExcl": 0,
@@ -731,14 +743,14 @@
       "days": []
     },
     "seedWeight": {
-      "codeLines": 23,
+      "codeLines": 19,
       "dead": 4,
       "coldOnly": 0,
       "pinpoint": 0,
       "goalExcl": 0,
       "daysExcl": 0,
-      "tierExcl": 0,
-      "sexExcl": 2,
+      "tierExcl": 1,
+      "sexExcl": 1,
       "injuryExcl": 0,
       "goals": [
         "fat_burn",

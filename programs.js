@@ -317,20 +317,20 @@ const PHASES = {
        // Evidence-informed pressing progression (Fonseca et al. 2014 JSCR — exercise variation > load variation for balanced hypertrophy).
        // Foundation: DB Bench (stabilisers, bilateral parity). Build: Incline DB (adds upper-pec angle, same implement — ~86% of flat DB strength).
        'tr-dbench': {id:'tr-incdb',  name:'Incline DB Press', badge:'compound',
-         why:'The 30–45° incline angles the press toward the upper (clavicular) chest. DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle. Fonseca et al. 2014 — varied exercises produce greater balanced hypertrophy than repeating the same movement.',
+         why:'An incline press biases the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). Set the bench to about 30°: in a five-angle EMG study upper-chest activity was highest at about 30°, and from 45° up the front delts were the most active muscle; the 30° peak was not clearly above a flat bench (Rodríguez-Ridao et al. 2020, PMC7579505). DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle. Fonseca et al. 2014 — varied exercises produce greater balanced hypertrophy than repeating the same movement.',
          cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — slight arc, not straight up']},
        'trf-bench': {id:'trf-incdb', name:'Incline DB Press', badge:'compound',
-         why:'The 30–45° incline angles the press toward the upper (clavicular) chest. DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle.',
+         why:'An incline press biases the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). Set the bench to about 30°: in a five-angle EMG study upper-chest activity was highest at about 30°, and from 45° up the front delts were the most active muscle; the 30° peak was not clearly above a flat bench (Rodríguez-Ridao et al. 2020, PMC7579505). DB variation adds deeper bottom-position stretch versus barbell. Evidence-informed progression: same implement (dumbbell), adds upper-pec angle.',
          cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — slight arc, not straight up']}
      }},
     {name:'Recomp Power',         intent:'Heaviest phase. Body composition changes become visually apparent. 8-rep floor maintained throughout.',                           weeks:[7,9],  reps:'9·8·8',    restComp:120, restAcc:75,  pctComp:5,
      subs:{
        // Power phase: moves from DB to barbell (higher absolute load ceiling). Keeps 30° angle — same upper-pec stimulus, adds barbell strength capacity.
        'tr-dbench': {id:'tr-libar',  name:'Low Incline Barbell Press', badge:'compound',
-         why:'Barbell load ceiling for the power phase. 30° incline is the mechanically safest pressing angle for the shoulder joint. Same vector as the Incline DB from Build, now with barbell to allow heavier absolute loading needed for the power phase.',
+         why:'Barbell load ceiling for the power phase. Same vector as the Incline DB from Build, now with barbell to allow heavier absolute loading needed for the power phase.',
          cues:['Retract scapula into the bench','Lower bar to mid-chest','Drive through heels to the floor','Full lockout at top']},
        'trf-bench': {id:'trf-libar', name:'Low Incline Barbell Press', badge:'compound',
-         why:'Barbell load ceiling for the power phase. 30° incline is the mechanically safest pressing angle for the shoulder joint. Same vector as the Incline DB from Build, now with barbell to allow heavier absolute loading needed for the power phase.',
+         why:'Barbell load ceiling for the power phase. Same vector as the Incline DB from Build, now with barbell to allow heavier absolute loading needed for the power phase.',
          cues:['Retract scapula into the bench','Lower bar to mid-chest','Drive through heels to the floor','Full lockout at top']}
      }},
     {name:'Recomp Peak',          intent:'The results phase. Scale may barely move but the mirror tells the real story. Load is at its peak — 8 reps all week.',           weeks:[10,12],reps:'8·8·8',    restComp:120, restAcc:75,  pctComp:3,
@@ -474,13 +474,13 @@ const EXERCISE_BANK = {
     name:'Incline DB Press', videoId:null,
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt','tricep']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:0.86,
-    why:'The 30–45° incline angles the press toward the upper (clavicular) chest. DB variation adds a deeper bottom-position stretch versus barbell, increasing time under tension through full ROM. Evidence-informed progression from flat DB — same implement, adds upper-pec angle.',
+    why:'An incline press biases the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). Set the bench to about 30°: in a five-angle EMG study upper-chest activity was highest at about 30°, and from 45° up the front delts were the most active muscle; the 30° peak was not clearly above a flat bench (Rodríguez-Ridao et al. 2020, PMC7579505). DB variation adds a deeper bottom-position stretch versus barbell, increasing time under tension through full ROM. Evidence-informed progression from flat DB — same implement, adds upper-pec angle.',
     cues:['Set bench to 30° — not steeper','Elbows at 60–70° from torso, not flared to 90°','Full stretch at bottom without shoulder impingement','Drive up and slightly in — a slight arc, not straight up']},
   'low-incline-barbell-press':{
     name:'Low Incline Barbell Press', videoId:'DbFgADa2PL8',
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt','tricep']},
     emphasis:['chest','push','upper_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:0.93,
-    why:'30° keeps the bar path over the clavicular pec fibers while keeping the subacromial space open, avoiding the front-delt takeover that starts past ~45°.',
+    why:'In a five-angle EMG study, upper-chest activity was highest at about 30°, while from 45° up the front delts were the most active muscle and upper-chest activity was clearly lower by 60° (Rodríguez-Ridao et al. 2020, PMC7579505). The 30° peak was not clearly above a flat or 15° bench, so treat 30° as a sensible top end before the front delts take over, not a proven upgrade over flat.',
     cues:['Retract scapula','Lower to mid-chest','Drive through heels','Full lockout at top']},
   'high-incline-barbell-press':{
     name:'High Incline Barbell Press', videoId:null,
@@ -558,7 +558,7 @@ const EXERCISE_BANK = {
     name:'Incline DB Fly', videoId:null,
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'isolation', oneRmFactor:null,
-    why:'Isolates the clavicular (upper) pec in a deep stretched position — the incline angle plus the fly path loads the upper fibres where hypertrophy signalling is strongest. The chest isolation for upper-pec bias when only dumbbells are available.',
+    why:'A deep-stretch fly on a 30° bench for upper-chest emphasis when only dumbbells are available. The 30° setting follows the bench-press EMG finding that upper-chest activity was highest at about 30° (Rodríguez-Ridao et al. 2020, PMC7579505); no study here measured the fly itself.',
     cues:['Set the bench to 30°, dumbbells above the upper chest, palms facing','Hold a soft, fixed elbow bend — open at the shoulder, not the elbow','Lower until a deep upper-pec stretch, upper arms near parallel to the floor','Squeeze back up along the same arc; do not press']},
   'alternating-db-bench-press':{
     name:'Alternating DB Bench Press', videoId:null,
@@ -570,19 +570,19 @@ const EXERCISE_BANK = {
     name:'Alternating Incline DB Press', videoId:null,
     muscleGroups:{primary:['pec_major_clavicular'],secondary:['anterior_delt','tricep','core']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:0.83,
-    why:'The alternating tempo doubles time under tension on the upper pec while the held arm braces isometrically and the core resists rotation — an upper-chest burnout variant. Best programmed after the primary press when the goal is to accumulate fatigue on the clavicular fibres.',
+    why:'An incline press biases the upper (clavicular) chest: in an 8-week trial in untrained men an incline-press group grew the uppermost chest site more than a flat-press group (Chaves et al. 2020, PMC7449336). Pressing one arm at a time while the other holds braces the held arm isometrically and makes the core resist rotation — a burnout variant, best programmed after the primary press.',
     cues:['Bench at 30°, both dumbbells locked out to start','Press one side at a time; the other holds at full extension','Keep elbows at ~60–70° from the torso, not flared','Alternate slowly and evenly — control both the lift and the hold']},
   'db-floor-press':{
     name:'DB Floor Press', videoId:null,
     muscleGroups:{primary:['pec_major_sternal'],secondary:['tricep','anterior_delt']},
     emphasis:['chest','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:0.82,
-    why:'The floor stops the elbows at roughly 90°, cutting the bottom range that stresses the shoulder — the most shoulder-friendly heavy pressing option and a strong tricep-lockout builder.',
+    why:'The floor stops the elbows at roughly 90°, shortening the bottom of the press — a heavy pressing option with a shorter range and a strong tricep-lockout builder.',
     cues:['Lie on the floor, knees bent, dumbbells over the chest','Lower until the upper arms rest lightly on the floor — do not bounce','Pause briefly, then press back to full lockout','Keep the wrists stacked over the elbows throughout']},
   'cable-chest-press':{
     name:'Cable Chest Press', videoId:null,
     muscleGroups:{primary:['pec_major_sternal'],secondary:['anterior_delt','tricep']},
     emphasis:['chest','push','upper_body'], equipment:'cable', tier:'full_gym', category:'compound', oneRmFactor:0.80,
-    why:'Standing cable pressing holds constant tension through the whole stroke and lets the hands converge at lockout for a hard chest squeeze a barbell cannot match — while the standing position adds an anti-rotation core demand. A joint-friendly press with a peak-contraction advantage.',
+    why:'Standing cable pressing holds constant tension through the whole stroke and lets the hands converge at lockout for a hard chest squeeze a barbell cannot match — while the standing position adds an anti-rotation core demand. A press with a peak-contraction advantage.',
     cues:['Set both pulleys at chest height, staggered stance for balance','Press the handles forward and together to a squeeze at lockout','Keep the torso upright and braced — do not lean into the press','Control the return; keep constant tension, do not let the stack rest']},
   'squeeze-press':{
     name:'Squeeze Press', videoId:null,
@@ -756,13 +756,13 @@ const EXERCISE_BANK = {
     name:'Upright Row', videoId:null,
     muscleGroups:{primary:['lateral_delt','upper_trap'],secondary:['bicep_brachii','posterior_delt']},
     emphasis:['shoulders','upper_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The upright row is one of the few compound shoulder exercises — it loads lateral delt AND upper trap simultaneously. Wide grip (outside shoulder-width) reduces shoulder impingement risk and shifts load toward lateral delt.',
+    why:'The upright row is one of the few compound shoulder exercises — it loads lateral delt AND upper trap simultaneously. Wide grip (outside shoulder-width) shifts load toward lateral delt.',
     cues:['Wide grip: hands just outside shoulder-width','Pull bar up toward chin — elbows lead and rise above wrists','Stop when hands reach lower chest height — no higher','Lower under control; do not drop the bar']},
   'cable-upright-row':{
     name:'Cable Upright Row', videoId:null,
     muscleGroups:{primary:['lateral_delt','upper_trap'],secondary:['bicep_brachii']},
     emphasis:['shoulders','upper_body'], equipment:'cable', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'Cable version of the upright row with constant tension through the full ROM — particularly useful at the bottom of the movement where barbell tension is low. Attach a wide bar or EZ-bar to keep the shoulder-friendly wide grip.',
+    why:'Cable version of the upright row with constant tension through the full ROM — particularly useful at the bottom of the movement where barbell tension is low. Attach a wide bar or EZ-bar for a grip outside shoulder-width.',
     cues:['Set cable at floor level, wide grip bar attachment','Pull up toward chin, elbows lead','Do not pull above lower chest level — protect AC joint','Slow the eccentric; the cable makes it easy to cheat on the way down']},
   'band-lateral-raise':{
     name:'Band Lateral Raise', videoId:null,
@@ -974,7 +974,7 @@ const EXERCISE_BANK = {
     name:'Neutral-Grip Lat Pulldown', videoId:null,
     muscleGroups:{primary:['lat_dorsi'],secondary:['bicep_brachii','rhomboid','posterior_delt']},
     emphasis:['back','pull','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The neutral (palms-facing) grip keeps the shoulder in its strongest, most impingement-free position and biases the lower lat fibres, allowing a longer pull to the sternum. A shoulder-friendly vertical pull for lifters who feel the wide-grip pulldown in the front of the shoulder.',
+    why:'The neutral (palms-facing) grip biases the lower lat fibres, allowing a longer pull to the sternum. A vertical-pull alternative to the wide-grip pulldown.',
     cues:['Neutral parallel handle, slight backward lean','Drive the elbows down and in toward the hip pockets','Pull the handle to the upper chest; squeeze the lats at the bottom','Let the scapula rise under control at the top for a full stretch']},
   'inclined-torso-lat-pulldown':{
     // Exercise Intake row 3dbca37f-935b-8170-bc4f-e22ebf368856 (2026-10-05 ingestion run).
@@ -1007,7 +1007,7 @@ const EXERCISE_BANK = {
     name:'Dumbbell Row', videoId:'pYcpY20QaE8',
     muscleGroups:{primary:['lat_dorsi','rhomboid'],secondary:['bicep_brachii','posterior_delt']},
     emphasis:['back','pull','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:null,
-    why:'Unilateral loading reveals side-to-side strength asymmetries. The braced knee-on-bench position stabilises the spine, making this the safest heavy horizontal pull for newer lifters.',
+    why:'Unilateral loading reveals side-to-side strength asymmetries. The knee-and-hand-on-bench position braces the torso so the pulling arm can work.',
     cues:['Plant knee and same-side hand on bench','Back flat — do not rotate the torso to row','Drive elbow straight back, not out to the side','Touch the weight to the ribcage at the top']},
   'barbell-row':{
     name:'Barbell Row', videoId:null,
@@ -1019,7 +1019,7 @@ const EXERCISE_BANK = {
     name:'Single-Arm DB Row', videoId:'pYcpY20QaE8',
     muscleGroups:{primary:['lat_dorsi','rhomboid'],secondary:['bicep_brachii','posterior_delt']},
     emphasis:['back','pull','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:null,
-    why:'Removes bilateral deficit and forces true unilateral contraction. The free dumbbell lets the elbow travel past the torso for a long range of motion, and the braced position is kind to a sensitive lower back.',
+    why:'Removes bilateral deficit and forces true unilateral contraction. The free dumbbell lets the elbow travel past the torso for a long range of motion.',
     cues:['Support non-working side on bench or box','Drive elbow back and up','Keep spine neutral — do not twist','Full extension at bottom for maximum lat stretch']},
   't-bar-row':{
     name:'T-Bar Row', videoId:null,
@@ -1043,7 +1043,7 @@ const EXERCISE_BANK = {
     name:'Chest-Supported Row', videoId:null,
     muscleGroups:{primary:['lat_dorsi','rhomboid'],secondary:['posterior_delt','lower_trap']},
     emphasis:['back','pull','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The chest pad removes the lower-back and hip-hinge demand entirely, so every bit of effort goes into the mid-back with zero cheating or spinal fatigue. The safest way to row heavy for lifters with any lower-back sensitivity, and the cleanest rhomboid/mid-trap stimulus.',
+    why:'The chest pad removes the lower-back and hip-hinge demand entirely, so effort goes into the mid-back rather than holding a hinge. The cleanest rhomboid/mid-trap stimulus.',
     cues:['Chest firmly on the pad, feet planted','Drive the elbows back, leading with the elbows not the hands','Squeeze the shoulder blades together hard at the top','Let the arms extend fully and the scapula protract at the stretch']},
   'pendlay-row':{
     name:'Pendlay Row', videoId:null,
@@ -1251,7 +1251,7 @@ const EXERCISE_BANK = {
     name:'Tricep Dip Machine', videoId:null,
     muscleGroups:{primary:['tricep_lateral','tricep_medial','tricep_long_head'],secondary:['anconeus']},
     emphasis:['triceps','push','upper_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'The seated dip machine loads all three triceps heads through a full pressing range with a fixed, back-supported path — letting a lifter push close to failure safely and progress in small increments. A joint-friendly heavy triceps option late in a session.',
+    why:'The seated dip machine loads all three triceps heads through a full pressing range with a fixed, back-supported path — letting a lifter push close to failure and progress in small increments. A heavy triceps option late in a session.',
     cues:['Sit tall, back against the pad, hands on the handles','Press down to a full elbow lockout — drive through the triceps','Squeeze at the bottom for one count','Return under control to a 90° elbow; do not let the stack slam']},
   'diamond-push-up':{
     name:'Diamond Push-Up', videoId:null,
@@ -1283,13 +1283,13 @@ const EXERCISE_BANK = {
     name:'Hack Squat', videoId:'MKcAc4RoKME',
     muscleGroups:{primary:['quad_vastus_lateralis','quad_vastus_medialis','quad_vastus'],secondary:['glute_max']},
     emphasis:['quads','lower_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'Machine allows heavier quad loading than most free-weight squats — all force goes into the quad, not balance. The vertical sled path eliminates spinal compression, making this the safest heavy quad compound for those with back issues.',
+    why:'Machine allows heavier quad loading than most free-weight squats — all force goes into the quad, not balance.',
     cues:['Feet shoulder-width on platform, toes slightly out','Keep heels flat — do not rise on toes at the bottom','Descend to 90° or lower if mobility allows','Drive through heels to extend']},
   'leg-press':{
     name:'Leg Press', videoId:'IZxyjW7MPJQ',
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_lateralis','quad_vastus'],secondary:['glute_max','hamstring']},
     emphasis:['quads','lower_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'No spinal loading, no balance — all force into the quads. Useful for quad volume when the lower back is fatigued. High-and-wide foot placement biases glutes/hamstrings; low-and-narrow biases quads.',
+    why:'No balance demand — the seat holds the body so the force goes into the quads. High-and-wide foot placement biases glutes/hamstrings; low-and-narrow biases quads.',
     cues:['Do not lock out the knees at the top — maintain tension','Lower until thighs are 90° or below','Feet centred on platform for balanced quad loading','Back flat against pad; do not round the lower back at the bottom']},
   // BUG-295 source: Larsen S, Kristiansen BS, Swinton PA, et al. The effects of hip flexion angle on quadriceps
   // femoris muscle hypertrophy in the leg extension exercise. J Sports Sci 43(2):210-221, published online 2024,
@@ -1311,7 +1311,7 @@ const EXERCISE_BANK = {
     name:'Reverse Nordic', videoId:null,
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_lateralis','quad_vastus_medialis','quad_vastus'],secondary:['hip_flexor']},
     emphasis:['quads','lower_body'], equipment:'bodyweight', tier:'home', category:'isolation', oneRmFactor:null,
-    why:'A kneeling eccentric quad isolation that loads the rectus femoris under a long stretch with the hips fully open, a longer rectus femoris position than a typical leg extension seat. Builds quads and knee resilience.',
+    why:'A kneeling eccentric quad isolation that loads the rectus femoris under a long stretch with the hips fully open, a longer rectus femoris position than a typical leg extension seat. Builds the quads.',
     cues:['Kneel tall, hips fully extended, core braced','Lean the whole body back in a straight line from knees to head','Lower as far as quad control allows — no hip bend','Pull back up with the quads; hold a wall or band to assist if needed']},
   'bodyweight-squat':{
     name:'Bodyweight Squat', videoId:null,
@@ -1347,7 +1347,7 @@ const EXERCISE_BANK = {
     name:'Front Squat', videoId:null,
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_lateralis','quad_vastus_medialis','quad_vastus'],secondary:['glute_max','erector_spinae','upper_trap']},
     emphasis:['quads','lower_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The front-rack position forces an upright torso, shifting load off the hips and directly onto the quads while demanding heavy upper-back and core bracing to stay tall. The most quad-dominant barbell squat, and easier on the lower back than a back squat.',
+    why:'The front-rack position forces an upright torso, shifting load off the hips and directly onto the quads while demanding heavy upper-back and core bracing to stay tall. The most quad-dominant barbell squat. Gullett et al. 2009 (J Strength Cond Res 23:284) measured lower knee compressive force in the front squat than in the back squat, with similar muscle activation.',
     cues:['Bar in the front rack: elbows high, resting on the front delts','Brace hard; descend straight down, knees tracking over the toes','Keep the torso as vertical as possible — elbows up throughout','Drive through the whole foot to stand; do not let the chest drop']},
   'db-split-squat':{
     name:'DB Split Squat', videoId:null,
@@ -1359,7 +1359,7 @@ const EXERCISE_BANK = {
     name:'Reverse Lunge', videoId:null,
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus'],secondary:['glute_max','hamstring']},
     emphasis:['quads','glutes','lower_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:null,
-    why:'Stepping backward keeps the front shin more vertical and the weight over the front heel — far easier on the knee than a forward lunge while still loading the quad and glute hard. The knee-friendly single-leg builder and a better fit for lifters with knee sensitivity.',
+    why:'Stepping backward keeps the front shin more vertical and the weight over the front heel while still loading the quad and glute hard. Goulette et al. 2021 (Phys Ther Sport) measured lower patellofemoral joint force in the backward than the forward lunge in 20 healthy women.',
     cues:['Step one foot straight back, lowering the back knee toward the floor','Keep the front shin near vertical, torso tall','Drive through the front heel to return to standing','Dumbbells at the sides; complete all reps or alternate legs']},
   'smith-machine-squat':{
     name:'Smith Machine Squat', videoId:null,
@@ -1371,7 +1371,7 @@ const EXERCISE_BANK = {
     name:'Landmine Squat', videoId:null,
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_medialis','quad_vastus'],secondary:['glute_max','core']},
     emphasis:['quads','lower_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The landmine arc supports the load in front and lets a lifter stay upright through a deep squat — the most back-friendly loaded squat pattern, ideal for those who cannot comfortably back- or front-squat but still want heavy quad work.',
+    why:'The landmine arc supports the load in front and lets a lifter stay upright through a deep squat — an option for those who cannot comfortably back- or front-squat but still want heavy quad work.',
     cues:['Hold the barbell end at the chest, feet shoulder-width','Sit straight down, letting the arc guide the bar','Keep the chest tall and the torso upright throughout','Drive through the heels to stand; the bar path is an arc, not vertical']},
 
   // ── HAMSTRINGS ────────────────────────────────────────
@@ -1509,7 +1509,7 @@ const EXERCISE_BANK = {
     name:'Good Morning', videoId:null,
     muscleGroups:{primary:['hamstring','erector_spinae','glute_max'],secondary:['rectus_abdominis']},
     emphasis:['hamstrings','lower_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'Simultaneously trains hamstring and erector at long muscle lengths under heavy load — rare among exercises. The erector strengthening component is the primary benefit for anyone prone to lower back fatigue in the big lifts.',
+    why:'Simultaneously trains hamstring and erector at long muscle lengths under heavy load — rare among exercises. It adds erector work alongside the hamstrings.',
     cues:['Bar on upper back, feet shoulder-width','Hip hinge: push hips back, not down','Keep knees soft (not locked out)','Rise by driving hips forward — same pattern as RDL']},
   'db-rdl':{
     name:'DB RDL', videoId:null,
@@ -1559,7 +1559,7 @@ const EXERCISE_BANK = {
     name:'Abductor Machine', videoId:'GKumTNiuCLY',
     muscleGroups:{primary:['glute_medius','glute_minimus'],secondary:['tensor_fasciae_latae']},
     emphasis:['glutes','lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'Glute medius and minimus are lateral hip stabilisers — their weakness causes knee valgus, IT band syndrome, and hip drop during running. The most targeted way to build these muscles.',
+    why:'Glute medius and minimus are lateral hip stabilisers. The most targeted way to build these muscles.',
     cues:['Sit upright — do not lean back to recruit hip flexors','Drive knees apart from the hip, not the knee','Full range: start with knees together, drive as wide as possible','Slow return — the eccentric builds as much as the drive']},
   'sumo-rdl':{
     name:'Sumo RDL', videoId:null,
@@ -1583,19 +1583,19 @@ const EXERCISE_BANK = {
     name:'Banded Hip Abduction', videoId:null,
     muscleGroups:{primary:['glute_medius','glute_minimus'],secondary:['tensor_fasciae_latae']},
     emphasis:['glutes','lower_body'], equipment:'band', tier:'home', category:'isolation', oneRmFactor:null,
-    why:'Targets the glute medius and minimus — the lateral hip stabilisers whose weakness drives knee valgus and hip drop. A mini-band gives near-identical isolation to the abductor machine.',
+    why:'Targets the glute medius and minimus — the lateral hip stabilisers. A mini-band gives near-identical isolation to the abductor machine.',
     cues:['Loop a mini-band just above the knees','Standing or side-lying, drive the knee out against the band','Keep the pelvis still — move only at the hip','Slow return; never let the band snap the leg back']},
   'cable-pull-through':{
     name:'Cable Pull-Through', videoId:null,
     muscleGroups:{primary:['glute_max'],secondary:['hamstring','erector_spinae']},
     emphasis:['glutes','lower_body'], equipment:'cable', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The cable line of pull loads the hip hinge horizontally, peaking exactly at full hip extension where the glutes contract hardest — teaching the hinge with constant tension and no spinal loading. An ideal glute-focused hinge for high volume without lower-back fatigue.',
+    why:'The cable line of pull loads the hip hinge horizontally, peaking exactly at full hip extension where the glutes contract hardest — teaching the hinge with constant tension. A glute-focused hinge for high volume.',
     cues:['Face away from a low pulley, rope between the legs','Hinge back, letting the rope draw the hands between the thighs','Drive the hips forward to stand; squeeze the glutes at lockout','Do not turn it into a squat or a back extension — the motion is at the hip']},
   'curtsy-lunge':{
     name:'Curtsy Lunge', videoId:null,
     muscleGroups:{primary:['glute_max','glute_medius'],secondary:['quad_rectus_femoris','quad_vastus']},
     emphasis:['glutes','lower_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:null,
-    why:'Stepping the working leg behind and across the body places the glute medius under stretch and load — the frontal-plane hip work that forward and reverse lunges miss. Builds the lateral glute that shapes the hip and stabilises the knee.',
+    why:'Stepping the working leg behind and across the body places the glute medius under stretch and load — the frontal-plane hip work that forward and reverse lunges miss. Builds the lateral glute that shapes the hip.',
     cues:['Step one foot back and across behind the other, hips facing forward','Lower until the front thigh is near parallel; front knee tracks the toes','Drive through the front heel to return to standing','Keep the torso tall; control the crossover — do not let the knee cave in']},
   'db-sumo-squat':{
     name:'DB Sumo Squat', videoId:null,
@@ -1633,7 +1633,7 @@ const EXERCISE_BANK = {
     name:'Leg Press Calf Raise', videoId:null,
     muscleGroups:{primary:['gastrocnemius','calf'],secondary:['soleus']},
     emphasis:['lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'Allows very heavy plantarflexion loading with no spinal compression. Fixed platform provides consistent ROM. Useful when the standing calf raise machine is occupied.',
+    why:'Allows very heavy plantarflexion loading from a seated position. Fixed platform provides consistent ROM. Useful when the standing calf raise machine is occupied.',
     cues:['Only toes and ball of foot on the platform — heels hang off','Press to full plantarflexion (tiptoe position)','Lower until heels are below the platform level','Slow, controlled tempo through the full range']},
   'single-leg-calf-raise':{
     name:'Single-Leg Calf Raise', videoId:null,
@@ -1659,7 +1659,7 @@ const EXERCISE_BANK = {
     name:'Dead Bug', videoId:null,
     muscleGroups:{primary:['transverse_abdominis','rectus_abdominis'],secondary:['psoas','erector_spinae']},
     emphasis:['core','full_body'], equipment:'bodyweight', tier:'home', category:'core', rxBasis:'flat-default-uncited', oneRmFactor:null,
-    why:'McGill-approved anti-extension movement. Forces the core to resist spinal extension while contralateral limbs move — exactly what the core does during every compound lift. Zero spinal shear. Safest core exercise for any lower back history.',
+    why:'McGill-approved anti-extension movement. Forces the core to resist spinal extension while contralateral limbs move — exactly what the core does during every compound lift.',
     cues:['Press lower back FLAT into floor throughout — this is the whole exercise','Move opposite arm and leg simultaneously','Breathe out as you lower the limbs','If the back lifts, the set is over']},
   'plank':{
     name:'Plank', videoId:'pSHjTRCQxIw', unit:'sec', secs:60,
@@ -1677,7 +1677,7 @@ const EXERCISE_BANK = {
     name:'Bird Dog', videoId:null,
     muscleGroups:{primary:['erector_spinae','glute_max','transverse_abdominis'],secondary:['oblique_external']},
     emphasis:['core','full_body'], equipment:'bodyweight', tier:'home', category:'core', rxBasis:'flat-default-uncited', oneRmFactor:null,
-    why:'McGill Big 3 exercise — simultaneously trains lumbar extensors, glute max, and contralateral rotator coordination without any spinal compression.',
+    why:'McGill Big 3 exercise — simultaneously trains lumbar extensors, glute max, and contralateral rotator coordination.',
     cues:['Start on all fours, spine neutral','Extend opposite arm and leg simultaneously','Do not let the hip rotate or the lower back arch','Pause at full extension for two counts; reset with control']},
   'ab-wheel-rollout':{
     name:'Ab Wheel Rollout', videoId:null,
@@ -1876,7 +1876,7 @@ const EXERCISE_BANK = {
     // live request token with no tag behind it on entries missing this co-tag).
     muscleGroups:{primary:['quad_rectus_femoris','quad_vastus_lateralis','quad_vastus'],secondary:['glute_max','glute_medius']},
     emphasis:['quads','glutes','lower_body'], equipment:'bodyweight', tier:'home', category:'compound', oneRmFactor:null,
-    why:'Stepping down off a low box loads the standing leg while the knee travels further into flexion than a step-up allows, and that extra travel is the point rather than a side effect. For Tandem this is a single-leg quad builder that doubles as knee-health work for runners and hikers, at a tier where the library currently has no eccentric-emphasis single-leg option at all.',
+    why:'Stepping down off a low box loads the standing leg while the knee travels further into flexion than a step-up allows, and that extra travel is the point rather than a side effect. For Tandem this is a single-leg quad builder for runners and hikers, at a tier where the library currently has no eccentric-emphasis single-leg option at all.',
     cues:['Stand on a 6-7 inch step with all the weight through the working leg','Reach the free leg out to the side and tap the heel down - do not push off it','Let the working knee travel forward; that range is what you are training','Slow and controlled on the way down; hold a wall or rail if balance is the limiter']},
   'band-row':{
     name:'Band Row', videoId:null,
@@ -1995,6 +1995,9 @@ const MOVEMENT_FAMILIES = {
   // PMC7579505 / DOI 10.3390/ijerph17197339) but it could not be READ from here — MDPI 403,
   // PMC reCAPTCHA — and its abstract indicates it tested 0-60 degrees, inclines only, so it may not
   // address decline at all. Citing it would be citing a paper nobody here opened.
+  // LATER (BUG-299, 2026-12-17): the 2026-12-13 weekly science run did read it on PMC, with an
+  // independent re-read, and the incline why strings now cite it. It tested inclines only (0-60 deg),
+  // so it still says nothing about flat vs decline: this default stays ENGINEERING_DEFAULT.
   // THE CITATION IS KERWIN'S RULING, 2026-11-06, answering which press should be primary:
   // "Flat as main press". That is product direction, which CLAUDE.md reserves to him, so it is a
   // sufficient basis for a default — and an insufficient basis for a SCIENCE claim, which is why
@@ -3205,6 +3208,9 @@ function buildDynamicProgram(goal, days, weeks, sex, tier, emphasis, injuries, m
         // source (Rodriguez-Ridao et al. 2020, IJERPH, PMID 33049982 / PMC7579505 / DOI
         // 10.3390/ijerph17197339) that could NOT be read from here (MDPI 403, PMC reCAPTCHA) and whose
         // abstract indicates 0-60 degrees, inclines only, so it may not address decline at all.
+        // LATER (BUG-299, 2026-12-17): the 2026-12-13 weekly science run did read it on PMC, with an
+        // independent re-read, and the incline why strings cite it. It tested inclines only, so the
+        // flat-vs-decline posture below is unchanged.
         // THE CITATION IS KERWIN'S RULING of 2026-11-06, "Flat as main press" — product direction,
         // which CLAUDE.md reserves to him. Sufficient for a default; insufficient for a science claim.
         // Same posture as D30's ENGINEERING_DEFAULT.
@@ -4717,10 +4723,10 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'fb-mon-db',   name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'McGill-approved anti-rotation movement. Forces the core to resist spinal extension while contralateral limbs move — exactly what the core does during every compound lift. Zero spinal shear.',
+               why:'McGill-approved anti-rotation movement. Forces the core to resist spinal extension while contralateral limbs move — exactly what the core does during every compound lift.',
                cues:['Lie on back. Arms straight to ceiling, knees at 90° above hips.','Slowly lower opposite arm and leg toward floor. Lower back STAYS pressed to floor.','Return and switch. 10 per side = 1 set. Do not rush.']},
               {id:'fb-mon-rc',   name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Targets the rectus abdominis through hip flexion rather than spinal flexion — loads the lower portion without compressing the lumbar discs. Zero neck strain.',
+               why:'Targets the rectus abdominis through hip flexion rather than spinal flexion.',
                cues:['Lie flat. Bring knees to 90°.','Curl hips off the floor using the abs — not momentum.','Lower slowly. 3-sec eccentric. Do not let feet touch ground between reps.']},
             ]},
             {label:'Cardio Finisher · 25 min', cardio:true, exs:[
@@ -4768,7 +4774,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 60 sec', exs:[
               {id:'fb-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:90, r:15, rest:60, compound:true,
-               why:'Lat pulldown at short rest hits the largest upper body muscle and creates significant metabolic demand. Neutral grip for full range and shoulder safety.',
+               why:'Lat pulldown at short rest hits the largest upper body muscle and creates significant metabolic demand. Neutral grip for full range.',
                cues:['Lean 10–15 degrees back. Correct angle.','Lead with elbows — into back pockets.','Full dead hang at top. Earn the stretch.']},
               {id:'fb-row',  name:'Seated Cable Row', badge:'compound', sets:4, w:95, r:15, rest:60, compound:true,
                why:'Wide overhand grip for upper back and rear delt emphasis — the muscles that make you look athletic in a shirt.',
@@ -4790,7 +4796,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Weighted core flexion you can progressively overload. Cable provides constant tension through the full range — eliminates the slack point at the bottom that bodyweight crunches have. Primary rectus abdominis development.',
                cues:['Kneel facing cable. Rope attachment at forehead.','Crunch DOWN, not forward. Elbows toward knees.','Hold 1 sec at bottom. Slow return. Weight is secondary to feel.']},
               {id:'fb-thu-bd',   name:'Bird Dog', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'McGill Big 3 exercise — simultaneously trains lumbar extensors, glute max, and contralateral rotator coordination. Unique in that it builds core stability and erector strength simultaneously without any spinal compression.',
+               why:'McGill Big 3 exercise — simultaneously trains lumbar extensors, glute max, and contralateral rotator coordination. Unique in that it builds core stability and erector strength simultaneously.',
                cues:['On all fours. Hands under shoulders, knees under hips.','Extend opposite arm and leg. Back stays level — no rotation.','5-sec hold at full extension. 10 per side = 1 set.']},
             ]},
             {label:'Cardio Finisher · 25 min', cardio:true, exs:[
@@ -4811,7 +4817,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
               {id:'fb-abd',   name:'Abductor Machine', badge:'isolation', sets:3, w:85, r:20, rest:45, compound:false,
-               why:'Glute medius is the most undertrained muscle in most men\'s programs. It stabilizes every compound lower body movement. When it\'s weak, your knees and lower back know it.',
+               why:'Glute medius is the most undertrained muscle in most men\'s programs. It stabilizes every compound lower body movement.',
                cues:['Slight forward lean — takes TFL out, puts load on glute med.','Full range, full hold at end position.','Control the return. No slamming.']},
               {id:'fb-calf2', name:'Seated Calf Raise', badge:'isolation', sets:3, w:80, r:20, rest:45, compound:false,
                why:'Soleus work — different muscle than standing calf. Bent knee removes gastrocnemius. Deep calf with its own hypertrophy potential.',
@@ -4819,7 +4825,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'fb-fri-hkr',  name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Hip flexion with a loaded hanging position — demanding work for the rectus abdominis and hip flexors. The shoulder girdle also works to maintain the hang. Decompresses the spine after a heavy squat session.',
+               why:'Hip flexion with a loaded hanging position — demanding work for the rectus abdominis and hip flexors. The shoulder girdle also works to maintain the hang.',
                cues:['Hang from bar with full shoulder extension.','Raise knees to hip height or above — controlled.','Lower slowly. 3-sec eccentric. No swinging.']},
               {id:'fb-fri-pl',   name:'Plank', badge:'core', sets:3, w:0, r:45, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'sec',
                why:'Anti-extension baseline — a standard measure of core endurance. Closing the training week with a stability finisher reinforces the bracing pattern for weekend recovery.',
@@ -4841,7 +4847,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'bm-bench', name:'Low Incline Barbell Press', badge:'compound', sets:4, w:140, r:10, rest:120, compound:true,
-               why:'30° incline suits taller lifters well. Keeps chest as primary driver through full ROM. A shoulder-friendly pressing angle.',
+               why:'A 30° incline is a sensible top end for chest pressing: from about 45° up the front delts become the most active muscle (Rodríguez-Ridao et al. 2020, PMC7579505).',
                warning:svgIcon('alert')+' GRIP: Bar across the base of fingers — diagonal, low pinky side. Use wrist wraps. Switch to DB if palm pain fires.',
                cues:['Scapulae retracted and depressed before unracking.','Bar path diagonal: touches nipple line, drives to above collarbone.','3-second eccentric every rep — the negative builds more than the concentric.','Drive feet into the floor. Leg drive transfers through the chain.']},
               {id:'bm-press', name:'Arnold Press', badge:'compound', sets:3, w:40, r:10, rest:120, compound:true,
@@ -4867,7 +4873,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Weighted core work with direct progressive overload. Cable constant tension eliminates the slack at bottom that bodyweight crunches have. For hypertrophy, this is the ab equivalent of a curl — the rectus abdominis needs load to grow.',
                cues:['Kneel facing cable. Rope at forehead.','Crunch DOWN toward knees — elbows to thighs.','1-sec hold at bottom. Slow 3-sec return. Feel every inch.']},
               {id:'bm-mon-db',   name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Builds the transverse abdominis and deep stabilizers that no crunching exercise reaches. These muscles are the internal brace that protects the spine under heavy compound loads — critical on press days.',
+               why:'Builds the transverse abdominis and deep stabilizers that no crunching exercise reaches. These muscles are part of the trunk brace used under heavy compound loads — critical on press days.',
                cues:['Lie on back. Arms to ceiling, knees 90° above hips.','Opposite arm + leg lower toward floor. Back FLAT throughout.','5-sec descent, slow return. 10 per side = 1 set.']},
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
@@ -4880,7 +4886,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2–3 min', exs:[
               {id:'bm-rdl', name:'Romanian Deadlift', badge:'compound', sets:4, w:135, r:8, rest:150, compound:true,
-               why:'Constant hamstring tension throughout. No slack point unlike conventional deadlift. Safer spinal load at higher bodyweights.',
+               why:'Constant hamstring tension throughout. No slack point unlike conventional deadlift.',
                cues:['Push hips back — not down. Close car door with your butt.','Bar against legs the entire descent.','Hamstring stretch at mid-shin for taller lifters.','Drive hips forward at top. Full glute lockout.']},
               {id:'bm-hip',  name:'Hip Thrust', badge:'compound', sets:3, w:135, r:10, rest:120, compound:true,
                why:'Loads the glute in the fully shortened position, at full hip extension. Primary movement, not a finisher.',
@@ -4907,7 +4913,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Posterior core on a posterior chain day — intentional pairing. The erector spinae and multifidus are as much "core" as the rectus abdominis. On RDL/hip thrust days they are already warm. Direct erector training creates the muscular symmetry that prevents the forward lean breakdown point in heavy compounds.',
                cues:['Neutral spine at start. Brace before moving.','Rise until body is in a straight line. Not hyperextended.','2-sec hold. 3-sec lower. Add a 25 lb plate to chest when 15 feels easy.']},
               {id:'bm-tue-hlr',  name:'Hanging Leg Raise', badge:'core', sets:3, w:0, r:10, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'A progressive hip-flexion core exercise: full range from dead hang to legs parallel (or above) gives the lower rectus and hip flexors a long range to work through. Traction effect decompresses lumbar after heavy deadlifts.',
+               why:'A progressive hip-flexion core exercise: full range from dead hang to legs parallel (or above) gives the lower rectus and hip flexors a long range to work through.',
                cues:['Dead hang from bar. Shoulders depressed.','Raise legs straight (or slightly bent) to parallel or above.','3-sec lowering phase — slow negatives build the most here.']},
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
@@ -4920,7 +4926,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'bm-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:110, r:10, rest:120, compound:true,
-               why:'Neutral grip allows fuller ROM, reduces rotator cuff strain, keeps bicep in stronger position throughout. Replaces behind-neck permanently.',
+               why:'Neutral grip allows fuller ROM and keeps the biceps in a stronger position throughout. Replaces behind-neck permanently.',
                cues:['Lean back 10–15 degrees. Correct body angle.','Lead with elbows — into back pockets.','Full dead hang at top. Earn the lat stretch.','Chest up throughout.']},
               {id:'bm-row',  name:'Seated Cable Row', badge:'compound', sets:4, w:120, r:10, rest:120, compound:true,
                why:'Wide overhand grip: rhomboids, lower traps, rear delts — the muscles responsible for posture improvement visible in a suit or dress shirt.',
@@ -4965,7 +4971,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2–3 min', exs:[
               {id:'bm-hack', name:'Hack Squat', badge:'compound', sets:4, w:180, r:8, rest:150, compound:true,
-               why:'At 6\'3", barbell back squat mechanics shift load to the lower back due to femur length. Hack squat keeps your torso supported and upright, which takes the lower back out of the limiting position and lets the quads do the work. A good fit for your structure.',
+               why:'Hack squat keeps your torso supported and upright on a fixed sled, so the quads do the work rather than balance.',
                cues:['Feet mid-platform, shoulder-width, 20–30° out.','Below parallel. No partial reps.','3-sec eccentric. No lockout at top — maintain tension.']},
               {id:'bm-bss',  name:'Bulgarian Split Squat', badge:'compound', sets:3, w:27, r:8, rest:120, compound:true,
                why:'Single-leg training loads each leg hard at a lower total load. Hip flexor stretch on rear leg is therapeutic for desk-sitting lifters.',
@@ -4976,7 +4982,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Quad isolation through full extension under load, including the inner quad just above the knee.',
                cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
               {id:'bm-abd',  name:'Abductor Machine', badge:'isolation', sets:3, w:100, r:20, rest:45, compound:false,
-               why:'Glute medius stabilizes every lower body movement. When it is weak, the knees and lower back compensate. Training it directly makes everything else better.',
+               why:'Glute medius stabilizes every lower body movement. Training it directly makes everything else better.',
                cues:['Slight forward lean — loads glute med, not TFL.','Full range, hold at end.','Control the return.']},
               {id:'bm-calf2',name:'Seated Calf Raise', badge:'isolation', sets:4, w:90, r:20, rest:45, compound:false,
                why:'With the knee bent the gastrocnemius goes slack, so this raise works mainly the soleus underneath.',
@@ -4987,7 +4993,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Lateral core training — the one movement plane almost every program ignores. Quadratus lumborum and oblique stability directly transfer to hip stability under heavy single-leg loads like split squats (which you just did).',
                cues:['Elbow under shoulder. Body in a straight diagonal line.','Drive hips up. Hold 40 sec each side.','Progress: add hip dips (lower and raise) to make it dynamic.']},
               {id:'bm-fri-rc',   name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Targets lower rectus abdominis through hip flexion — the area most visible in body composition change. No neck involvement, no lumbar compression. At the end of a heavy lower day the core is already warm and ready for this direct work.',
+               why:'Targets lower rectus abdominis through hip flexion — the area most visible in body composition change. At the end of a heavy lower day the core is already warm and ready for this direct work.',
                cues:['Lie flat. Knees at 90°.','Roll hips off floor using abs — not hip flexors.','3-sec lowering. Don\'t let feet touch ground between reps.']},
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
@@ -5028,7 +5034,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'tr-mon-db',   name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Foundational anti-rotation movement for the recomp athlete. Trains the deep core stabilizers (transverse abdominis, multifidus) that are responsible for protecting the spine during the explosive HIIT work that follows. Specific to the antagonist superset format — builds the stability base that makes heavy paired sets safer.',
+               why:'Foundational anti-rotation movement for the recomp athlete. Trains the deep core stabilizers (transverse abdominis, multifidus) that brace the trunk during the explosive HIIT work that follows. Specific to the antagonist superset format — builds the stability base used in heavy paired sets.',
                cues:['Lie on back. Arms to ceiling, knees 90° above hips.','Lower opposite arm + leg slowly. Back flat the entire time.','5-sec descent per limb. 10 per side = 1 set.']},
               {id:'tr-mon-pp',   name:'Pallof Press', badge:'core', sets:3, w:25, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
                why:'Anti-rotation resistance training — the cable\'s lateral pull challenges the obliques and deep stabilizers to resist rotation under load. Directly relevant to the pressing and rowing supersets on this day: core anti-rotation strength is what allows you to transfer force cleanly.',
@@ -5060,7 +5066,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'tr-tue-be',   name:'Back Extension', badge:'core', sets:3, w:0, r:15, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'On a heavy posterior chain day (RDL + hip thrust), the erectors and multifidus are already primed. Direct back extension work on this day accelerates their adaptation and creates the posterior core strength that prevents breakdown in heavy pulls. The most undertrained "ab" exercise in most programs.',
+               why:'On a heavy posterior chain day (RDL + hip thrust), the erectors and multifidus are already primed. Direct back extension work on this day accelerates their adaptation and builds posterior core strength for heavy pulls. The most undertrained "ab" exercise in most programs.',
                cues:['Neutral spine at bottom. Brace abs.','Lift until body is straight — not beyond.','2-sec hold at top. Slow controlled lower.']},
               {id:'tr-tue-sp',   name:'Side Plank', badge:'core', sets:3, w:0, r:40, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'sec',
                why:'Lateral stability for the recomp athlete. The KB swings that follow demand anti-lateral core strength to prevent hip shift under load. Side plank directly trains this, and it is one of McGill\'s Big 3 core exercises.',
@@ -5103,7 +5109,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Loaded flexion on a pull-dominant day — the pulling muscles (lats, rhomboids) pull the spine into extension all session, making flexion work the intelligent counterbalance. Cable crunch\'s constant tension and progressive load make it a loadable, progressive ab exercise.',
                cues:['Kneel facing cable. Rope at forehead height.','Crunch DOWN — elbows toward knees.','1-sec hold. Slow return. The weight should be challenging at rep 10.']},
               {id:'tr-thu-bd',   name:'Bird Dog', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'McGill Big 3 closer — builds the erector and glute coordination chain in the most spine-safe position. On a high-volume upper day, this low-intensity movement actively promotes recovery while maintaining core neural drive.',
+               why:'McGill Big 3 closer — builds the erector and glute coordination chain. On a high-volume upper day, this low-intensity movement actively promotes recovery while maintaining core neural drive.',
                cues:['All fours. Hands under shoulders, knees under hips.','Opposite arm + leg extended. Back level — no rotation.','5-sec hold. 10 per side = 1 set.']},
             ]},
             {label:'HIIT Finisher · 15 min', cardio:true, exs:[
@@ -5116,7 +5122,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'tr-lpress', name:'Leg Press', badge:'compound', sets:4, w:270, r:12, rest:120, compound:true,
-               why:'Machine-guided path lets you load heavier without spinal compression. At 12 reps, leg press creates enormous metabolic demand — the largest muscles under heavy load for extended time.',
+               why:'Machine-guided path lets you load heavier. At 12 reps, leg press creates enormous metabolic demand — the largest muscles under heavy load for extended time.',
                cues:['Feet shoulder-width, mid-platform, 20–30° toe-out.','Full depth — knees toward armpits.','Do not lock out at top — maintain tension.','3-sec eccentric every rep.']},
               {id:'tr-hip',    name:'Hip Thrust', badge:'compound', sets:4, w:135, r:10, rest:120, compound:true,
                why:'Loads the glute in the fully shortened position, at full hip extension. Glutes are the largest muscle — training them hard burns the most calories.',
@@ -5135,12 +5141,12 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Demanding anti-extension work. After a heavy leg press + hip thrust session, the anterior core is warm and conditioned — primed for high-intensity anti-extension work. A hard bodyweight ab exercise that trains the rectus abdominis through a long lever.',
                cues:['Kneel, wheel under shoulders.','Roll out slowly. Back stays neutral — do not let it arch.','Only go as far as you can maintain form. Pull back by squeezing abs.']},
               {id:'tr-fri-hkr',  name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Hip flexion decompresses the spine after the heavy lower compounds. The hanging position creates traction while the leg raise recruits lower rectus and hip flexors. Closing the training week with decompression work accelerates the weekend recovery window.',
+               why:'The hanging leg raise recruits the lower rectus and hip flexors after the heavy lower compounds, closing the training week.',
                cues:['Hang from bar. Full shoulder extension.','Raise knees to hip height or above. Controlled.','3-sec lower. No swinging. If too easy, extend legs straight.']},
             ]},
             {label:'Metabolic Finisher · 15 min', cardio:true, exs:[
               {id:'tr-c4', name:'Incline Treadmill — Intervals', badge:'cardio', cardioOnly:true,
-               cardioDesc:'1 min fast walk (4.0 mph, 10% incline) / 1 min easy (3.0 mph, 2% incline) × 7–8 rounds. Incline walking intervals are joint-friendly after heavy legs while creating significant calorie burn. Closes the training week.', zone:'HR 140–165 BPM intervals', duration:15}
+               cardioDesc:'1 min fast walk (4.0 mph, 10% incline) / 1 min easy (3.0 mph, 2% incline) × 7–8 rounds. Incline walking intervals add conditioning after heavy legs while creating significant calorie burn. Closes the training week.', zone:'HR 140–165 BPM intervals', duration:15}
             ]}
           ]
         }
@@ -5175,7 +5181,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'st-db', name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Anti-extension bracing is the same skill that keeps the trunk rigid under a heavy bar. Zero spinal shear.',
+               why:'Anti-extension bracing is the same skill that keeps the trunk rigid under a heavy bar.',
                cues:['Lower back pressed to floor throughout.','Opposite arm and leg lower slowly.','10 per side = 1 set.']},
               {id:'st-sp', name:'Side Plank', badge:'core', sets:3, w:0, r:35, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'sec',
                why:'Lateral core stiffness transfers directly to staying rigid under maximal loads.',
@@ -5206,7 +5212,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Erector endurance is the insurance policy on every heavy hinge.',
                cues:['Neutral spine throughout.','Rise to straight — never hyperextended.','2-sec hold at top.']},
               {id:'st-rc', name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Loads the rectus through hip flexion with zero lumbar compression after a heavy hinge session.',
+               why:'Loads the rectus through hip flexion after a heavy hinge session.',
                cues:['Curl hips off the floor with the abs, not momentum.','3-sec lower.','Feet never touch down between reps.']},
             ]}
           ]
@@ -5231,7 +5237,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'st-hkr', name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Hip flexion under traction decompresses the spine and builds the grip endurance heavy pulling demands.',
+               why:'Hip flexion from a hang builds the grip endurance heavy pulling demands.',
                cues:['Full hang.','Knees to hip height, controlled.','3-sec lower, no swing.']},
               {id:'st-db3', name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
                why:'Anti-extension bracing, second exposure of the week.',
@@ -5322,7 +5328,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Erector endurance maintained alongside the hinge.',
                cues:['Neutral spine.','Rise to straight, never past.','2-sec hold.']},
               {id:'mt-rc', name:'Reverse Crunch', badge:'core', sets:2, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Lower rectus at maintenance dose, zero lumbar compression.',
+               why:'Lower rectus at maintenance dose.',
                cues:['Curl hips with the abs.','Slow lower.','No momentum.']},
             ]}
           ]
@@ -5347,7 +5353,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'mt-hkr', name:'Hanging Knee Raise', badge:'core', sets:2, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Spinal decompression plus grip, maintenance dose.',
+               why:'Hanging hip-flexion core work plus grip, maintenance dose.',
                cues:['Full hang.','Controlled raise.','3-sec lower.']},
               {id:'mt-db3', name:'Dead Bug', badge:'core', sets:2, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
                why:'Second core-control exposure of the week.',
@@ -5411,7 +5417,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
      why:'Bicep isolation with cable behind body — unique stretch position unavailable from standard curls.',
      cues:['Cable at hip height behind body.','Curl with shoulder pinned back.']},
     {id:'sub-lrow',  name:'Landmine Row',            badge:'compound',  tier:'full_gym', sets:3, w:70, r:10, rest:75, compound:true,
-     why:'Compound pull with neutral grip — different stimulus than cable row, no spine compression.',
+     why:'Compound pull with neutral grip — different stimulus than cable row.',
      cues:['Hinge at hip. Drive elbow to hip. Chest tall throughout.']},
     {id:'sub-ipu',   name:'Incline Push-Up',        badge:'isolation', tier:'home', sets:3, w:0, r:15, rest:45, compound:false,
      why:'Push filler — hands elevated on a chair/counter reduces load versus a standard push-up, useful when the push-day pool is already exhausted.',
@@ -5775,47 +5781,67 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   };
 
   // ─── Female programs ────────────────────────────────────────────────────────
-  // BUG-280 (2026-12-09). Where this library and `programs` above prescribe different exercises,
-  // each differing exercise is recorded, with a CITED/UNCITED verdict and what was searched, in
-  // scripts/fixtures/inventory-reconciliation-baseline.json (sections D_programs_only and
-  // D_femalePrograms_only), and scripts/inventory-reconciliation-smoke.mjs (R3, R4v) holds that
-  // record to the code. Read the verdicts there before treating a difference as deliberate
-  // sex-specific programming: as of 2026-12-09 none was found to be cited. Both libraries are read only
-  // by the emergency fallback at the end of getProgram() (activePrograms), which runs when
-  // buildDynamicProgram() returns null. The 'Cable Kickback' entries below are TRICEPS
-  // kickbacks (see their why and cues) but share their display text with EXERCISE_BANK
-  // 'cable-kickback', a glute entry, so a lookup by that text resolves to the glute exercise.
+  // BUG-280 (2026-12-09; ruled 2026-12-14). This library selects the SAME exercise as `programs`
+  // above in every slot (goal, day, block, position). Kerwin's ruling, 2026-12-14, after the
+  // 2026-12-09 research found every exercise that differed by sex here uncited (the verdicts are in
+  // scripts/fixtures/inventory-reconciliation-baseline.json as of commit 1a89299), and research-report
+  // (8) §5 and the Exercise Science Framework §5 say programming should be identical between sexes
+  // with differences only in load: "If research says it's not a big deal, then it's not a big deal.
+  // Keep the gender thing though for the UI components that come with it", then "Yes" to the women's
+  // backup lift list using the same lifts as the men's. The ruling covers exercise SELECTION only.
+  // Still different by sex here, on purpose: starting loads (w); reps on some slots with the same
+  // exercise (mostly build_muscle and transform, where women run 2-3 reps higher per the Programming
+  // Architecture Reference's uncited women's build_muscle note, which research-report (8) §5
+  // contradicts: open; also some fat_burn reps and core hold times); sets on one slot; copy (why,
+  // cues, rationale, cardio text); cardio heart-rate zones. scripts/inventory-reconciliation-smoke.mjs
+  // R12 fails if any slot's exercise name, or the day/block/slot layout, differs between the two.
+  // A slot whose exercise changed on 2026-12-14 is written withSeedW({...}): its why and cues were
+  // copied from the EXERCISE_BANK entry of that name on that date (some of the men's static copy
+  // describes one lifter's build), and its starting load w comes from seedWeight(entry, { sex: 'F' }),
+  // D26's one owner, at run time. Its sets, reps and rest are the female slot's, except where they
+  // belonged to the exercise it replaced (the BUG-280 commit of 2026-12-14 lists each). An exercise
+  // that moved to another slot of the same day (or, for three of them, of the same goal) kept its own
+  // female object, with the sets and rest of the slot it moved into. Both libraries are read only by
+  // the emergency fallback at the end of getProgram() (activePrograms), which runs when
+  // buildDynamicProgram() returns null.
+  // withSeedW throws for a name that is not an EXERCISE_BANK name instead of returning seedWeight's
+  // silent 0 lb for an unknown entry.
+  const withSeedW = (ex) => {
+    const e = bankEntryByName(ex.name);
+    if (!e) throw new Error(`femalePrograms: '${ex.name}' is not an EXERCISE_BANK name, so it has no starting load`);
+    return { ...ex, w: seedWeight(e, { sex: 'F' }) };
+  };
   const femalePrograms = {
     fat_burn: {
       4: [
         { key:'day1', label:'Day 1 · Upper Circuit', color:'var(--red)', rationale:'Upper body circuit with short rest to keep heart rate elevated.',
           blocks:[
             {label:'Compound Block · Rest 60 sec', exs:[
-              {id:'fbf-bench', name:'DB Bench Press', badge:'compound', sets:4, w:20, r:15, rest:60, compound:true,
-               why:'DB press at higher reps creates metabolic demand while developing chest and shoulders.',
-               cues:['Retract shoulder blades before pressing.','Full range — DBs at chest level at bottom.','Controlled 2-sec eccentric every rep.']},
+              withSeedW({id:'fbf-bench', name:'Low Incline Barbell Press', badge:'compound', sets:4, r:15, rest:60, compound:true,
+               why:'In a five-angle EMG study, upper-chest activity was highest at about 30°, while from 45° up the front delts were the most active muscle and upper-chest activity was clearly lower by 60° (Rodríguez-Ridao et al. 2020, PMC7579505). The 30° peak was not clearly above a flat or 15° bench, so treat 30° as a sensible top end before the front delts take over, not a proven upgrade over flat.',
+               cues:['Retract scapula','Lower to mid-chest','Drive through heels','Full lockout at top']}),
               {id:'fbf-press', name:'Arnold Press', badge:'compound', sets:3, w:15, r:15, rest:60, compound:true,
                why:'Full delt recruitment in one movement. The rotation hits all three heads.',
                cues:['Start palms facing you. Rotate outward as you press.','Elbows slightly in front of torso.','Core braced — no lumbar arch.']},
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
+              withSeedW({id:'fbf-fly', name:'Cable Low-to-High Fly', badge:'isolation', sets:3, r:15, rest:45, compound:false,
+               why:'Cable maintains constant tension through the full arc — dumbbells go slack at the top. Low-to-high arc preferentially loads the clavicular pec fibres in the shortened position where they produce peak force.',
+               cues:['Set cables at ankle height','Slight forward lean','Soft elbows — this is not a press','Squeeze at the top like hugging a barrel']}),
               {id:'fbf-lat', name:'Cable Lateral Raise', badge:'isolation', sets:3, w:7.5, r:20, rest:45, compound:false,
                why:'Lateral delt creates shoulder-to-waist ratio. High reps and short rest maximize development.',
                cues:['Lead with elbow — pinky slightly higher than thumb.','Stop at shoulder height.','4-sec negative.']},
-              {id:'fbf-kick', name:'Cable Kickback', badge:'isolation', sets:3, w:15, r:20, rest:45, compound:false,
-               why:'Tricep isolation at higher reps. Full extension at the top builds definition.',
-               cues:['Slight forward hinge. Upper arm stays parallel to floor.','Full extension — squeeze 1 second.','Controlled return.']},
               {id:'fbf-push', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:20, r:20, rest:45, compound:false,
                why:'High-rep pushdowns create metabolic demand and definition in the tricep.',
                cues:['15° forward hinge.','Full extension at bottom. Squeeze 1 second.','Drop weight on final set, continue to failure.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'fbf-mon-db', name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Anti-rotation movement that builds deep core stability without spinal shear.',
+               why:'Anti-rotation movement that builds deep core stability.',
                cues:['Lie on back. Arms to ceiling, knees at 90°.','Lower opposite arm and leg. Lower back stays pressed to floor.','10 per side = 1 set.']},
-              {id:'fbf-mon-sp', name:'Side Plank', badge:'core', sets:3, w:0, r:30, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'sec',
-               why:'Lateral core stability. Quadratus lumborum and oblique strength.',
-               cues:['Elbow under shoulder. Hips stacked. Drive hips up.','30 sec each side.']},
+              {id:'fbf-tue-rc', name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
+               why:'Lower rectus abdominis through hip flexion.',
+               cues:['Lie flat. Knees at 90°.','Curl hips off the floor using abs.','3-sec eccentric.']},
             ]},
             {label:'Cardio Finisher · 25 min', cardio:true, exs:[
               {id:'fbf-cardio1', name:'Incline Treadmill — Zone 2', badge:'cardio', cardioOnly:true,
@@ -5823,15 +5849,15 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day2', label:'Day 2 · Lower Circuit', color:'var(--orange)', rationale:'Hip thrust primary — highest glute activation of any exercise. Lower body fat burn through the largest muscle groups.',
+        { key:'day2', label:'Day 2 · Lower Circuit', color:'var(--orange)', rationale:'Lower body fat burn day. Hip hinge + quad work with minimal rest. The legs are the largest muscle group — training them hard burns the most calories.',
           blocks:[
             {label:'Compound Block · Rest 75 sec', exs:[
-              {id:'fbf-hip', name:'Hip Thrust', badge:'compound', sets:4, w:45, r:15, rest:75, compound:true,
-               why:'Loads the glutes at full hip extension. At higher reps, becomes metabolically demanding while building the glutes.',
-               cues:['Bench at shoulder blade base. Feet flat, shoulder-width.','Drive through full foot. 2-sec hold at top.','Chin tucked. Do not hyperextend the spine.']},
-              {id:'fbf-rdl', name:'Romanian Deadlift', badge:'compound', sets:3, w:35, r:15, rest:75, compound:true,
+              {id:'fbf-rdl', name:'Romanian Deadlift', badge:'compound', sets:4, w:35, r:15, rest:75, compound:true,
                why:'Constant hamstring tension throughout. Hip hinge pattern builds posterior chain.',
                cues:['Push hips back — not down.','DBs against legs throughout descent.','Hamstring stretch at bottom. Drive hips forward at top.']},
+              {id:'fbf-hip', name:'Hip Thrust', badge:'compound', sets:3, w:45, r:15, rest:75, compound:true,
+               why:'Loads the glutes at full hip extension. At higher reps, becomes metabolically demanding while building the glutes.',
+               cues:['Bench at shoulder blade base. Feet flat, shoulder-width.','Drive through full foot. 2-sec hold at top.','Chin tucked. Do not hyperextend the spine.']},
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
               {id:'fbf-lcurl', name:'Lying Leg Curl', badge:'isolation', sets:3, w:30, r:15, rest:45, compound:false,
@@ -5840,17 +5866,17 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
               {id:'fbf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:30, r:20, rest:45, compound:false,
                why:'Quad isolation at high reps. Trains the quadriceps as a group: a review of 20 EMG studies (Smith et al. 2009, DOI 10.1080/09593980802686953) found that changing joint position or adding a co-contraction did not raise VMO activity over the vastus lateralis.',
                cues:[LEG_EXTENSION_RECLINE_CUE,'Pad at base of shin.','Full extension, 1-sec squeeze at top.','Slow controlled return.']},
-              {id:'fbf-abd', name:'Abductor Machine', badge:'isolation', sets:3, w:60, r:20, rest:45, compound:false,
-               why:'Glute medius creates hip shape and stabilizes every lower body movement.',
-               cues:['Slight forward lean — loads glute med, not TFL.','Full range, hold at end.','Control the return.']},
+              withSeedW({id:'fbf-calf1', name:'Standing Calf Raise', badge:'isolation', sets:3, r:20, rest:45, compound:false,
+               why:'The gastrocnemius is bi-articular — it crosses both the ankle and knee. Straight-knee position fully recruits both heads. This is the primary exercise for calf mass.',
+               cues:['Full stretch at the bottom: heel below platform level','Rise to maximum height on tiptoe','Pause one count at the top — no bouncing','Slow descent — 3-count lower']}),
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'fbf-tue-be', name:'Back Extension', badge:'core', sets:3, w:0, r:15, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Posterior chain core pairs with hip hinge day. Direct erector training reduces lower back injury risk.',
+               why:'Posterior chain core pairs with hip hinge day.',
                cues:['Neutral spine. Brace abs before moving.','Rise until body is straight — not hyperextended.','2-sec hold. 3-sec lower.']},
-              {id:'fbf-tue-rc', name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Lower rectus abdominis through hip flexion. No neck strain, no lumbar compression.',
-               cues:['Lie flat. Knees at 90°.','Curl hips off the floor using abs.','3-sec eccentric.']},
+              {id:'fbf-mon-sp', name:'Side Plank', badge:'core', sets:3, w:0, r:30, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'sec',
+               why:'Lateral core stability. Quadratus lumborum and oblique strength.',
+               cues:['Elbow under shoulder. Hips stacked. Drive hips up.','30 sec each side.']},
             ]},
             {label:'Cardio Finisher · 25 min', cardio:true, exs:[
               {id:'fbf-cardio2', name:'Stationary Bike — Zone 2', badge:'cardio', cardioOnly:true,
@@ -5884,40 +5910,42 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Weighted core work you can progressively overload. Constant tension builds visible abs.',
                cues:['Kneel facing cable. Rope at forehead.','Crunch DOWN toward knees.','Hold 1 sec at bottom.']},
               {id:'fbf-thu-bd', name:'Bird Dog', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Builds lumbar extensors and glute coordination. No spinal compression.',
+               why:'Builds lumbar extensors and glute coordination.',
                cues:['On all fours. Extend opposite arm and leg.','Back stays level — no rotation.','5-sec hold. 10 per side = 1 set.']},
             ]},
             {label:'Cardio Finisher · 25 min', cardio:true, exs:[
-              {id:'fbf-cardio3', name:'Elliptical — Zone 2', badge:'cardio', cardioOnly:true,
+              {id:'fbf-cardio3', name:'Elliptical or Rower', badge:'cardio', cardioOnly:true,
                cardioDesc:'Low-impact full-body. Keeps total burn high without stressing the fatigued back.', zone:'HR 125–145 BPM', duration:25}
             ]}
           ]
         },
-        { key:'day4', label:'Day 4 · Lower Burn', color:'var(--orange)', rationale:'Unilateral lower session. Bulgarian split squat primary — single-leg work maximizes glute development and corrects imbalances.',
+        { key:'day4', label:'Day 4 · Lower Burn', color:'var(--orange)', rationale:'Final lower session. Squat pattern + accessory work. End with Zone 2 to close the training week and protect the weekend recovery.',
           blocks:[
             {label:'Compound Block · Rest 75 sec', exs:[
-              {id:'fbf-bss', name:'Bulgarian Split Squat', badge:'compound', sets:4, w:15, r:12, rest:75, compound:true,
+              withSeedW({id:'fbf-hack', name:'Hack Squat', badge:'compound', sets:4, r:15, rest:75, compound:true,
+               why:'Machine allows heavier quad loading than most free-weight squats — all force goes into the quad, not balance.',
+               cues:['Feet shoulder-width on platform, toes slightly out','Keep heels flat — do not rise on toes at the bottom','Descend to 90° or lower if mobility allows','Drive through heels to extend']}),
+              {id:'fbf-bss', name:'Bulgarian Split Squat', badge:'compound', sets:3, w:15, r:12, rest:75, compound:true,
                why:'Single-leg compound — maximum glute and quad development. Catches and corrects left-right imbalances.',
                cues:['Rear foot elevated. Front foot far enough for vertical shin.','Descend straight down.','Drive through the heel of the front foot.']},
-              {id:'fbf-gob', name:'Goblet Squat', badge:'compound', sets:3, w:25, r:15, rest:75, compound:true,
-               why:'Front-loaded squat forces upright torso — strong quad and glute work.',
-               cues:['Hold DB at chest. Elbows inside knees at bottom.','Below parallel — full depth.','Drive through full foot at top.']},
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
-              {id:'fbf-slcurl', name:'Single-Leg Curl', badge:'isolation', sets:3, w:20, r:15, rest:45, compound:false,
-               why:'Unilateral hamstring work surfaces and corrects imbalances.',
-               cues:['Hips pressed into pad. No lifting.','Full extension every rep.','3-sec eccentric.']},
               {id:'fbf-abd2', name:'Abductor Machine', badge:'isolation', sets:3, w:60, r:20, rest:45, compound:false,
                why:'Glute medius closes the session — essential for hip shape and lower body stability.',
                cues:['Forward lean. Full range. Hold at end position. Control return.']},
+              withSeedW({id:'fbf-calf2', name:'Seated Calf Raise', badge:'isolation', sets:3, r:20, rest:45, compound:false,
+               // BUG-280 (2026-12-14) — why and cues copied from EXERCISE_BANK 'seated-calf-raise' (BUG-287), same source:
+               // Kinoshita et al. 2023, Front Physiol 14:1272106, DOI 10.3389/fphys.2023.1272106, PMC10753835.
+               why:'With the knee bent the gastrocnemius goes slack, so this raise works mainly the soleus underneath. In a small 12-week trial in untrained adults it grew the gastrocnemius very little and grew the soleus about the same as standing raises did, so standing raises are the priority and this one adds variety and soleus-focused work.',
+               cues:['Pad just above the knee, not on the kneecap','Full stretch at the bottom','Rise to maximum height; pause one count']}),
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
+              {id:'fbf-fri-hkr', name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
+               why:'Hip-flexion core work after lower compounds.',
+               cues:['Hang from bar. Full shoulder extension.','Raise knees to hip height. Controlled.','3-sec lower. No swinging.']},
               {id:'fbf-fri-pl', name:'Plank', badge:'core', sets:3, w:0, r:40, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'sec',
                why:'Anti-extension baseline. Reinforces the bracing pattern for the training week close.',
                cues:['Forearms under shoulders. Hips level.','Squeeze glutes and quads. Breathe.']},
-              {id:'fbf-fri-hkr', name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Hip flexion decompresses the spine after lower compounds.',
-               cues:['Hang from bar. Full shoulder extension.','Raise knees to hip height. Controlled.','3-sec lower. No swinging.']},
             ]},
             {label:'Cardio Finisher · 25 min', cardio:true, exs:[
               {id:'fbf-cardio4', name:'Bike — Easy Zone 2', badge:'cardio', cardioOnly:true,
@@ -5932,9 +5960,9 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
         { key:'day1', label:'Day 1 · Upper A', color:'var(--accent)', rationale:'Push-dominant upper day. Chest and shoulder compounds when CNS is freshest.',
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
-              {id:'bmf-bench', name:'DB Bench Press', badge:'compound', sets:4, w:20, r:12, rest:120, compound:true,
-               why:'Each dumbbell moves on its own path, so the stabilizers work on every rep.',
-               cues:['Retract shoulder blades. DBs at chest level at bottom.','Press to lockout. Squeeze 1 sec at top.','3-sec eccentric every rep.']},
+              withSeedW({id:'bmf-bench', name:'Low Incline Barbell Press', badge:'compound', sets:4, r:12, rest:120, compound:true,
+               why:'In a five-angle EMG study, upper-chest activity was highest at about 30°, while from 45° up the front delts were the most active muscle and upper-chest activity was clearly lower by 60° (Rodríguez-Ridao et al. 2020, PMC7579505). The 30° peak was not clearly above a flat or 15° bench, so treat 30° as a sensible top end before the front delts take over, not a proven upgrade over flat.',
+               cues:['Retract scapula','Lower to mid-chest','Drive through heels','Full lockout at top']}),
               {id:'bmf-press', name:'Arnold Press', badge:'compound', sets:3, w:15, r:12, rest:120, compound:true,
                why:'All three delt heads in one movement.',
                cues:['Palms facing you at chin. Rotate outward as you press.','Elbows in front of torso plane.','Core braced.']},
@@ -5946,9 +5974,9 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
               {id:'bmf-lat', name:'Cable Lateral Raise', badge:'isolation', sets:3, w:7.5, r:15, rest:60, compound:false,
                why:'Lateral delt builds shoulder-to-waist ratio.',
                cues:['Lead with elbow. Stop at shoulder height.','4-sec negative.']},
-              {id:'bmf-kick', name:'Cable Kickback', badge:'isolation', sets:3, w:15, r:15, rest:75, compound:false,
-               why:'Tricep isolation for arm definition.',
-               cues:['Upper arm parallel to floor. Full extension — squeeze 1 second.']},
+              withSeedW({id:'bmf-ohe', name:'Tricep Overhead Extension', badge:'isolation', sets:3, r:15, rest:75, compound:false,
+               why:'The long head is the largest tricep head and the only one that crosses the shoulder, so it is lengthened and loaded hardest in overhead position. Most programs do only pushdowns, leaving the biggest head undertrained.',
+               cues:['Hold one dumbbell with both hands overhead (diamond grip)','Elbows point to the ceiling — do not flare','Lower behind the head until forearms are parallel','Press back up through the elbows — do not swing']}),
               {id:'bmf-push', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:20, r:15, rest:75, compound:false,
                why:'Lateral and medial head finisher.',
                cues:['15° lean. Full extension. Drop set on last set.']},
@@ -5958,7 +5986,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Ab work with direct progressive overload.',
                cues:['Rope at forehead. Crunch DOWN toward knees.','1-sec hold. Slow return.']},
               {id:'bmf-mon-db', name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Builds transverse abdominis — the deep brace that protects the spine under load.',
+               why:'Builds transverse abdominis — part of the deep trunk brace used under load.',
                cues:['Lie on back. Arms to ceiling, knees 90°.','Lower opposite arm + leg. Back flat.','5-sec descent. 10 per side.']},
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
@@ -5967,37 +5995,38 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day2', label:'Day 2 · Lower A', color:'var(--blue)', rationale:'Hip thrust primary — highest glute activation of any exercise. Pairs with RDL for complete posterior chain.',
+        { key:'day2', label:'Day 2 · Lower A', color:'var(--blue)', rationale:'Hip hinge dominant lower day. Posterior chain focus. Intentionally not a squat day — spacing hinge and squat sessions gives 72 hours between lower sessions.',
           blocks:[
             {label:'Compound Block · Rest 2–3 min', exs:[
-              {id:'bmf-hip', name:'Hip Thrust', badge:'compound', sets:4, w:45, r:12, rest:150, compound:true,
-               why:'Trains the glutes at full hip extension, the fully shortened position.',
-               cues:['Bench at shoulder blades. Feet flat, shoulder-width.','Drive through full foot.','Level hips at top. 2-sec hold every rep.']},
-              {id:'bmf-rdl', name:'Romanian Deadlift', badge:'compound', sets:4, w:35, r:12, rest:120, compound:true,
+              {id:'bmf-rdl', name:'Romanian Deadlift', badge:'compound', sets:4, w:35, r:12, rest:150, compound:true,
                why:'Constant hamstring tension throughout. Completes the posterior chain picture.',
                cues:['Push hips back — not down.','DBs against legs throughout.','Hamstring stretch at bottom. Drive hips forward at top.']},
-              // Bulgarian Split Squat is a compound — keep it in the Compound Block, not sandwiched
-              // between isolations in the Accessory Block (its prime movers, quads, aren't pre-exhausted
-              // by the preceding Lying Leg Curl, so accessory placement was a genuine R3 mis-order).
-              {id:'bmf-bss', name:'Bulgarian Split Squat', badge:'compound', sets:3, w:15, r:12, rest:90, compound:true,
-               why:'Unilateral training catches and corrects left-right imbalances.',
-               cues:['Rear foot elevated. Front foot far enough for vertical shin.','Drive through heel of front foot.']},
+              {id:'bmf-hip', name:'Hip Thrust', badge:'compound', sets:4, w:45, r:12, rest:120, compound:true,
+               why:'Trains the glutes at full hip extension, the fully shortened position.',
+               cues:['Bench at shoulder blades. Feet flat, shoulder-width.','Drive through full foot.','Level hips at top. 2-sec hold every rep.']},
             ]},
             {label:'Accessory Block · Rest 75 sec', exs:[
               {id:'bmf-lcurl', name:'Lying Leg Curl', badge:'isolation', sets:3, w:30, r:12, rest:75, compound:false,
                why:'Knee flexion hits the short head of bicep femoris that RDL barely touches.',
                cues:['Hips pressed into pad. Full extension every rep.','3-sec eccentric.']},
+              withSeedW({id:'bmf-slc', name:'Seated Leg Curl', badge:'isolation', sets:3, r:10, rest:75, compound:false,
+               // BUG-280 (2026-12-14) — why and cues copied from EXERCISE_BANK 'seated-leg-curl' (BUG-282), same source:
+               // Maeo S et al. (2021) Med Sci Sports Exerc 53(4):825-837, DOI 10.1249/MSS.0000000000002523,
+               // PMC7969179. 12-week within-subject MRI trial, n=20, seated vs prone curl: whole-hamstring
+               // volume +14% seated vs +9% prone; biceps femoris short head did not differ.
+               why:'Sitting with the hips bent trains the two-joint hamstrings at a longer length than lying curls do. In a 12-week MRI trial where each lifter trained one leg seated and one leg lying, the seated leg grew more total hamstring muscle; the short head grew about the same either way.',
+               cues:['Sit tall; thigh pad positioned just above the knee','Curl all the way to maximum knee flexion','Squeeze at peak — hold one count','Slow eccentric — resist the return all the way']}),
               {id:'bmf-calf1', name:'Standing Calf Raise', badge:'isolation', sets:4, w:70, r:20, rest:45, compound:false,
                why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Short rest, full range.',
                cues:['Full hang at bottom, pause. Full rise at top, pause.']},
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
               {id:'bmf-tue-be', name:'Back Extension', badge:'core', sets:3, w:0, r:15, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Posterior core on a posterior chain day. Direct erector work prevents breakdown under load.',
+               why:'Posterior core on a posterior chain day. Direct erector work.',
                cues:['Neutral spine. Brace before moving.','Rise until body is straight.','2-sec hold. 3-sec lower.']},
-              {id:'bmf-tue-hlr', name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:10, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Hip flexion decompresses lumbar after heavy deadlifts.',
-               cues:['Dead hang. Raise knees to hip height or above.','3-sec lowering phase.']},
+              withSeedW({id:'bmf-tue-hlr', name:'Hanging Leg Raise', badge:'core', sets:3, r:10, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
+               why:'The straight-leg progression of the hanging knee raise — the longer lever dramatically increases the load on the lower rectus abdominis, while the dead hang trains grip and shoulder stability. The benchmark hanging ab movement on the way to toes-to-bar.',
+               cues:['Dead hang from a bar, no swinging','Raise straight legs by curling the pelvis up — not just lifting the legs','Bring the legs to at least parallel; higher recruits more lower abs','Lower under control; keep the movement strict, not momentum-driven']}),
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
               {id:'bmf-c2', name:'Stationary Bike', badge:'cardio', cardioOnly:true,
@@ -6009,7 +6038,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'bmf-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:40, r:12, rest:120, compound:true,
-               why:'Widest back muscle. Neutral grip allows fuller ROM and reduces rotator cuff strain.',
+               why:'Widest back muscle. Neutral grip allows fuller ROM.',
                cues:['Lean back 10–15 degrees.','Lead with elbows into back pockets.','Full dead hang at top.']},
               {id:'bmf-row', name:'Seated Cable Row', badge:'compound', sets:4, w:45, r:12, rest:120, compound:true,
                why:'Rhomboids, lower traps, rear delts — posture-building muscles.',
@@ -6050,15 +6079,15 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day4', label:'Day 4 · Lower B', color:'var(--amber)', rationale:'Glute and quad session with unilateral emphasis. Bulgarian split squat as primary compound.',
+        { key:'day4', label:'Day 4 · Lower B', color:'var(--amber)', rationale:'Quad and glute session. 72 hours from the hinge day. Hack squat as primary.',
           blocks:[
             {label:'Compound Block · Rest 2–3 min', exs:[
-              {id:'bmf-bss2', name:'Bulgarian Split Squat', badge:'compound', sets:4, w:15, r:12, rest:150, compound:true,
+              withSeedW({id:'bmf-hack', name:'Hack Squat', badge:'compound', sets:4, r:12, rest:150, compound:true,
+               why:'Machine allows heavier quad loading than most free-weight squats — all force goes into the quad, not balance.',
+               cues:['Feet shoulder-width on platform, toes slightly out','Keep heels flat — do not rise on toes at the bottom','Descend to 90° or lower if mobility allows','Drive through heels to extend']}),
+              {id:'bmf-bss2', name:'Bulgarian Split Squat', badge:'compound', sets:3, w:15, r:12, rest:120, compound:true,
                why:'Per-leg stimulus at significantly lower total load. Each leg works independently.',
                cues:['Rear foot elevated, laces down.','Front foot far for vertical shin.','Descend straight down. Torso upright.']},
-              {id:'bmf-hip2', name:'Hip Thrust', badge:'compound', sets:3, w:45, r:12, rest:120, compound:true,
-               why:'Loads the glutes at full hip extension, the fully shortened position. Primary glute builder.',
-               cues:['Bench at shoulder blades. Drive through full foot.','2-sec hold at top. Level hips.']},
             ]},
             {label:'Accessory Block · Rest 75 sec', exs:[
               {id:'bmf-ext', name:'Leg Extension', badge:'isolation', sets:3, w:30, r:15, rest:75, compound:false,
@@ -6076,7 +6105,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Lateral core training after heavy unilateral loads. Reinforces hip-stabilizer chain.',
                cues:['Elbow under shoulder. Drive hips up. 35 sec each side.']},
               {id:'bmf-fri-rc', name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Lower rectus through hip flexion. No neck involvement.',
+               why:'Lower rectus through hip flexion.',
                cues:['Roll hips off floor using abs.','3-sec lowering. Feet stay off ground between reps.']},
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
@@ -6111,13 +6140,13 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
               {id:'trf-lat', name:'Cable Lateral Raise', badge:'isolation', sets:3, w:7.5, r:15, rest:45, compound:false,
                why:'Shoulder-to-waist ratio builder. Constant cable tension.',
                cues:['Lead with elbow. Stop at shoulder height. 4-sec negative.']},
-              {id:'trf-kick', name:'Cable Kickback', badge:'isolation', sets:3, w:15, r:15, rest:45, compound:false,
-               why:'Tricep definition. Full extension for maximum contraction.',
-               cues:['Upper arm parallel to floor. Full extension, squeeze.']},
+              withSeedW({id:'trf-ham', name:'Hammer Curl', badge:'isolation', sets:3, r:15, rest:45, compound:false,
+               why:'Neutral grip shifts the primary load to brachialis — the muscle beneath the bicep that pushes it up. A thick brachialis makes the bicep appear larger from every angle. Also trains brachioradialis for forearm size.',
+               cues:['Neutral grip (thumbs up), do not supinate','Elbows fixed to sides','Can be done simultaneously or alternating','Keep the wrist neutral throughout']}),
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'trf-mon-db', name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Deep core stability. Trains the brace that makes heavy paired sets safer.',
+               why:'Deep core stability. Trains the trunk brace used in heavy paired sets.',
                cues:['Arms to ceiling, knees 90°. Lower opposite arm + leg. Back flat.','5-sec descent. 10 per side.']},
               {id:'trf-mon-pp', name:'Pallof Press', badge:'core', sets:3, w:20, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
                why:'Anti-rotation under load — transfers to pressing and rowing stability.',
@@ -6129,14 +6158,14 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day2', label:'Day 2 · Lower A', color:'var(--orange)', rationale:'Hip thrust and RDL as primary compounds. Largest muscle groups burn the most calories.',
+        { key:'day2', label:'Day 2 · Lower A', color:'var(--orange)', rationale:'Heavy lower compounds followed by superset accessories and a kettlebell metabolic finisher. The largest muscle groups burn the most calories — training legs hard is the single most effective recomp strategy.',
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
-              {id:'trf-hip', name:'Hip Thrust', badge:'compound', sets:4, w:45, r:12, rest:120, compound:true,
-               why:'Trains the glutes at full hip extension. Glutes are the largest muscle — training them hard burns the most calories.',
-               cues:['Bench at shoulder blades. Feet flat, shoulder-width.','Drive through full foot. 2-sec hold at top.','Level hips. Chin tucked.']},
+              {id:'trf-goblet', name:'Goblet Squat', badge:'compound', sets:4, w:25, r:15, rest:120, compound:true,
+               why:'Front-loaded squat forces upright torso — strong quad work.',
+               cues:['Hold DB at chest. Elbows inside knees. Below parallel. Drive through full foot.']},
               {id:'trf-rdl', name:'Romanian Deadlift', badge:'compound', sets:4, w:35, r:12, rest:120, compound:true,
-               why:'Posterior chain under constant tension. Complements hip thrust for total lower body development.',
+               why:'Posterior chain under constant tension. Complements the goblet squat for total lower body development.',
                cues:['Hip hinge — hips back, not down.','DBs against legs throughout.','Hamstring stretch at bottom. Drive hips forward.']},
             ]},
             {label:'Superset Block · Rest 60 sec', exs:[
@@ -6201,20 +6230,20 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day4', label:'Day 4 · Lower B', color:'var(--amber)', rationale:'Unilateral lower emphasis. Bulgarian split squat primary. Metabolic finisher closes the training week.',
+        { key:'day4', label:'Day 4 · Lower B', color:'var(--amber)', rationale:'Quad and glute emphasis with unilateral work. Machine compounds allow heavier loading safely. Metabolic treadmill finisher closes the training block and maximizes fat oxidation.',
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
-              {id:'trf-bss', name:'Bulgarian Split Squat', badge:'compound', sets:4, w:15, r:12, rest:120, compound:true,
-               why:'Maximum per-leg stimulus at lower total load. Each leg works independently.',
-               cues:['Rear foot elevated. Front foot far for vertical shin.','Descend straight down. Torso upright.']},
+              withSeedW({id:'trf-lpress', name:'Leg Press', badge:'compound', sets:4, r:12, rest:120, compound:true,
+               why:'No balance demand — the seat holds the body so the force goes into the quads. High-and-wide foot placement biases glutes/hamstrings; low-and-narrow biases quads.',
+               cues:['Do not lock out the knees at the top — maintain tension','Lower until thighs are 90° or below','Feet centred on platform for balanced quad loading','Back flat against pad; do not round the lower back at the bottom']}),
               {id:'trf-hip2', name:'Hip Thrust', badge:'compound', sets:4, w:45, r:12, rest:120, compound:true,
                why:'Closes lower day with maximum glute stimulus.',
                cues:['Bench at shoulder blades. 2-sec hold at top. Level hips.']},
             ]},
             {label:'Superset Block · Rest 60 sec', exs:[
-              {id:'trf-goblet', name:'Goblet Squat', badge:'compound', sets:3, w:25, r:15, rest:60, compound:true,
-               why:'Front-loaded squat forces upright torso — strong quad work.',
-               cues:['Hold DB at chest. Elbows inside knees. Below parallel. Drive through full foot.']},
+              {id:'trf-bss', name:'Bulgarian Split Squat', badge:'compound', sets:3, w:15, r:12, rest:60, compound:true,
+               why:'Maximum per-leg stimulus at lower total load. Each leg works independently.',
+               cues:['Rear foot elevated. Front foot far for vertical shin.','Descend straight down. Torso upright.']},
               {id:'trf-calf', name:'Standing Calf Raise', badge:'isolation', sets:3, w:70, r:20, rest:60, compound:false,
                why:'Straight-knee calf raises keep the gastrocnemius long, and in a small 12-week trial in untrained adults (Kinoshita 2023, PMC10753835) they grew it far more than bent-knee raises. Paired with squats to keep HR elevated.',
                cues:['Full hang at bottom. Full rise at top. Pause at both ends.']},
@@ -6224,12 +6253,12 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Demanding anti-extension work. Anterior core is warm after lower compounds.',
                cues:['Kneel, wheel under shoulders. Roll out slowly — back stays neutral.','Pull back by squeezing abs.']},
               {id:'trf-fri-hkr', name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Hip flexion decompresses spine after heavy lower work. Closes training week.',
+               why:'Hip-flexion core work after heavy lower work. Closes training week.',
                cues:['Hang from bar. Raise knees to hip height. 3-sec lower. No swinging.']},
             ]},
             {label:'Metabolic Finisher · 15 min', cardio:true, exs:[
               {id:'trf-c4', name:'Incline Treadmill — Intervals', badge:'cardio', cardioOnly:true,
-               cardioDesc:'1 min fast walk (10% incline) / 1 min easy × 7–8 rounds. Joint-friendly after heavy legs.', zone:'HR 135–160 BPM intervals', duration:15}
+               cardioDesc:'1 min fast walk (10% incline) / 1 min easy × 7–8 rounds. Conditioning after heavy legs.', zone:'HR 135–160 BPM intervals', duration:15}
             ]}
           ]
         }
@@ -6244,9 +6273,9 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
         { key:'day1', label:'Day 1 · Upper Push Strength', color:'var(--red)', rationale:'Heavy pressing day. Two maximal compound lifts with full 3-minute rest, then supportive accessory volume.',
           blocks:[
             {label:'Compound Block · Rest 180 sec', exs:[
-              {id:'stf-bench', name:'DB Bench Press', badge:'compound', sets:5, w:30, r:5, rest:180, compound:true,
-               why:'Heavy dumbbell pressing at 85%+ trains maximal recruitment across chest, anterior delt and triceps with independent-arm control.',
-               cues:['Scapulae set into the bench.','Full range without shoulder strain.','Press with maximal intent every rep.']},
+              withSeedW({id:'stf-bench', name:'Flat Barbell Press', badge:'compound', sets:5, r:5, rest:180, compound:true,
+               why:'A stable flat-bench position lets the pec major sternal fibres work against heavy loads. A common benchmark for tracking horizontal pressing strength.',
+               cues:['Retract and depress scapula into bench','Bar path: lower chest at bottom, above lower pec at lockout','Drive heels into floor throughout','Full lockout — do not stop short']}),
               {id:'stf-ohp', name:'Seated DB Shoulder Press', badge:'compound', sets:4, w:25, r:5, rest:180, compound:true,
                why:'Heavy overhead pressing builds shoulder strength the bench cannot — stability under maximal load.',
                cues:['Back flat against the pad.','Press to full lockout without shrugging.','Lower to ear level under control.']},
@@ -6272,12 +6301,12 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
         { key:'day2', label:'Day 2 · Lower Hinge Strength', color:'var(--orange)', rationale:'Heavy glute and hamstring day. The posterior chain moves the most load of any pattern — long rest, low reps, maximal intent.',
           blocks:[
             {label:'Compound Block · Rest 180 sec', exs:[
-              {id:'stf-hip', name:'Hip Thrust', badge:'compound', sets:5, w:135, r:5, rest:180, compound:true,
-               why:'Maximal glute force production at the hip — the strongest joint action in the body, loaded directly and heavy.',
-               cues:['Bench at shoulder-blade base.','Drive through the full foot to lockout.','Ribs down — no hyperextension.']},
-              {id:'stf-rdl', name:'Romanian Deadlift', badge:'compound', sets:4, w:95, r:5, rest:180, compound:true,
+              {id:'stf-rdl', name:'Romanian Deadlift', badge:'compound', sets:5, w:95, r:5, rest:180, compound:true,
                why:'The heaviest hinge available — hamstring and erector strength that carries every other lower lift.',
                cues:['Hips back, bar on the legs.','Neutral spine, brace every rep.','Drive hips through at the top.']},
+              {id:'stf-hip', name:'Hip Thrust', badge:'compound', sets:4, w:135, r:5, rest:180, compound:true,
+               why:'Maximal glute force production at the hip — the strongest joint action in the body, loaded directly and heavy.',
+               cues:['Bench at shoulder-blade base.','Drive through the full foot to lockout.','Ribs down — no hyperextension.']},
             ]},
             {label:'Accessory Block · Rest 90 sec', exs:[
               {id:'stf-curl', name:'Lying Leg Curl', badge:'isolation', sets:3, w:70, r:8, rest:90, compound:false,
@@ -6292,7 +6321,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Erector endurance is the insurance policy on every heavy hinge.',
                cues:['Neutral spine.','Rise to straight, never past.','2-sec hold at top.']},
               {id:'stf-rc', name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Rectus work through hip flexion, zero lumbar compression after heavy hinging.',
+               why:'Rectus work through hip flexion after heavy hinging.',
                cues:['Curl hips with the abs.','3-sec lower.','No momentum.']},
             ]}
           ]
@@ -6317,7 +6346,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'stf-hkr', name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Hip flexion under traction decompresses the spine and builds pulling grip endurance.',
+               why:'Hip flexion from a hang builds pulling grip endurance.',
                cues:['Full hang.','Knees to hip height.','3-sec lower, no swing.']},
               {id:'stf-db3', name:'Dead Bug', badge:'core', sets:3, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
                why:'Anti-extension bracing, second exposure of the week.',
@@ -6328,9 +6357,9 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
         { key:'day4', label:'Day 4 · Lower Quad Strength', color:'var(--orange)', rationale:'Heavy knee-dominant day closes the week — the squat pattern under maximal load is the biggest driver of total-body strength.',
           blocks:[
             {label:'Compound Block · Rest 180 sec', exs:[
-              {id:'stf-gob', name:'Goblet Squat', badge:'compound', sets:5, w:50, r:5, rest:180, compound:true,
-               why:'Heavy goblet squatting keeps the torso honest while the quads express maximal force — the safest heavy squat without a rack.',
-               cues:['Elbows inside the knees at depth.','Chest tall throughout.','Drive through the full foot.']},
+              withSeedW({id:'stf-hack', name:'Hack Squat', badge:'compound', sets:5, r:5, rest:180, compound:true,
+               why:'Machine allows heavier quad loading than most free-weight squats — all force goes into the quad, not balance.',
+               cues:['Feet shoulder-width on platform, toes slightly out','Keep heels flat — do not rise on toes at the bottom','Descend to 90° or lower if mobility allows','Drive through heels to extend']}),
               {id:'stf-bss', name:'Bulgarian Split Squat', badge:'compound', sets:3, w:25, r:6, rest:180, compound:true,
                why:'Heavy unilateral strength evens left-right force output and stabilizes the hip.',
                cues:['Front shin vertical.','Hips square.','Drive through the front heel.']},
@@ -6388,12 +6417,12 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
         { key:'day2', label:'Day 2 · Lower Hinge Maintain', color:'var(--orange)', rationale:'Glute and hamstring day at retention dose. The hinge pattern stays greased and the session stays short.',
           blocks:[
             {label:'Compound Block · Rest 120 sec', exs:[
-              {id:'mtf-hip', name:'Hip Thrust', badge:'compound', sets:3, w:95, r:8, rest:120, compound:true,
-               why:'Direct glute loading at retention volume — holds everything the last block built.',
-               cues:['Drive through the full foot.','1-sec hold at lockout.','Ribs down.']},
               {id:'mtf-rdl', name:'Romanian Deadlift', badge:'compound', sets:3, w:65, r:8, rest:120, compound:true,
                why:'Three moderate sets keep hinge strength and hamstring tissue where the last block left them.',
                cues:['Hips back, bar on the legs.','Neutral spine.','Drive hips through at the top.']},
+              {id:'mtf-hip', name:'Hip Thrust', badge:'compound', sets:3, w:95, r:8, rest:120, compound:true,
+               why:'Direct glute loading at retention volume — holds everything the last block built.',
+               cues:['Drive through the full foot.','1-sec hold at lockout.','Ribs down.']},
             ]},
             {label:'Accessory Block · Rest 60 sec', exs:[
               {id:'mtf-curl', name:'Lying Leg Curl', badge:'isolation', sets:2, w:55, r:10, rest:60, compound:false,
@@ -6408,7 +6437,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Erector endurance maintained alongside the hinge.',
                cues:['Neutral spine.','Rise to straight.','2-sec hold.']},
               {id:'mtf-rc', name:'Reverse Crunch', badge:'core', sets:2, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Lower rectus at maintenance dose, zero lumbar compression.',
+               why:'Lower rectus at maintenance dose.',
                cues:['Curl hips with the abs.','Slow lower.','No momentum.']},
             ]}
           ]
@@ -6433,7 +6462,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
               {id:'mtf-hkr', name:'Hanging Knee Raise', badge:'core', sets:2, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Spinal decompression plus grip, maintenance dose.',
+               why:'Hanging hip-flexion core work plus grip, maintenance dose.',
                cues:['Full hang.','Controlled raise.','3-sec lower.']},
               {id:'mtf-db3', name:'Dead Bug', badge:'core', sets:2, w:0, r:10, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
                why:'Second core-control exposure of the week.',

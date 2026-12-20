@@ -3896,6 +3896,61 @@ function resolveMaxDb() {
   const d = parseInt(cfg?.maxDb, 10);
   return Number.isFinite(d) && d > 0 ? d : 0;
 }
+
+// BUG-206: the declared dumbbell cap (resolveMaxDb) bounds only seedWeight(), i.e. an
+// untrained lift's STARTING load. Once a lift has a working 1RM or logged history the card
+// prescribes from that, and nothing compared it with the cap: a 25 lb hotel gym was shown
+// 135 lb in silence. Whether the LOAD should yield (clamp, rep-based prescription at the
+// available weight, or a swap) is the 1RM/load layer and waits on Kerwin. This only does
+// what the row's Expected Behavior allows without that ruling: say plainly when a dumbbell
+// card's weight is above the cap. Returns the notice's inner HTML, or '' when the lift is not
+// a bank dumbbell entry, no cap is set, or the weight is at or under it. ASSUMPTION, not
+// verified: the cap and the card's dumbbell weight are both per hand (seedWeight's matrix
+// says its dumbbell entries are; nothing states it for the earned-1RM path). Names absent
+// from EXERCISE_BANK get no notice. One owner for the text; two readers: the render in
+// buildDayHTML, and refreshDbCapNote(), which recomputes a card in place and is called after
+// applySwap(), after deleteSet(), and (BUG-298) for every one-off card after a Today's Setup
+// apply, since that apply re-renders the weekly views but not the one-off day. NOT refreshed
+// (known, stated so nobody reads this as covering them): typing a weight (no recompute until
+// the next swap/delete/Setup apply, which then reads the typed value), and a cap that changes by cloud sync (syncFromCloud rehydrating cfg.maxDb)
+// rather than by a Setup apply. Refreshing makes the NOTICE current; the one-off's weights
+// were computed under the old cap and stay that way (the load question is parked, BUG-206).
+// Guarded by scripts/dumbbell-cap-notice-smoke.mjs.
+function dbCapNoteInner(name, weight) {
+  const cap = resolveMaxDb();
+  const e = cap > 0 ? bankEntryByName(name) : null;
+  const w = Number(weight);
+  return (e && e.equipment === 'dumbbell' && Number.isFinite(w) && w > cap)
+    ? `<strong>Over your dumbbell limit:</strong> this targets ${w} lb, and you set your dumbbells as topping out at ${cap} lb. Log what you actually lift, or tap Swap.`
+    : '';
+}
+// Recompute one card's notice after an in-place change (applySwap rewrites the name and
+// rescales the weight inputs without re-rendering). Reads the card's current exercise
+// (data-cur-name) and the heaviest number now in its weight inputs (rescaled by applySwap,
+// or typed by the user before the swap). A non-dumbbell lift hides it whatever the inputs
+// hold; empty cells contribute nothing. Reads EVERY <id>-w<i> input on the card, not a
+// contiguous run from 0: deleteSet() removes a row without renumbering the rest, so a
+// counting loop would stop at the gap and miss the rows after it (BUG-298). Weighted rows
+// only (data-unit 'reps'), the same gate the render applies: a 'bw' row's optional typed
+// load or a 'sec' row never raises the notice. NOTE: this reads the cells as they are now,
+// so after a swap, a delete or a Setup apply the notice reflects any weight the user TYPED,
+// not only the prescription; typing alone does not trigger a recompute.
+function refreshDbCapNote(id) {
+  const el = document.getElementById('dbcap-' + id);
+  const card = document.getElementById('ec-' + id);
+  if (!el || !card) return;
+  const pre = id + '-w';
+  let max = NaN;
+  for (const inp of card.querySelectorAll('input')) {
+    if (!inp.id.startsWith(pre) || !/^\d+$/.test(inp.id.slice(pre.length))) continue;
+    if (inp.closest('.set-row')?.dataset.unit !== 'reps') continue;
+    const v = parseFloat(inp.value);
+    if (Number.isFinite(v)) max = Number.isFinite(max) ? Math.max(max, v) : v;
+  }
+  const html = dbCapNoteInner(card.dataset.curName, max);
+  el.innerHTML = html;
+  el.style.display = html ? '' : 'none';
+}
 // Variety context for the engine: the current wall-clock week. pick() in programs.js
 // derives every rotation cadence from it (primaries via primaryBlockIndex, D15;
 // accessories via ACC1_PHASE_WEEKS / ACC_PHASE_WEEKS, BUG-108b).
@@ -4865,6 +4920,11 @@ function applySetupSelection() {
   // Regenerate the workout from the engine with the new tier — real exercise
   // swaps, not warning chips.
   renderProgramViews();
+  // BUG-298: renderProgramViews() rewrites only the weekly views. A one-off day on screen is
+  // NOT re-rendered (that could discard its logged sets; whether a tier change should rebuild
+  // it is parked for Kerwin), so its dumbbell-cap notices are recomputed in place against the
+  // cap just applied. The notice only: the one-off's weights stay as they were computed.
+  document.querySelectorAll('#oneoffDay .db-cap-note').forEach(n => refreshDbCapNote(n.id.slice(6)));
 }
 
 // C-fix (2026-07-13): key lastsets by exercise NAME, mirroring the C7 PR fix.
@@ -5913,6 +5973,14 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
         ? Array.from({ length: ex.sets }, (_, i) => tierSets[Math.min(i, tierSets.length - 1)])
         : null;
 
+      // BUG-206: the dumbbell-cap notice (see dbCapNoteInner). At render it reads the weight
+      // this card pre-fills: startW, or the heaviest D21 ladder rung. Weighted rows only: a
+      // 'bw'/'sec' row pre-fills no weight. The element is always emitted (hidden when empty)
+      // so applySwap() can recompute it in place via refreshDbCapNote().
+      const _shownW = tierRows ? Math.max(...tierRows.map(t => Number(t.weight) || 0)) : Number(startW);
+      const _dbCapInner = inputMode === 'reps' ? dbCapNoteInner(ex.name, _shownW) : '';
+      const dbCapNote = `<div class="po-reason db-cap-note tx-amber" id="dbcap-${ex.id}" style="margin-top:3px;${_dbCapInner ? '' : 'display:none;'}">${_dbCapInner}</div>`;
+
       const arrowIcon = rec.arrow === 'up' ? '↑' : rec.arrow === 'down' ? '↓' : rec.arrow === 'new' ? '★' : '→';
       const videoId = VIDEO_IDS[ex.name];
 
@@ -5931,6 +5999,7 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
               <div class="po-reason">${rec.reason}</div>
               ${ex.technique && TECHNIQUE_TIPS[ex.technique] ? `<div class="po-reason tx-accent2" style="margin-top:3px;"><strong>${TECHNIQUE_TIPS[ex.technique].name}:</strong> ${TECHNIQUE_TIPS[ex.technique].tip}</div>` : ''}
               ${ex.substitutedFrom ? `<div class="po-reason tx-amber" style="margin-top:3px;"><strong>Swapped:</strong> the program calls for ${ex.substitutedFrom}, which your equipment or injury profile rules out. This trains the same muscle.</div>` : ''}
+              ${dbCapNote}
               <div class="po-reason swap-note tx-amber" id="swapnote-${ex.id}" style="margin-top:3px;${ex.userSwappedFrom ? '' : 'display:none;'}">${ex.userSwappedFrom ? `<strong>Your swap:</strong> replaces ${exDisplayName(ex.userSwappedFrom)}. <span style="text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation();clearExSwap('${escNoteKey(ex.userSwappedFrom)}');applySwap('${ex.id}','${escNoteKey(ex.userSwappedFrom)}')">Undo</span>` : ''}</div>
             </div>
             <div class="ex-expand">▾</div>
@@ -6411,7 +6480,14 @@ function logSet(id, i) {
     // and a one-off set has nothing to do with that day. sessionSetsMap[id] above
     // already tracked this set; finishOneOff() batch-writes it under its own
     // session_type='oneoff' row when the user taps Finish.
-    if (id.startsWith('oneoff-')) return;
+    if (id.startsWith('oneoff-')) {
+      // BUG-302: refresh this one-off card's completion here, since this early return skips
+      // the shared tail below. updateProgress() only repaints the program-day bar
+      // (wv-<currentDay>); the one-off view has none, so for the user it is a no-op here.
+      checkExComplete(id);
+      updateProgress();
+      return;
+    }
 
     // Fire-and-forget real-time set sync to Supabase
     if (currentUser) {
@@ -6539,9 +6615,15 @@ async function deleteCloudSetRow(id, i) {
 function addSet(id, w, r, unit) {
   const sl = document.getElementById('sl-' + id);
   const acts = sl.querySelector('.set-actions');
-  const i = loggedSetsMap[id]?.length || 0;
+  // BUG-300: the new row's index must be one no row on this card uses. loggedSetsMap[id]
+  // only reaches the highest row LOGGED so far (logSet pads it to the index it logs), so
+  // its length is not the row count; and deleteSet() leaves gaps in the rendered indices.
+  // Take one past the highest index rendered on the card (or past the map, if longer).
+  const rendered = [...sl.querySelectorAll('.set-row')]
+    .map(el => parseInt(el.id.slice(`sr-${id}-`.length), 10)).filter(Number.isFinite);
+  const i = Math.max(loggedSetsMap[id]?.length || 0, rendered.length ? Math.max(...rendered) + 1 : 0);
   if (!loggedSetsMap[id]) loggedSetsMap[id] = [];
-  loggedSetsMap[id].push(false);
+  while (loggedSetsMap[id].length <= i) loggedSetsMap[id].push(false);
   const lastW = document.getElementById(`${id}-w${i-1}`)?.value || w;
   const lastR = document.getElementById(`${id}-r${i-1}`)?.value || r;
   const div = document.createElement('div');
@@ -6552,24 +6634,38 @@ function addSet(id, w, r, unit) {
     const delBtn = newRow.querySelector('.set-del');
     if (delBtn) delBtn.style.display = 'inline';
   }
+  checkExComplete(id);   // BUG-302: an added, unlogged row means the card is not complete
+  updateProgress();
 }
 
 function deleteSet(id, i, btn) {
   const row = btn.closest('.set-row');
   if (!row) return;
   row.remove();
-  if (loggedSetsMap[id]) loggedSetsMap[id].splice(i, 1);
+  // BUG-302: slots are keyed by the row's DOM index, as logSet/forgetLoggedSet/
+  // deleteCloudSetRow are. Clear this row's slot; never splice, which shifted every later
+  // row's logged state onto its neighbour.
+  if (loggedSetsMap[id]) loggedSetsMap[id][i] = false;
   forgetLoggedSet(id, i);   // same rule as logSet()'s un-log branch — one home
   // BUG-16 Part A: same orphan-row fix as the un-log branch of logSet() —
   // removing a set locally must also delete the Supabase row it was synced to.
   deleteCloudSetRow(id, i);
+  checkExComplete(id);   // BUG-302: the deleted row may have been the only unlogged one
   updateProgress();
+  // BUG-206/298: the cap notice names the card's heaviest weight; the row just removed may
+  // have been it.
+  refreshDbCapNote(id);
 }
 
 function checkExComplete(id) {
   const card = document.getElementById('ec-' + id);
   if (!card) return;
-  const allDone = loggedSetsMap[id]?.every(Boolean) && loggedSetsMap[id]?.length > 0;
+  // BUG-302: complete when every row ON THE CARD is logged, read by each row's own DOM
+  // index. The map can hold slots for deleted rows, and is shorter than the card until
+  // its last row is logged, so every(Boolean) over the map answered a different question.
+  const rows = [...document.querySelectorAll(`#sl-${id} .set-row`)];
+  const allDone = rows.length > 0 && rows.every(r =>
+    loggedSetsMap[id]?.[parseInt(r.id.slice(`sr-${id}-`.length), 10)] === true);
   card.classList.toggle('completed', allDone);
   const chk = card.querySelector('.ex-check');
   if (chk) chk.textContent = allDone ? '✓' : '';
@@ -7017,6 +7113,8 @@ function applySwap(id, newName) {
   // would still name the lift this card was serving before it.
   const swapCard = document.getElementById('ec-' + id);
   if (swapCard) swapCard.dataset.curName = entry.name;
+  // BUG-206: the cap notice describes this card's lift and weight, both just changed.
+  refreshDbCapNote(id);
   if (badgeEl) {
     const badge = entry.category === 'compound' ? 'compound' : 'isolation';
     badgeEl.textContent = badge;
