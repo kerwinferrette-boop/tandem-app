@@ -2947,3 +2947,30 @@ neither could ship without the other.
 **Enforced by:** judgment — not mechanically checkable. The pre-ship council is the backstop that caught it
 this time. The council brief for any UI change should ask "which visual differences here did the ruling not
 name?"
+
+## SC-98 — I moved user-facing copy out of the source text, and a guard that reads the source went blind to it without failing (2026-12-14)
+
+**What happened (BUG-280, women's static library takes the men's lifts).** For the 14 slots whose
+exercise changed, my first version built each object at run time with a helper that copied `why` and
+`cues` from the EXERCISE_BANK entry, so the literal in `programs.js` held no copy at all. I believed
+that was the "one home" answer: the bank's text, already guarded, read in place. `npm run verify` then
+showed two kinds of result. `calf-why-provenance-smoke.mjs` failed closed ("no why string the guard
+can read") on the two calf slots. `why-claim-citation-smoke.mjs` PASSED, but only because it never
+saw the copied Seated Leg Curl why. Once the text was written into the literal, the same guard failed:
+"In a 12-week MRI trial..." had no citation in that entry's span. The fix was to write the copy into
+the literal and add the Maeo 2021 and Kinoshita 2023 citations. Nothing reached a commit in the blind
+form.
+
+**The mechanism.** Several of the repo's copy guards read `programs.js` as TEXT, scanning entry spans.
+A value assembled at run time is absent from that text. A guard that fails closed on a missing field
+catches this. A guard that only tests what it finds stays green over the gap. I checked that the
+values were right by evaluating them, which is a different claim from "every guard still reads them".
+
+> **THE RULE — SC-98.** Never move user-facing text (why, cues, rationale, labels) out of its literal
+> into a run-time call, a spread or a lookup, unless you have first listed every guard that reads that
+> text from the source file and shown each one still sees the moved text. When in doubt, keep the
+> text literal and route only numbers through their owner.
+
+**Enforced by:** partly mechanical. The calf guard fails closed on an entry with no readable why, and
+that is what caught it. The why-claim guard does not fail closed this way, so the general rule is
+judgment, not mechanically enforced.

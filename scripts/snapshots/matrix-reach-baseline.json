@@ -3,9 +3,9 @@
   "totals": {
     "combos": 1050,
     "functions": 40,
-    "codeLines": 2336,
-    "dead": 519,
-    "coldOnly": 5,
+    "codeLines": 2338,
+    "dead": 515,
+    "coldOnly": 7,
     "pinpoint": 0,
     "goalExcl": 40,
     "daysExcl": 52
@@ -100,17 +100,29 @@
       "days": []
     },
     "bankEntryByName": {
-      "codeLines": 6,
-      "dead": 6,
-      "coldOnly": 0,
+      "codeLines": 8,
+      "dead": 2,
+      "coldOnly": 2,
       "pinpoint": 0,
       "goalExcl": 0,
       "daysExcl": 0,
       "tierExcl": 0,
       "sexExcl": 0,
       "injuryExcl": 0,
-      "goals": [],
-      "days": []
+      "goals": [
+        "fat_burn",
+        "build_muscle",
+        "transform",
+        "strength",
+        "maintenance"
+      ],
+      "days": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
     },
     "buildDynamicProgram": {
       "codeLines": 339,
@@ -318,8 +330,8 @@
       "days": []
     },
     "getProgram": {
-      "codeLines": 1439,
-      "dead": 118,
+      "codeLines": 1444,
+      "dead": 119,
       "coldOnly": 0,
       "pinpoint": 0,
       "goalExcl": 0,
@@ -419,8 +431,8 @@
       ]
     },
     "materializeTemplate": {
-      "codeLines": 46,
-      "dead": 46,
+      "codeLines": 45,
+      "dead": 45,
       "coldOnly": 0,
       "pinpoint": 0,
       "goalExcl": 0,
@@ -706,14 +718,14 @@
       "days": []
     },
     "seedWeight": {
-      "codeLines": 23,
+      "codeLines": 19,
       "dead": 4,
       "coldOnly": 0,
       "pinpoint": 0,
       "goalExcl": 0,
       "daysExcl": 0,
-      "tierExcl": 0,
-      "sexExcl": 2,
+      "tierExcl": 1,
+      "sexExcl": 1,
       "injuryExcl": 0,
       "goals": [
         "fat_burn",
