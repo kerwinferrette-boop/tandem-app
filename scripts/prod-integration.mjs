@@ -112,9 +112,10 @@ try {
   console.log('A2 · exercise bank ↔ database');
   const dbRows = await rest('exercises?select=slug,name,muscle_primary,muscle_secondary&limit=1000');
   const bankSlugs = Object.keys(bank);
-  if (dbRows.length !== bankSlugs.length)
-    fail(`row count drift: bank ${bankSlugs.length} vs db ${dbRows.length}`);
-  else ok(`row count matches (${dbRows.length})`);
+  // Extra database rows are allowed (Kerwin, 2026-12-03): a new exercise reaches the database
+  // before its code merges. The reverse still fails below: a bank exercise missing from the db.
+  const extra = dbRows.map(r => r.slug).filter(slug => !(slug in bank));
+  ok(`bank ${bankSlugs.length}, db ${dbRows.length}${extra.length ? ` — ${extra.length} in the db only, allowed: ${extra.slice(0, 8).join(', ')}` : ''}`);
 
   const canon = (a) => [...new Set(a || [])].sort().join(',');
   const dbBySlug = Object.fromEntries(dbRows.map(r => [r.slug, r]));

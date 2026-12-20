@@ -52,7 +52,7 @@ const wrapSrc = wrap ? wrap[0] : '';
 // So pin the GUARD expression: the stamp div must be conditioned on
 // exNoteStamp(ex.name) itself, and interpolate it in the body.
 check('[A1] the card renders the note DATE back, guarded by exNoteStamp(ex.name)',
-  /\$\{exNoteStamp\(ex\.name\)\s*\?\s*`<div class="ex-note-stamp"/.test(wrapSrc) &&
+  /\$\{exNoteStamp\(ex\.name\)\s*\?\s*`<div class="ex-note-stamp[ "]/.test(wrapSrc) &&
   /ex-note-stamp[^`]*\$\{exNoteStamp\(ex\.name\)\}/.test(wrapSrc),
   'the stored `at` stamp never reaches a pixel — the user cannot tell a note from last week from one from March');
 check('[B1] the notes area carries a structured "Swap this for me" action',

@@ -103,6 +103,20 @@ function check(label, cond) {
   check('the "Back" button uses the shared reset rather than its own inline toggle',
     /onclick="resetAuthView\(\)"/.test(html));
 
+  // The code length is a Supabase dashboard setting (6-10). The app must accept any of
+  // them, or flipping the setting silently breaks sign-in (871b445 did exactly that).
+  const codeTag = (html.match(/<input[^>]*id="authOTPCode"[^>]*>/) || [''])[0];
+  const maxLen = Number((codeTag.match(/maxlength="(\d+)"/) || [])[1] || Infinity);
+  check('the code input accepts the longest code Supabase can send (10)', maxLen >= 10);
+  check('the code input placeholder does not promise a digit count', !/placeholder="\d+"/.test(codeTag));
+  const vStart = html.indexOf('async function verifyOTP() {');
+  const vSrc = html.slice(vStart, html.indexOf('\n}', vStart));
+  const lo = Number((vSrc.match(/length\s*<\s*(\d+)/) || [])[1]);
+  const hi = Number((vSrc.match(/length\s*>\s*(\d+)/) || [])[1] || Infinity);
+  check('verifyOTP() accepts 6-digit codes', lo <= 6);
+  check('verifyOTP() accepts 10-digit codes', hi >= 10);
+  check('verifyOTP() strips non-digits before sending', /replace\(\/\\D\/g,\s*['"]{2}\)/.test(vSrc));
+
   const init = html.slice(html.indexOf('// INIT — check auth session then restore program'));
   const scopeAt = init.search(/setLSScope\s*\(\s*currentUser\.id\s*\)/);
   const cfgReadAt = init.search(/LS\.get\(\s*['"]tandem_cfg['"]\s*\)/);
