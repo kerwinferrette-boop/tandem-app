@@ -323,7 +323,8 @@ async function boot(page) {
       el.focus();
       el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       await new Promise(r => setTimeout(r, 250));
-      return { duelActive: !!document.querySelector('#view-duel.active, #modal-duel.open, [data-tab="duel"].active') };
+      // 0030: with no duel the card opens the duel LIST (#modal-duels); with one it opens that duel's sheet.
+      return { duelActive: !!document.querySelector('#view-duel.active, #modal-duel.open, #modal-duels.open, [data-tab="duel"].active') };
     });
     check('[4] Enter on the competition card activates it (not just the handler existing)',
       kb.duelActive === true, `${kb.err || 'duel surface did not become active'} — keyboard users could not reach it`);
