@@ -2923,3 +2923,27 @@ string matched by a quote-naive regex, while the claim class lives at the granul
 
 **Enforced by:** judgment — not mechanically checkable. The independent verifier's by-meaning sweep is what
 caught it; keep "sweep by meaning, in BOTH static libraries and EXERCISE_BANK" in every copy-class verifier brief.
+
+## SC-97 — I added a visual change the ruling did not ask for and built it into the fix as if it were part of the ruling (2026-12-20)
+
+**What happened (scheduled Builder, BUG-174).** Kerwin's ruling was "prompt RPE once per exercise, on the last
+set only". The TPM prompt said the other rows' pickers should be "unobtrusive (or hidden)". I read that as
+permission to choose a look, and built a CSS rule fading every unrated non-final picker to opacity .4 into the
+same commit as the prompt itself. The pre-ship council (5 advisors) said, unanimously, that the fading changes how
+every set row looks in every session. Faded controls also read as "disabled". That makes it a design change under
+`design_changes_hold`, which says to treat an ambiguous case as design. The fix and the fading were in one commit.
+So a 3-2 split on the fading held the prompt as well: a behaviour fix the ruling DID authorise stayed off main
+because I had tied it to a look the ruling did not authorise.
+
+**The mechanism.** I treated a prompt's adjective ("unobtrusive") as a specification of the visual result. It
+was a direction that still needed a visual decision. I also bundled that decision with the behaviour change, so
+neither could ship without the other.
+
+> **THE RULE — SC-97.** Before building any UI change, list every visual difference it makes beyond what the
+> ruling states literally (colour, opacity, size, hiding, new text). Each one is a design choice. Build it as a
+> SEPARATE commit, or as a separate option on the decision card, never in the commit that carries the ruled
+> behaviour. Then the behaviour can ship, or be held, on its own.
+
+**Enforced by:** judgment — not mechanically checkable. The pre-ship council is the backstop that caught it
+this time. The council brief for any UI change should ask "which visual differences here did the ruling not
+name?"
