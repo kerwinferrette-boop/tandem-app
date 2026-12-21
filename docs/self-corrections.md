@@ -3000,3 +3000,29 @@ every decision that compares builds, and I measured the output, not the decision
 
 **Enforced by:** scripts/related-lift-smoke.mjs R2 (the floor ratchet) for this pass;
 judgment — not mechanically checkable — for the next change of the same shape.
+
+## SC-100 — I probed each WORD my guard claimed and never the characters BETWEEN the words, then wrote a comment rule the code did not enforce (2026-12-21)
+
+**What happened (scheduled Builder, BUG-308).** I wrote `scripts/ab-region-why-smoke.mjs` and, per SC-94,
+ran one probe per word form its header listed (rectus, abs, abdominal, belly, stomach, six-pack) plus
+neighbours. All of them used one plain space between "lower" and the ab word. Verifier round 1 FAILED
+the guard: "LOWER   rectus", a non-breaking space, a tab and an en dash each passed with the defect
+present, undisclosed. Attempt 2 widened the separator to whitespace and U+2010-2015 dashes. Round 2
+FAILED it again: U+2212 minus (looks like a hyphen), zero-width space, soft hyphen and a zero-width
+joiner passed, and the header's "a citation in a comment line does not count" was false for a trailing
+`// PMID ...` on the claim line itself, because `isComment()` only skips lines that START with a
+comment. Two FAILs spent the cap (SC-88): the copy fix shipped alone, the guard waits on a branch.
+Nothing false reached main.
+
+**The mechanism.** A vocabulary guard has two axes, the tokens and the separators between them. I
+enumerated the first and treated the second as fixed, and I wrote a comment rule from what I meant
+(`isComment` excludes comments) rather than from what the code tests (the whole line).
+
+> **THE RULE — SC-100.** For any guard that matches a phrase, probe the separator axis as well as the
+> token axis before the first verifier round: multiple spaces, tab, NBSP, the Unicode dash and minus
+> family (U+2010-2015, U+2212), and invisible format characters (U+00AD, U+200B-200D, U+2060, U+FEFF).
+> For every sentence in the header that says something "does not count", run one input where it
+> appears on the same line as the claim.
+
+**Enforced by:** judgment, not mechanically checkable. The verifier brief's "try other values on the same
+axis" line caught both rounds; for a phrase guard, name the separator axis in that brief explicitly.
