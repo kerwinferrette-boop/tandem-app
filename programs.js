@@ -1706,7 +1706,7 @@ const EXERCISE_BANK = {
     name:'Reverse Crunch', videoId:null,
     muscleGroups:{primary:['rectus_abdominis_lower'],secondary:['transverse_abdominis']},
     emphasis:['core'], equipment:'bodyweight', tier:'home', category:'core', rxBasis:'flat-default-uncited', oneRmFactor:null,
-    why:'One of very few exercises that specifically targets the lower rectus abdominis fibres. The curling pelvis motion (posterior pelvic tilt) is the key mechanic that distinguishes it from basic leg raises.',
+    why:'Curls the pelvis up toward the ribs (a posterior pelvic tilt) instead of just lifting the legs, so the abs flex the spine from the bottom up without lifting the head. Whether it works the lower abs more than a crunch is not settled: a pelvic-tilt movement out-worked the curl-up on the lower rectus abdominis only in highly active people who did it correctly (Sarti et al. 1996, PMID 8976314), and a small 8-person study found no upper-versus-lower difference in any ab exercise it tested, the reverse curl-up included (Clark et al. 2003, PMID 12930172). Train it as rectus abdominis work, not lower-ab isolation.',
     cues:['Lie flat; curl the knees to the chest by tilting the pelvis — not just lifting the knees','Lower back should press into the floor throughout','Slow and controlled — not momentum-based','Progress by adding a pause at peak tilt']},
   'pallof-press':{
     name:'Pallof Press', videoId:null,
@@ -1730,8 +1730,8 @@ const EXERCISE_BANK = {
     name:'Hanging Leg Raise', videoId:null,
     muscleGroups:{primary:['rectus_abdominis_lower','hip_flexor'],secondary:['transverse_abdominis']},
     emphasis:['core'], equipment:'bodyweight', tier:'hotel_gym', category:'core', rxBasis:'flat-default-uncited', oneRmFactor:null,
-    why:'The straight-leg progression of the hanging knee raise — the longer lever dramatically increases the load on the lower rectus abdominis, while the dead hang trains grip and shoulder stability. The benchmark hanging ab movement on the way to toes-to-bar.',
-    cues:['Dead hang from a bar, no swinging','Raise straight legs by curling the pelvis up — not just lifting the legs','Bring the legs to at least parallel; higher recruits more lower abs','Lower under control; keep the movement strict, not momentum-driven']},
+    why:'The straight-leg progression of the hanging knee raise — the longer lever makes it much harder, while the dead hang trains grip and shoulder stability. In one 15-person ultrasound study, a 90-degree leg raise changed thickness most in the lowest segment of the rectus abdominis, though less overall than a crunch, which favoured the top segment (Gomirato and Grenier 2023, Int J Exerc Sci, DOI 10.70252/BZWN2771); an EMG study of leg lowering found no upper-versus-lower difference (Clark et al. 2003, PMID 12930172), and no training study we found shows it grows the lower abs more. The benchmark hanging ab movement on the way to toes-to-bar.',
+    cues:['Dead hang from a bar, no swinging','Raise straight legs by curling the pelvis up — not just lifting the legs','Bring the legs to at least parallel; go higher only as far as you can keep it strict','Lower under control; keep the movement strict, not momentum-driven']},
   'weighted-decline-sit-up':{
     name:'Weighted Decline Sit-Up', videoId:null,
     muscleGroups:{primary:['rectus_abdominis'],secondary:['hip_flexor','oblique_external']},
@@ -1772,7 +1772,7 @@ const EXERCISE_BANK = {
     name:'Toes-to-Bar', videoId:null,
     muscleGroups:{primary:['rectus_abdominis_lower','hip_flexor'],secondary:['lat_dorsi','transverse_abdominis']},
     emphasis:['core'], equipment:'bodyweight', tier:'hotel_gym', category:'core', rxBasis:'flat-default-uncited', oneRmFactor:null,
-    why:'The full-range endpoint of hanging ab work — bringing the toes all the way to the bar demands maximal lower-ab and hip-flexor strength plus lat engagement to control the swing. The benchmark advanced hanging core movement.',
+    why:'The full-range endpoint of hanging ab work — bringing the toes all the way to the bar demands maximal ab and hip-flexor strength plus lat engagement to control the swing. The benchmark advanced hanging core movement.',
     cues:['Dead hang; engage the lats to stop any swing','Curl the pelvis and drive the straight legs all the way up to the bar','Control the descent — no kipping or momentum','Regress to knee raises or leg raises until the strength is there']},
   'bicycle-crunch':{
     name:'Bicycle Crunch', videoId:null,
@@ -4913,7 +4913,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Posterior core on a posterior chain day — intentional pairing. The erector spinae and multifidus are as much "core" as the rectus abdominis. On RDL/hip thrust days they are already warm. Direct erector training creates the muscular symmetry that prevents the forward lean breakdown point in heavy compounds.',
                cues:['Neutral spine at start. Brace before moving.','Rise until body is in a straight line. Not hyperextended.','2-sec hold. 3-sec lower. Add a 25 lb plate to chest when 15 feels easy.']},
               {id:'bm-tue-hlr',  name:'Hanging Leg Raise', badge:'core', sets:3, w:0, r:10, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'A progressive hip-flexion core exercise: full range from dead hang to legs parallel (or above) gives the lower rectus and hip flexors a long range to work through.',
+               why:'A progressive hip-flexion core exercise: full range from dead hang to legs parallel (or above) gives the rectus abdominis and hip flexors a long range to work through.',
                cues:['Dead hang from bar. Shoulders depressed.','Raise legs straight (or slightly bent) to parallel or above.','3-sec lowering phase — slow negatives build the most here.']},
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
@@ -4993,7 +4993,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Lateral core training — the one movement plane almost every program ignores. Quadratus lumborum and oblique stability directly transfer to hip stability under heavy single-leg loads like split squats (which you just did).',
                cues:['Elbow under shoulder. Body in a straight diagonal line.','Drive hips up. Hold 40 sec each side.','Progress: add hip dips (lower and raise) to make it dynamic.']},
               {id:'bm-fri-rc',   name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Targets lower rectus abdominis through hip flexion — the area most visible in body composition change. At the end of a heavy lower day the core is already warm and ready for this direct work.',
+               why:'Trains the rectus abdominis by curling the pelvis toward the ribs. At the end of a heavy lower day the core is already warm and ready for this direct work.',
                cues:['Lie flat. Knees at 90°.','Roll hips off floor using abs — not hip flexors.','3-sec lowering. Don\'t let feet touch ground between reps.']},
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
@@ -5141,7 +5141,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Demanding anti-extension work. After a heavy leg press + hip thrust session, the anterior core is warm and conditioned — primed for high-intensity anti-extension work. A hard bodyweight ab exercise that trains the rectus abdominis through a long lever.',
                cues:['Kneel, wheel under shoulders.','Roll out slowly. Back stays neutral — do not let it arch.','Only go as far as you can maintain form. Pull back by squeezing abs.']},
               {id:'tr-fri-hkr',  name:'Hanging Knee Raise', badge:'core', sets:3, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'The hanging leg raise recruits the lower rectus and hip flexors after the heavy lower compounds, closing the training week.',
+               why:'The hanging knee raise trains the rectus abdominis and hip flexors after the heavy lower compounds, closing the training week.',
                cues:['Hang from bar. Full shoulder extension.','Raise knees to hip height or above. Controlled.','3-sec lower. No swinging. If too easy, extend legs straight.']},
             ]},
             {label:'Metabolic Finisher · 15 min', cardio:true, exs:[
@@ -5328,7 +5328,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Erector endurance maintained alongside the hinge.',
                cues:['Neutral spine.','Rise to straight, never past.','2-sec hold.']},
               {id:'mt-rc', name:'Reverse Crunch', badge:'core', sets:2, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Lower rectus at maintenance dose.',
+               why:'Rectus abdominis work at maintenance dose.',
                cues:['Curl hips with the abs.','Slow lower.','No momentum.']},
             ]}
           ]
@@ -5840,7 +5840,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Anti-rotation movement that builds deep core stability.',
                cues:['Lie on back. Arms to ceiling, knees at 90°.','Lower opposite arm and leg. Lower back stays pressed to floor.','10 per side = 1 set.']},
               {id:'fbf-tue-rc', name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Lower rectus abdominis through hip flexion.',
+               why:'Rectus abdominis work, curling the pelvis toward the ribs.',
                cues:['Lie flat. Knees at 90°.','Curl hips off the floor using abs.','3-sec eccentric.']},
             ]},
             {label:'Cardio Finisher · 25 min', cardio:true, exs:[
@@ -6025,8 +6025,8 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Posterior core on a posterior chain day. Direct erector work.',
                cues:['Neutral spine. Brace before moving.','Rise until body is straight.','2-sec hold. 3-sec lower.']},
               withSeedW({id:'bmf-tue-hlr', name:'Hanging Leg Raise', badge:'core', sets:3, r:10, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'The straight-leg progression of the hanging knee raise — the longer lever dramatically increases the load on the lower rectus abdominis, while the dead hang trains grip and shoulder stability. The benchmark hanging ab movement on the way to toes-to-bar.',
-               cues:['Dead hang from a bar, no swinging','Raise straight legs by curling the pelvis up — not just lifting the legs','Bring the legs to at least parallel; higher recruits more lower abs','Lower under control; keep the movement strict, not momentum-driven']}),
+               why:'The straight-leg progression of the hanging knee raise — the longer lever makes it much harder, while the dead hang trains grip and shoulder stability. In one 15-person ultrasound study, a 90-degree leg raise changed thickness most in the lowest segment of the rectus abdominis, though less overall than a crunch, which favoured the top segment (Gomirato and Grenier 2023, Int J Exerc Sci, DOI 10.70252/BZWN2771); an EMG study of leg lowering found no upper-versus-lower difference (Clark et al. 2003, PMID 12930172), and no training study we found shows it grows the lower abs more. The benchmark hanging ab movement on the way to toes-to-bar.',
+               cues:['Dead hang from a bar, no swinging','Raise straight legs by curling the pelvis up — not just lifting the legs','Bring the legs to at least parallel; go higher only as far as you can keep it strict','Lower under control; keep the movement strict, not momentum-driven']}),
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
               {id:'bmf-c2', name:'Stationary Bike', badge:'cardio', cardioOnly:true,
@@ -6105,7 +6105,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Lateral core training after heavy unilateral loads. Reinforces hip-stabilizer chain.',
                cues:['Elbow under shoulder. Drive hips up. 35 sec each side.']},
               {id:'bmf-fri-rc', name:'Reverse Crunch', badge:'core', sets:3, w:0, r:15, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Lower rectus through hip flexion.',
+               why:'Rectus abdominis work, curling the pelvis toward the ribs.',
                cues:['Roll hips off floor using abs.','3-sec lowering. Feet stay off ground between reps.']},
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
@@ -6437,7 +6437,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Erector endurance maintained alongside the hinge.',
                cues:['Neutral spine.','Rise to straight.','2-sec hold.']},
               {id:'mtf-rc', name:'Reverse Crunch', badge:'core', sets:2, w:0, r:12, rest:30, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Lower rectus at maintenance dose.',
+               why:'Rectus abdominis work at maintenance dose.',
                cues:['Curl hips with the abs.','Slow lower.','No momentum.']},
             ]}
           ]
