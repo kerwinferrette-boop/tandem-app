@@ -14,9 +14,10 @@
 // This gate keeps a region claim from coming back uncited.
 //
 // Assertions (fail closed — a claim line with no findable entry start FAILS, it is never skipped):
-//   [a] every non-comment line of programs.js matching CLAIM (an upper/lower rectus, ab, abdominal,
-//       belly, stomach or six-pack reference) must (1) sit inside an exercise entry, and (2) carry a
-//       CITE marker on that SAME line (the why or cues line making the claim). This is stricter than
+//   [a] every non-comment line of programs.js matching CLAIM ("upper" or "lower", then one or more
+//       spaces, tabs, non-breaking spaces, hyphens or dashes U+2010-2015, then rectus, ab(s),
+//       abdominal, belly, stomach or six-pack) must (1) have an entry start somewhere above it, and
+//       (2) carry a CITE marker on that SAME line (the why or cues line making the claim). This is stricter than
 //       "anywhere in the entry": a cue repeating the old claim inside an entry whose why is cited
 //       still fails. Entry start = the nearest preceding `{id:'...'` (incl. withSeedW({id:) or a
 //       two-space-indented EXERCISE_BANK key `  'slug':{`. CITE is the same regex
@@ -25,7 +26,12 @@
 //   [c] canaries: CLAIM matches the claim phrasings and does NOT match the ordinary uses of "lower"
 //       in the ab cues ("lower back", "lower body", "Lower slowly").
 //
-// KNOWN LIMITS: CLAIM is a vocabulary, not a meaning check. A region claim worded without "upper" /
+// KNOWN LIMITS: CLAIM is a vocabulary, not a meaning check. The source is read as raw text, so a
+// separator written as an escape or markup passes: "lower\u0020rectus", "lower\nrectus",
+// "lower&nbsp;rectus", and any claim assembled at run time (`${"lower"} rectus`, concatenation).
+// "lowest" is not matched ("the lowest segment of the rectus" passes uncited). [a](1) only checks
+// that SOME entry start precedes the line: a claim after the last entry, or in top-level code
+// between entries, is credited to the entry above it, not proven to belong to it. A region claim worded without "upper" /
 // "lower" next to an ab word (e.g. "the bottom of the six-pack", "the abs below the navel", or the
 // run-together "lowerabs") passes. "abdomen" is deliberately NOT an ab word here: bar-path cues use it as
 // a touch point (close-grip press: "Lower to lower chest/upper abdomen"), so a region claim worded that way passes.
@@ -43,7 +49,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const src = readFileSync(process.env.AB_REGION_SRC || resolve(root, 'programs.js'), 'utf8');
 const lines = src.split('\n');
 
-const CLAIM = /\b(?:lower|upper)[- ](?:rectus|abs?\b|abdomin|belly|six[- ]?pack|stomach)/i;
+const CLAIM = /\b(?:lower|upper)[\s\u00a0\u2010-\u2015-]+(?:rectus|abs?\b|abdomin|belly|six[\s\u00a0\u2010-\u2015-]*pack|stomach)/i;
 const CITE = /PMC\d{5,}|PMID:?\s*\d{6,}|\bDOI\b|\b10\.\d{4,}\/|et al\.?,?\s*\(?(19|20)\d{2}|\([^()]*,\s*(19|20)\d{2}\)/i;
 const ENTRY_START = /\{\s*id:\s*['"`]|^  ['"][A-Za-z0-9_-]+['"]\s*:\s*\{/;
 const isComment = (l) => /^\s*(\/\/|\*|\/\*)/.test(l);
@@ -56,8 +62,9 @@ console.log('ab region why (BUG-308)');
 
 // [c] canaries first: if CLAIM is broken, [a] means nothing.
 const SHOULD = ['targets the lower rectus abdominis fibres', 'higher recruits more lower abs',
-  'maximal lower-ab strength', 'the upper abs', 'Lower rectus at maintenance dose.'];
-const SHOULD_NOT = ['Lower back should press into the floor', 'lower body', 'Lower slowly', 'Lower under control'];
+  'maximal lower-ab strength', 'the upper abs', 'Lower rectus at maintenance dose.',
+  'LOWER   rectus', 'lower\u00a0abs', 'lower\tabs', 'lower\u2013abs'];
+const SHOULD_NOT = ['Lower back should press into the floor', 'lower body', 'Lower slowly', 'Lower under control', 'Lower to lower chest/upper abdomen'];
 const missC = SHOULD.filter(s => !CLAIM.test(s));
 const falseC = SHOULD_NOT.filter(s => CLAIM.test(s));
 if (missC.length) fail(`[c] CLAIM misses claim phrasings: ${missC.join(' | ')}`);
@@ -79,7 +86,7 @@ lines.forEach((l, i) => {
   if (!CITE.test(l)) fail(`[a] ${label} (${id}): uncited region claim: "${l.trim().slice(0, 110)}"`);
   else cited++;
 });
-if (claims === cited) ok(`[a] ${claims} region-claim line(s), each inside an exercise entry and cited on its own line`);
+if (claims === cited) ok(`[a] ${claims} region-claim line(s), each after an entry start and cited on its own line`);
 
 // [b]
 const BANK = ['reverse-crunch', 'hanging-leg-raise', 'toes-to-bar'];
