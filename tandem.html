@@ -9876,14 +9876,37 @@ function pickOneOffGoal(goal) {
   renderOneOffFocusRow(); // the recovery window is goal-keyed, so badges must re-derive per pick
 }
 
+// BUG-310 — muscle names for screens that start from a bank tag (the recovery banner, the
+// muscle-week card). The one-off cards' short captions (ONEOFF_FACE) are separate. A finer
+// tag ('rectus_abdominis_lower', 'tricep_long_head') takes the name of its longest matching
+// parent, so no screen names a sub-region the coaching copy has no source for (BUG-308).
+// Guarded by scripts/recency-banner-names-smoke.mjs: every bank primary tag must resolve here.
+const MUSCLE_DISPLAY_NAMES = {
+  pec: 'Chest',
+  lat_dorsi: 'Lats', rhomboid: 'Upper Back', middle_trap: 'Upper Back', lower_trap: 'Upper Back',
+  upper_trap: 'Traps', erector_spinae: 'Lower Back', quadratus_lumborum: 'Lower Back',
+  anterior_delt: 'Front Delts', lateral_delt: 'Side Delts', posterior_delt: 'Rear Delts',
+  external_rotator: 'Rotator Cuff', supraspinatus: 'Rotator Cuff',
+  bicep_brachii: 'Biceps', brachialis: 'Biceps', brachioradialis: 'Forearms', tricep: 'Triceps',
+  rectus_abdominis: 'Abs', transverse_abdominis: 'Abs', core: 'Abs', oblique: 'Obliques',
+  quad: 'Quads', hamstring: 'Hamstrings', glute: 'Glutes', adductor: 'Adductors',
+  hip_flexor: 'Hip Flexors', calf: 'Calves', gastrocnemius: 'Calves', soleus: 'Calves',
+};
+function muscleDisplayName(tag) {
+  const key = Object.keys(MUSCLE_DISPLAY_NAMES).filter(k => tag === k || tag.startsWith(k + '_'))
+    .sort((a, b) => b.length - a.length)[0];
+  return key ? MUSCLE_DISPLAY_NAMES[key] : tag.replace(/_/g, ' ');
+}
+
 function renderRecencyBanner() {
   const el = document.getElementById('oneoffRecency');
   if (!el) return;
   if (_oneoffSets === null) { el.textContent = 'Reading your recent training…'; return; }
   const winHrs = (RECOVERY_PARAMS[oneOffGoalKey()] || RECOVERY_PARAMS.build_muscle).sameGroupHours;
-  const inWindow = Object.entries(recentMuscleLoad(_oneoffSets)).filter(([, h]) => h < winHrs);
+  const inWindow = [...new Set(Object.entries(recentMuscleLoad(_oneoffSets))
+    .filter(([, h]) => h < winHrs).map(([t]) => muscleDisplayName(t).toLowerCase()))];
   el.textContent = inWindow.length
-    ? `Still inside your ${winHrs}h recovery window: ${inWindow.map(([t]) => t.replace(/_/g, ' ')).join(', ')}. These get de-prioritized, not blocked.`
+    ? `Still inside your ${winHrs}h recovery window: ${inWindow.join(', ')}. These get de-prioritized, not blocked.`
     : `Nothing trained in the last ${winHrs}h — picking straight from the bank.`;
 }
 
@@ -11450,19 +11473,12 @@ function renderMuscleWeek() {
   if (!rowsEl) return;
   renderMuscleHeatmap(document.getElementById('dashMuscleMap'));
   const { grouped, mev } = computeWeekMuscleGrouped();
-  // Presentation labels over MAJOR_MUSCLE_GROUP_TOKENS (programs.js) — display only.
-  const ROWS = [
-    ['Chest', ['pec', 'pec_major']],
-    ['Lats', ['lat_dorsi']],
-    ['Upper Back', ['rhomboid']],
-    ['Front Delts', ['anterior_delt']],
-    ['Side Delts', ['lateral_delt']],
-    ['Quads', ['quad']],
-    ['Hamstrings', ['hamstring']],
-    ['Glutes', ['glute_max']],
-  ];
+  // Rows over MAJOR_MUSCLE_GROUP_TOKENS (programs.js); each label comes from MUSCLE_DISPLAY_NAMES.
+  const ROWS = [['pec', 'pec_major'], ['lat_dorsi'], ['rhomboid'], ['anterior_delt'],
+    ['lateral_delt'], ['quad'], ['hamstring'], ['glute_max']];
   rowsEl.innerHTML = '';
-  ROWS.forEach(([label, keys]) => {
+  ROWS.forEach(keys => {
+    const label = muscleDisplayName(keys[0]);
     const v = keys.reduce((s, k) => s + (grouped[k] || 0), 0);
     const pct = Math.min(v / mev, 1);
     const row = document.createElement('div');
