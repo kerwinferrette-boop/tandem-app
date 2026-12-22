@@ -974,20 +974,20 @@ const EXERCISE_BANK = {
     name:'Neutral-Grip Lat Pulldown', videoId:null,
     muscleGroups:{primary:['lat_dorsi'],secondary:['bicep_brachii','rhomboid','posterior_delt']},
     emphasis:['back','pull','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The neutral (palms-facing) grip biases the lower lat fibres, allowing a longer pull to the sternum. A vertical-pull alternative to the wide-grip pulldown.',
+    why:'A vertical-pull alternative to the wide-grip pulldown, with the palms facing each other. Pick it on preference: across seven pulldown grip and torso-lean variants, lat activation did not differ significantly (Buonsenso et al. 2025, PMC12452428), and a review of 23 studies found no consistent effect of grip width (Di Fonza et al. 2026, PMC13510307).',
     cues:['Neutral parallel handle, slight backward lean','Drive the elbows down and in toward the hip pockets','Pull the handle to the upper chest; squeeze the lats at the bottom','Let the scapula rise under control at the top for a full stretch']},
   'inclined-torso-lat-pulldown':{
     // Exercise Intake row 3dbca37f-935b-8170-bc4f-e22ebf368856 (2026-10-05 ingestion run).
     // Dup Check: PARTIAL OVERLAP with lat-pulldown (line 775 above), which already cues a
     // "slight backward lean." This entry formalizes a specific, larger ~30° incline into its
     // own selectable variant, backed by a stats citation that the plain-lean cue never had.
-    // Source: Fonseca et al., PMC12452428 (muscle activation across lat-pulldown torso angles).
+    // Source: Buonsenso et al. 2025, PMC12452428 (muscle activation across lat-pulldown torso angles).
     // Kerwin's ruling (2026-10-05): approved as a new entry, on the condition that the science
     // AND the choose-this-vs-standard reasoning are built into the entry itself (see `why`).
     name:'Inclined-Torso Lat Pulldown', videoId:null,
     muscleGroups:{primary:['lat_dorsi'],secondary:['bicep_brachii','posterior_delt','rhomboid']},
     emphasis:['back','pull','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'Leaning the torso back to roughly 30° through the pull — more than the standard pulldown\'s slight lean — significantly increases posterior deltoid activation without changing lat activation at all. Fonseca et al. (PMC12452428) tested torso angle during lat pulldown and found posterior deltoid activation differed significantly across angles (F(1,6)=3.621, p=0.002), with the 30° incline producing significantly more posterior deltoid activation than an upright torso (p=0.011) and more than a wide-neutral grip (p=0.017). Lat dorsi and every other measured muscle showed no significant difference across torso angles (p=0.298–0.868). Choose this version over the standard lat pulldown when posterior delt and scapular-retraction work are the priority — the incline adds that recruitment for free. Choose the standard upright pulldown when lat isolation alone is the goal, since the upright version trains the lat just as well without the added posterior-delt demand.',
+    why:'Leaning the torso back to roughly 30° through the pull — more than the standard pulldown\'s slight lean — significantly increases posterior deltoid activation without changing lat activation at all. Buonsenso et al. 2025 (PMC12452428) tested torso angle during lat pulldown and found posterior deltoid activation differed significantly across angles (F(1,6)=3.621, p=0.002), with the 30° incline producing significantly more posterior deltoid activation than an upright torso (p=0.011) and more than a wide-neutral grip (p=0.017). Lat dorsi and every other measured muscle showed no significant difference across torso angles (p=0.298–0.868). Choose this version over the standard lat pulldown when posterior delt and scapular-retraction work are the priority — the incline adds that recruitment for free. Choose the standard upright pulldown when lat isolation alone is the goal, since the upright version trains the lat just as well without the added posterior-delt demand.',
     cues:['Set a wide or neutral grip, then lean the torso back to roughly 30° from vertical — noticeably more than a standard pulldown\'s slight lean','Hold that fixed incline throughout the pull; don\'t rock or use momentum to get there','Drive the elbows down and back, squeezing the shoulder blades together at the bottom','Return under control to a full stretch at the top, keeping the 30° lean fixed the whole set']},
   'assisted-pull-up':{
     name:'Assisted Pull-Up', videoId:null,
@@ -1025,7 +1025,7 @@ const EXERCISE_BANK = {
     name:'T-Bar Row', videoId:null,
     muscleGroups:{primary:['lat_dorsi','rhomboid','lower_trap'],secondary:['bicep_brachii','posterior_delt']},
     emphasis:['back','pull','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'Lets you load a horizontal pull heavily. Neutral grip reduces bicep involvement, keeping more load on the lat and rhomboids.',
+    why:'Lets you load a horizontal pull heavily for the lats and upper back. Expect the biceps to work too: in a seated cable row, a neutral grip drew more biceps activity than an overhand grip (Vasconcelos et al. 2023, Int J Strength Cond, DOI 10.47206/ijsc.v3i1.190). That study did not test the T-bar row.',
     cues:['Hinge at hip to 45° over the bar','Neutral grip handles, pull to lower chest','Squeeze hard at peak — hold one count','Lower until full arm extension; let lats stretch']},
   'reverse-fly':{
     name:'Reverse Fly', videoId:null,
@@ -1073,7 +1073,7 @@ const EXERCISE_BANK = {
     name:'Machine High Row', videoId:null,
     muscleGroups:{primary:['lat_dorsi'],secondary:['rhomboid','bicep_brachii','posterior_delt']},
     emphasis:['back','pull','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The downward-angled, chest-supported pull biases the upper lats and teres while the pad removes all lower-back and hinge demand — letting a lifter row heavy with a fixed path and independent handles that correct side-to-side imbalances.',
+    why:'The downward-angled, chest-supported pull loads the lats while the pad removes all lower-back and hinge demand — letting a lifter row heavy with a fixed path and independent handles that correct side-to-side imbalances.',
     cues:['Chest on the pad, grip the handles overhead-and-out','Pull down and back, driving the elbows toward the hips','Squeeze the lats and shoulder blades at the bottom','Let the arms extend fully at the top for a complete stretch']},
 
   // ── BICEPS ────────────────────────────────────────────
@@ -5405,7 +5405,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
      why:'Unilateral pull — catches dominant-side compensation when bilateral rows are the only remaining pull.',
      cues:['Row to hip, not chest.','Let shoulder drop at bottom — full protraction.']},
     {id:'sub-sapl',  name:'Straight-Arm Pulldown', badge:'isolation', tier:'full_gym', sets:3, w:40, r:15, rest:45, compound:false,
-     why:'Lat isolation through full arc with zero bicep involvement. Ideal pull-day filler.',
+     why:'Lat work through a full arc with the elbows held straight, so the arms do not curl the load. Ideal pull-day filler.',
      cues:['Arms straight throughout.','Drive elbows toward hips — squeeze lats at bottom.']},
     {id:'sub-rfly',  name:'Reverse Fly',            badge:'isolation', tier:'hotel_gym', sets:3, w:15, r:15, rest:45, compound:false,
      why:'Rear delt isolation for shoulder health on pull-focused days.',
