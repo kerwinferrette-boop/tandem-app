@@ -15,10 +15,11 @@
 //   [d] no string or comment line pairs "Fonseca" with PMC12452428 (first author: Buonsenso).
 //   [e] the string walk saw every why in the file (count compared with a raw `why:` count).
 //
-// KNOWN LIMITS: it works from word lists, so a wording outside them passes, and it does not judge biceps claims on curls ("takes the biceps out
-// of it"). Two unchanged straight-arm pulldown whys say the straight arm keeps the biceps out of the
-// pull; that is arm position, not grip, and is not judged here. A named source is not proof that the
-// source supports the sentence.
+// KNOWN LIMITS. It works from word lists, so a wording outside them passes ("takes the biceps out
+// of it", "cuts bicep involvement"). The biceps half skips every entry named "... Curl". Two
+// unchanged straight-arm pulldown whys say the straight arm keeps the biceps out of the pull; that is
+// arm position, not grip, and is not judged here. A named source is not proof that it supports the
+// sentence.
 //
 // Run: node scripts/pull-grip-why-smoke.mjs   PULL_GRIP_SRC=<path> reads a copy (mutation tests).
 import { readFileSync } from 'node:fs';
@@ -87,4 +88,4 @@ const rawWhys = src.split('\n').filter(l => !/^\s*(\/\/|\*)/.test(l)).join('\n')
 if (!whys || rawWhys !== whys) fails.push(`[e] walk read ${whys} why strings, the file has ${rawWhys}`);
 
 if (fails.length) { fails.forEach(f => console.error('FAIL ' + f)); process.exit(1); }
-console.log(`PASS pull-grip why: every biceps-sparing or lower/upper-lat claim names a source (${strings.length} why and cue strings read, ${claims} carry such a claim)`);
+console.log(`PASS pull-grip why: no uncited lat-region claim, or biceps-sparing claim outside the curls, in the listed wordings (${strings.length} why and cue strings read, ${claims} carry such a claim)`);

@@ -3026,3 +3026,24 @@ enumerated the first and treated the second as fixed, and I wrote a comment rule
 
 **Enforced by:** judgment, not mechanically checkable. The verifier brief's "try other values on the same
 axis" line caught both rounds; for a phrase guard, name the separator axis in that brief explicitly.
+
+## SC-101 — I wrote "ready to merge" from green checks while the merge state read null, and my mutation set repeated the exact old sentence (2026-12-22)
+
+**What happened (scheduled Builder).** (1) Updating a decision card, I read PR 48 as
+`mergeable=null state=unknown verify: success` and wrote "Ready to merge" on it. GitHub computes
+mergeability lazily: null means "not computed yet". Asked again minutes later it said `false dirty`, and
+`git merge-tree` showed a conflict in verify-check-floor.json. Corrected before the page was published.
+(2) BUG-309's guard matched phrases. My mutations put back the old sentences or moved them, never the
+same claim with its words reordered or swapped for a synonym. The verifier got "decreases bicep
+involvement" and "zero involvement from the biceps" past it in round 1. Rebuilt to judge a sentence
+(biceps plus a word for less) and passed in round 2, before any push.
+
+**The mechanism.** Both are one value read as another: an unknown read as a yes (SC-79's "a non-zero
+watch exit is unknown", on a different field), and one wording read as the claim (SC-60, SC-86, SC-95).
+
+> **THE RULE — SC-101.** (a) A PR is "ready to merge" only when `mergeable` is literally true, or
+> `git merge-tree --write-tree <main> <head>` exits 0; null is asked again. Green checks say nothing
+> about conflicts. (b) Before a verifier sees a text guard, run at least one mutation that reorders the
+> original claim and one that swaps its verb for a synonym, beside the ones that restore it.
+
+**Enforced by:** judgment, not mechanically checkable.
