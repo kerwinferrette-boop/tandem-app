@@ -27,7 +27,7 @@
 //
 // WHAT IT COVERS
 //
-// Both generator entry points, over the SAME 630-combo sweep that
+// Both generator entry points, over the SAME combo sweep that
 // validate:personas uses — imported from scripts/lib/persona-combos.mjs, not
 // re-declared here. Two matrices that "happen to match today" drift, and then
 // the snapshot silently stops covering combos the matrix checks.
@@ -44,8 +44,18 @@
 // STRUCTURE, and would train everyone to run --update reflexively, which is
 // how a snapshot gate dies. They are hashed separately as `copyHash` so a copy
 // edit is still VISIBLE (and reported) without failing the structural check.
-// Everything the engine actually decides — selection, ordering, sets, reps,
+// What the engine decides, apart from the gap named below — selection, ordering, sets, reps,
 // load, block layout, day labels — is in the structural hash.
+// BUG-306: this holds on EVERY path, including the EXTRA side outputs hung off
+// buildDynamicProgram's array (`.shouldersArmsDay`). Until 2026-12-23 that object
+// was JSON.stringify'd whole, so its why/cues sat in the structural hash and a
+// copy-only edit to EZ-Bar Curl read as 300 changed programs. copyHash now covers
+// both entry points and the EXTRAs, not getProgram() alone.
+// scripts/snapshot-copy-channel-smoke.mjs holds both halves.
+// NOT covered by either hash: any day-array field missing from the lists below.
+// Two are known: the cardio block's `duration` (emitted by getProgram() in every
+// combo, so a changed cardio length is NOT detected there), and `cardioDesc` (0
+// occurrences in the combos swept today). On an EXTRA object both are structural.
 //
 // USAGE
 //   node scripts/program-snapshot.mjs            check against the baseline
@@ -86,9 +96,10 @@ if (typeof getProgram !== 'function' || typeof buildDynamicProgram !== 'function
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 // ── Canonical serialization ─────────────────────────────────────────────────
-// Explicit field lists, never JSON.stringify of the raw object: a new field
-// added to an exercise should be a DELIBERATE snapshot change (add it here),
-// not an accidental 630-combo diff. Field order is fixed, so the string is
+// DAY ARRAYS use explicit field lists, never JSON.stringify of the raw object, so
+// a new exercise field is not an accidental all-combo diff. The cost: a field that is
+// not listed here is not watched on a day array until someone adds it. (Side-output
+// objects are the reverse, see serializeExtraObject.) Field order is fixed, so the string is
 // stable across V8 property-order quirks.
 const EX_FIELDS = ['id', 'name', 'badge', 'sets', 'w', 'r', 'compound', 'isCore',
                    'cardioOnly', 'unit', 'equipment'];
@@ -111,6 +122,20 @@ function serializeDays(days) {
   return { struct: struct.join('\n'), copy: copy.join('\n') };
 }
 
+// A non-array EXTRA is stringified whole EXCEPT its copy fields, which go to the
+// copy channel. Whole, not through serializeDays(): a side output may carry fields
+// the day field lists do not name (the cardio finisher's `duration` does today),
+// and those must keep moving the structural hash.
+function serializeExtraObject(v) {
+  const copy = [];
+  const struct = JSON.stringify(v, (key, x) => {
+    if (!COPY_FIELDS.includes(key)) return x;
+    copy.push(`${key}=${val(x)}`);
+    return undefined;
+  });
+  return { struct, copy: copy.join('\n') };
+}
+
 // buildDynamicProgram returns an array, but build5 also hangs `.shouldersArmsDay`
 // off it. Snapshot that too — it is a real generator decision and invisible to
 // a plain array walk.
@@ -119,13 +144,15 @@ function serializeEngine(out) {
   const base = serializeDays(Array.isArray(out) ? out : []);
   const extras = Object.keys(out).filter(k => !/^\d+$/.test(k) && k !== 'length').sort();
   if (!extras.length) return base;
-  const parts = [base.struct];
+  const parts = [base.struct], copyParts = [base.copy];
   for (const k of extras) {
     const v = out[k];
     parts.push(`EXTRA ${k}:`);
-    parts.push(Array.isArray(v) ? serializeDays(v).struct : JSON.stringify(v));
+    const extra = Array.isArray(v) ? serializeDays(v) : serializeExtraObject(v);
+    parts.push(extra.struct);
+    copyParts.push(`EXTRA ${k}:`, extra.copy);
   }
-  return { struct: parts.join('\n'), copy: base.copy };
+  return { struct: parts.join('\n'), copy: copyParts.join('\n') };
 }
 
 // ── Sweep ───────────────────────────────────────────────────────────────────
@@ -144,7 +171,7 @@ for (const { combo, args } of combos()) {
   current[combo] = {
     getProgram:          sha(g.struct),
     buildDynamicProgram: sha(b.struct),
-    copyHash:            sha(g.copy),
+    copyHash:            sha(`${g.copy}\nENGINE:\n${b.copy}`),
   };
   bodies.set(combo, { getProgram: g.struct, buildDynamicProgram: b.struct });
 }
