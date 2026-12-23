@@ -25,6 +25,27 @@ catalog:
                                 # Anything the loop trips over while testing is logged as a NEW
                                 # Bug & QA Log row (and a new Untested story linked to it), then
                                 # worked through that same channel — never silently auto-fixed off-book.
+  discovery_filing_contract:    # Added 2026-12-23 (BUG-172). Cycle 94 filed BUG-169 and BUG-170 with
+                                # everything in the page BODY and an empty "Bug Title"; a later sweep
+                                # read them as empty rows and offered Kerwin "delete both". Holds for
+                                # EVERY automated writer of a Bug & QA Log row, not only this loop.
+    - "TITLE: write one finding string. It goes in the 'Bug Title' property AND is the body's first
+       heading if the body has one. Never put the finding only in the body: an untitled row is
+       invisible to every title-based view, board, search and sweep."
+    - "PROPERTIES: also set Severity, Status, View Where Found, Actual Behavior, Steps to Reproduce
+       and Expected Behavior. If one is unknown, write 'UNKNOWN: <why>' rather than leaving it empty."
+    - "READ BACK (the SC-28 rule, one field over): after the create call, fetch the new page and check
+       that 'Bug Title' is non-empty and equals the string you sent; take the real Bug ID from the same
+       read. If the title is empty, set it and read again before doing anything else. If it is still
+       empty, report the filing as FAILED in the cycle log, with the page URL."
+    - "STANDING CHECK, once per cycle in CATALOG: count rows with a Bug ID and an empty title:
+       SELECT COUNT(*) AS total, SUM(CASE WHEN trim(coalesce(\"Bug Title\",''))='' THEN 1 ELSE 0 END)
+       AS untitled FROM \"collection://caaf2179-c4e4-4ce1-9a32-eb46ffdbd6a0\" WHERE \"Bug ID\" IS NOT NULL.
+       Log both numbers. untitled > 0 is a filing defect: open each row, title it from its own body,
+       and never call it empty or offer to delete it without reading the body first. If the query is
+       refused, log 'not measured', never 0."
+    - "ENFORCEMENT, stated honestly: these are agent steps, not a script. npm run verify cannot see
+       Notion, so no gate fails if a run skips them."
 
   prompt_field_is_the_channel: "Added 2026-09-22 (BUG-129), per Kerwin, live in-session 2026-09-21,
                                 choosing the prompt field over the Context Handoff page as canonical.
