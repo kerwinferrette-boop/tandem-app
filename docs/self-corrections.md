@@ -3047,3 +3047,24 @@ watch exit is unknown", on a different field), and one wording read as the claim
 > original claim and one that swaps its verb for a synonym, beside the ones that restore it.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-102 — I handed reviewers a scratch clone whose origin/main was a stale local branch, and two of three told me I was about to ship five commits (2026-12-23)
+
+**What happened (scheduled Builder, BUG-306).** To keep a running gate and my edits apart (SC-43) I built in
+`git clone /home/user/tandem-app w306`. A clone of a local repo takes its `origin/main` from that repo's LOCAL
+`main` branch, not from GitHub. The container's local `main` was d2dd2e7, three commits behind the real main
+(ecb52fa). The council's Contrarian and Executor both ran `git log origin/main..HEAD` there, saw five commits
+instead of two, and held their votes on "this also ships BUG-309 and BUG-310". Both were already live. I checked
+GitHub (`gh api .../commits/main` and `git ls-remote`: ecb52fa) and the objection fell away. Nothing wrong
+shipped, but had I believed it I would have "recomputed" the check floor against the wrong base.
+
+**The mechanism.** A ref NAMED origin/main was read as the remote's main. In a clone of a clone it is a copy of
+a local branch that nothing keeps current. I also did not state the base sha as a fact the reviewers should use
+for "what ships".
+
+> **THE RULE — SC-102.** After `git clone <local path>`, run `git remote set-url origin <the GitHub url>` and
+> `git fetch origin main` before anyone reads `origin/main` there. In every reviewer or verifier brief, give the
+> live main sha, read from `git ls-remote origin refs/heads/main` in the same minute, and say that is what the
+> push lands on.
+
+**Enforced by:** judgment, not mechanically checkable.
