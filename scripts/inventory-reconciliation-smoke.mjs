@@ -4,7 +4,7 @@
 //
 // THE DEFECT. programs.js has MORE THAN ONE inventory of exercises and, before this gate,
 // nothing reconciled them. EXERCISE_BANK is what the generator selects from and what
-// bankIndexByName() (tandem.html) / bankEntryByName() (programs.js) resolve by EXACT name (D20
+// bankIndexByName() (tandem.html) / bankEntryByName() (programs.js) resolve by EXACT name, plus the cardio links in CARDIO_MACHINES (D20
 // recovery, D27 continuity, D31 variety, per-exercise set counts, muscle tags). The app ALSO
 // prescribes from these hard-coded inventories, all covered here:
 //   programs          getProgram()-local static library (male)
@@ -61,9 +61,9 @@
 //                   steps (canonical sources, then live research) both on the record.
 //       It checks token shape, that a notion: id is in DOCTRINE.md's list and that a repo: file exists, and no
 //       more. It cannot open Notion or a DOI, so it cannot prove that a cited page says what the reason
-//       claims; that stays a reviewer's job. The two BUG-281 entries in (D)
-//       are not covered: their divergence comes from cardio protocol names owned by that row, and nothing
-//       has yet reviewed them for sex-specificity.
+//       claims; that stays a reviewer's job. Since 2026-12-14 (D) is empty (see R12), so R4v has no
+//       entry to check; it stays so that any divergence re-admitted under BUG-280 must carry a verdict.
+//       The 2026-12-09 verdicts themselves are in the fixture as of commit 1a89299.
 //   R5  TEMPLATES slots carry no `name` field (see above).
 //   R6  scripts/verify.mjs still registers selection-reachability-smoke.mjs (owner of B/C), on a
 //       non-comment line, as a join(scriptsDir, ...) argument.
@@ -75,6 +75,37 @@
 //   R9  source cross-check: per inventory, named objects walked == `name:` keys in its source text.
 //   R10 whole-file accounting: programs.js `name:` keys outside the bank, PHASES and the covered
 //       inventories must equal the committed count (3 bank-derived sites at 2026-11-21).
+//   R11 SAME NAME, SAME MUSCLE GROUP (BUG-280 follow-up, 2026-12-14). Every exercise object in the five
+//       inventories above whose name is an EXERCISE_BANK name is resolved by the app through that name
+//       (bankEntryByName, bankIndexByName, applyGoalVolume's set accounting, getExerciseSubstitutes;
+//       ACCESSORY_FACTORS and the set/PR/note stores are keyed by the same text), so it must train what
+//       that bank entry trains. Static objects carry no muscle data of their own; the
+//       only signal is their why and cues, and this script does not read that text. It was read (first
+//       by Claude, 2026-12-14) and recorded, per name, as the group the entries train and the
+//       inventory:id entries that were read, in scripts/fixtures/static-library-trained-groups.json.
+//       R11 fails when:
+//         R11a  a banked name has no record there, or one of its entries is not listed (fail closed:
+//               a new entry, even under an old name, has to be read before it is listed);
+//         R11b  the record's `trains` is not one of the groups below;
+//         R11c  the bank entry of that name has no PRIMARY muscle in that group (the defect it exists
+//               for: three triceps kickbacks named 'Cable Kickback' resolved to the glute entry);
+//         R11d  a record names an entry or a name that no longer exists (stale);
+//         R11e  a primary muscle tag, on a bank entry R11 looks up, that maps to no group (fail closed).
+//       Groups come from the bank's own primary tags by the same exact-or-'prefix_' rule groupsMatch
+//       uses (so 'quad' never matches quadratus_lumborum); a cardio-category entry also counts as 'cardio'.
+//       Limits, stated: it is only as good as the person's reading of the copy; it compares GROUPS, so a
+//       head-level contradiction inside one group (a fly the copy calls sternal, the bank calls
+//       clavicular) passes; and names not in the bank are set (A)'s business, not this rule's.
+//   R12 SAME EXERCISE IN EVERY SLOT (BUG-280, Kerwin's ruling 2026-12-14: the women's backup library uses
+//       the same lifts as the men's). Set (D) and R3 compare name SETS, so a reorder, a swap between days,
+//       or a second copy of a name already in both libraries leaves them green. R12 compares SLOTS: both
+//       libraries must have the same goals; femalePrograms must have every goal's [4] (the only day key
+//       getProgram()'s fallback reads); and for every day key femalePrograms has, programs must have the
+//       same number of days, blocks per day and exercises per block, and the same exercise name, exact
+//       string, at every (day, block, position). Cardio entries are compared too. It compares NAMES only:
+//       sets, reps, rest, load and copy may differ by sex (the ruling covers selection). Day keys only
+//       `programs` has (fat_burn 3 and 5, which the fallback never reads) are printed, not failed.
+//       Fails if it compared no slot (anti-vacuity).
 //
 // Regenerate ONLY with `node scripts/inventory-reconciliation-smoke.mjs --write-baseline`, and
 // only when a set SHRANK. --write-baseline refuses to add an entry unless --allow-growth is
@@ -97,6 +128,7 @@ const PROGRAMS = process.env.INVENTORY_PROGRAMS_JS || join(root, 'programs.js');
 const BASELINE = process.env.INVENTORY_BASELINE || join(root, 'scripts', 'fixtures', 'inventory-reconciliation-baseline.json');
 const VERIFY = process.env.INVENTORY_VERIFY || join(root, 'scripts', 'verify.mjs');   // env overrides exist for mutation tests only
 const DOCTRINE = process.env.INVENTORY_DOCTRINE || join(root, 'DOCTRINE.md');
+const GROUPS = process.env.INVENTORY_GROUPS || join(root, 'scripts', 'fixtures', 'static-library-trained-groups.json');
 const WRITE = process.argv.includes('--write-baseline');
 const ALLOW_GROWTH = process.argv.includes('--allow-growth');
 
@@ -155,7 +187,7 @@ code = code.replace('const activePrograms = isFemale ? femalePrograms : programs
 }
 const __inv = {};
 const ctx = vm.runInNewContext(
-  `(function() { ${code}; return { getProgram, buildDynamicProgram, EXERCISE_BANK }; })()`, { console, __inv });
+  `(function() { ${code}; return { getProgram, buildDynamicProgram, EXERCISE_BANK, bankEntryByName }; })()`, { console, __inv });
 // One call captures every library: all four are unconditional literals (no early return precedes
 // them, verified 2026-11-21); only the activePrograms SELECTION depends on sex.
 try { ctx.getProgram('build_muscle', 4, 12, 'male', 'full_gym', 'balanced', [], null, { week: 1, phase: 0 }); }
@@ -183,6 +215,8 @@ catch (e) { console.error(`FATAL: build5 fallback literal did not evaluate stand
 // so a new exercise shape cannot go uncounted. (The first draft counted only objects with `sets`/`r`
 // and silently missed every cardio entry — they carry `duration` — caught by the independent verifier.)
 const bankNames = new Set(Object.values(ctx.EXERCISE_BANK).map(e => e.name));
+const bankByName = new Map(Object.values(ctx.EXERCISE_BANK).map(e => [e.name, e]));
+const exerciseObjects = [];   // { inv, id, name } for R11
 function exerciseNames(root, inv) {
   const out = new Map(); let objs = 0, named = 0; const seen = new Set();
   (function walk(v) {
@@ -190,7 +224,7 @@ function exerciseNames(root, inv) {
     seen.add(v);
     if (typeof v.name === 'string') {
       named++;
-      if ('id' in v || 'badge' in v) { objs++; out.set(v.name, (out.get(v.name) || 0) + 1); }
+      if ('id' in v || 'badge' in v) { objs++; out.set(v.name, (out.get(v.name) || 0) + 1); exerciseObjects.push({ inv, id: v.id, name: v.name }); }
       else fail(`R8 ${inv}: object named '${v.name}' has neither id nor badge — unrecognised shape; classify it in this script`);
     }
     for (const x of Array.isArray(v) ? v : Object.values(v)) walk(x);
@@ -215,7 +249,7 @@ const otherNameKeys = keyCount(SRC) - keyCount(literalText(SRC, 'const EXERCISE_
 
 const setA = {};   // name -> {inventory: hits}
 for (const k of INV) for (const [n, c] of scanned[k].names)
-  if (!bankNames.has(n)) (setA[n] ||= {})[k] = c;
+  if (!ctx.bankEntryByName(n)) (setA[n] ||= {})[k] = c;
 const male = scanned.programs.names, female = scanned.femalePrograms.names;
 const setD = {
   programs_only: [...male.keys()].filter(n => !female.has(n)).sort(),
@@ -319,6 +353,82 @@ else {
   if (bankNames.size === 0) fail('R7 EXERCISE_BANK is empty');
   if (!Number.isInteger(prev.other_name_keys)) fail('R10 baseline has no other_name_keys count (a missing count must fail)');
   else if (otherNameKeys !== prev.other_name_keys) fail(`R10 programs.js has ${otherNameKeys} name: keys outside the bank, PHASES and the covered inventories; baseline says ${prev.other_name_keys}. A new hard-coded exercise pool must be added to INV, not left uncovered`);
+}
+// R11 — see the header. Not run under --write-baseline (that path exits above); reads its own fixture.
+{
+  const GROUP_OF_TAG = [   // [group, exact tags or 'prefix_' stems]; matched exact-or-startsWith(stem + '_')
+    ['chest', ['pec_major']], ['back', ['lat_dorsi', 'rhomboid', 'upper_trap', 'middle_trap', 'lower_trap']],
+    ['lower_back', ['erector_spinae']], ['shoulders', ['anterior_delt', 'lateral_delt', 'posterior_delt', 'external_rotator']],
+    ['biceps', ['bicep_brachii', 'brachialis', 'brachioradialis']], ['triceps', ['tricep']],
+    ['quads', ['quad']], ['hamstrings', ['hamstring']], ['glutes', ['glute_max', 'glute_medius', 'glute_minimus']],
+    ['adductors', ['adductor']], ['calves', ['calf', 'gastrocnemius', 'soleus']],
+    ['core', ['rectus_abdominis', 'oblique_internal', 'oblique_external', 'transverse_abdominis', 'quadratus_lumborum', 'hip_flexor']],
+  ];
+  const KNOWN = new Set([...GROUP_OF_TAG.map(([g]) => g), 'cardio']);
+  const groupOfTag = t => (GROUP_OF_TAG.find(([, stems]) => stems.some(st => t === st || t.startsWith(st + '_'))) || [])[0] || null;
+  const bankGroups = e => {
+    const g = new Set();
+    if (e.category === 'cardio') g.add('cardio');
+    for (const t of (e.muscleGroups && e.muscleGroups.primary) || []) {
+      const k = groupOfTag(t);
+      if (k) g.add(k); else fail(`R11e bank '${e.name}' primary tag '${t}' maps to no muscle group; add it to GROUP_OF_TAG in this script`);
+    }
+    return g;
+  };
+  const rec = existsSync(GROUPS) ? JSON.parse(readFileSync(GROUPS, 'utf8')) : null;
+  const names = (rec && rec.names) || {};
+  if (!rec || !Object.keys(names).length) fail(`R11 no trained-group record at ${GROUPS} (a missing record must fail)`);
+  const seenEntries = new Set(), seenNames = new Set();
+  let checked = 0;
+  for (const o of exerciseObjects) {
+    const e = bankByName.get(o.name);
+    if (!e) continue;                      // unbanked: set (A)'s business
+    checked++;
+    const r = names[o.name], key = `${o.inv}:${o.id}`;
+    seenNames.add(o.name); seenEntries.add(`${o.name}\u0000${key}`);
+    if (!r) { fail(`R11a ${key} '${o.name}' resolves to bank '${e.name}' but nobody has recorded what it trains — read its why/cues and add it to ${GROUPS}`); continue; }
+    if (!Array.isArray(r.entries) || !r.entries.includes(key)) fail(`R11a ${key} '${o.name}' is not among the entries read for that name — read its why/cues and list it`);
+    if (!KNOWN.has(r.trains)) { fail(`R11b '${o.name}' trains ${JSON.stringify(r.trains)}, not one of ${[...KNOWN].join(', ')}`); continue; }
+    const bg = bankGroups(e);
+    if (!bg.has(r.trains)) fail(`R11c ${key} '${o.name}' trains ${r.trains}, but the bank entry of that name has primary group(s) ${[...bg].join(', ') || '(none)'}: every lookup by this name resolves to a different exercise`);
+  }
+  for (const [n, r] of Object.entries(names)) {
+    if (!seenNames.has(n)) { fail(`R11d '${n}' is recorded but no inventory object with that banked name exists — remove the record`); continue; }
+    for (const k of (Array.isArray(r.entries) ? r.entries : [])) if (!seenEntries.has(`${n}\u0000${k}`)) fail(`R11d '${n}' lists ${k}, which no longer carries that name — remove it`);
+  }
+  if (checked === 0) fail('R11 checked no banked inventory object (anti-vacuity)');
+  console.log(`  R11 same-name/same-group: ${checked} banked inventory objects across ${seenNames.size} names checked against ${GROUPS.split('/').slice(-2).join('/')}`);
+}
+// R12 — see the header. Reads the two libraries captured in step 1.
+{
+  const Mp = __inv.programs, Fp = __inv.femalePrograms;
+  const gm = Object.keys(Mp).sort(), gf = Object.keys(Fp).sort();
+  if (JSON.stringify(gm) !== JSON.stringify(gf)) fail(`R12 goals differ: programs [${gm}] vs femalePrograms [${gf}]`);
+  let compared = 0; const maleOnly = [];
+  for (const g of gf) {
+    if (!Mp[g]) continue;
+    if (!Array.isArray(Fp[g][4])) fail(`R12 femalePrograms.${g} has no [4], the day key the fallback reads`);
+    for (const d of Object.keys(Mp[g])) if (!(d in Fp[g])) maleOnly.push(`${g}[${d}]`);
+    for (const d of Object.keys(Fp[g])) {
+      const md = Mp[g][d], fd = Fp[g][d], at = `${g}[${d}]`;
+      if (!Array.isArray(md) || !Array.isArray(fd)) { fail(`R12 ${at}: ${Array.isArray(md) ? 'femalePrograms' : 'programs'} has no day list there`); continue; }
+      if (md.length !== fd.length) { fail(`R12 ${at}: programs has ${md.length} days, femalePrograms ${fd.length}`); continue; }
+      md.forEach((mday, i) => {
+        const mb = mday.blocks || [], fb = fd[i].blocks || [];
+        if (mb.length !== fb.length) { fail(`R12 ${at} day ${i + 1}: programs has ${mb.length} blocks, femalePrograms ${fb.length}`); return; }
+        mb.forEach((b, j) => {
+          const me = b.exs || [], fe = fb[j].exs || [];
+          if (me.length !== fe.length) fail(`R12 ${at} day ${i + 1} block ${j} '${b.label}': programs has ${me.length} exercises, femalePrograms ${fe.length}`);
+          for (let k = 0; k < Math.min(me.length, fe.length); k++) {
+            compared++;
+            if (me[k].name !== fe[k].name) fail(`R12 ${at} day ${i + 1} block ${j} '${b.label}' slot ${k}: programs selects '${me[k].name}', femalePrograms selects '${fe[k].name}' (Kerwin 2026-12-14: same lifts in both libraries)`);
+          }
+        });
+      });
+    }
+  }
+  if (compared === 0) fail('R12 compared no slot (anti-vacuity)');
+  console.log(`  R12 same exercise per slot: ${compared} slots compared; day keys only programs has (not read by the fallback): ${maleOnly.join(', ') || 'none'}`);
 }
 if (!readFileSync(VERIFY, 'utf8').split('\n').some(l => !/^\s*\/\//.test(l) && /join\(scriptsDir, 'selection-reachability-smoke\.mjs'\)/.test(l)))
   fail('R6 scripts/verify.mjs no longer registers selection-reachability-smoke.mjs, the owner of sets (B)/(C)');

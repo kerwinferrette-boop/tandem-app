@@ -108,7 +108,7 @@ if (block) {
   let release; const gate = new Promise((res) => { release = res; });
   const ctx = { supabase: { createClient: (u, k, o = {}) => createClient(u, k, { ...o, auth: { persistSession: false, autoRefreshToken: false },
       realtime: { transport: class {} } }) },   // CI's Node has no native WebSocket and the client throws without one; never connected here
-    SUPABASE_URL: 'https://x.invalid', SUPABASE_ANON_KEY: 'k', Date,
+    SUPABASE_URL: 'https://x.invalid', SUPABASE_ANON_KEY: 'k', Date, AbortSignal,
     fetch: async () => { await gate; return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } }); } };
   vm.createContext(ctx);
   vm.runInContext(`${s >= 0 ? html.slice(s, e) : ''}\nthis.__sb = sb; this.__n = () => cloudInFlight; this.__t = () => cloudLastSaveAt;`, ctx);

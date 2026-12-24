@@ -47,9 +47,9 @@ vm.runInContext(formulaSrc, ctx, { filename: 'formula-layer(tandem.html)' });
 vm.runInContext(programsSrc, ctx, { filename: 'programs.js' });
 const {
   PROGRESSION, ACCESSORY_FACTORS, COMPOUND_PATTERNS, ACCESSORY_ALIASES,
-  roundTo5, weekFactor, getWeekTarget, EXERCISE_BANK
+  roundTo5, weekFactor, getWeekTarget, EXERCISE_BANK, bankEntryByName, CARDIO_MACHINES
 } = vm.runInContext(
-  '({ PROGRESSION, ACCESSORY_FACTORS, COMPOUND_PATTERNS, ACCESSORY_ALIASES, roundTo5, weekFactor, getWeekTarget, EXERCISE_BANK })',
+  '({ PROGRESSION, ACCESSORY_FACTORS, COMPOUND_PATTERNS, ACCESSORY_ALIASES, roundTo5, weekFactor, getWeekTarget, EXERCISE_BANK, bankEntryByName, CARDIO_MACHINES })',
   ctx
 );
 
@@ -155,6 +155,11 @@ check('startW: isCore keeps ex.w even with 1RM present',
 // (e) logged history (rec.weight) always wins over everything
 check('startW: rec.weight=105 (logged history) beats formula',
   resolveStartW({ name: 'Barbell Squat', w: 95, isCore: false }, 105, 200, {}), 105);
+
+// BUG-281 — a cardio name linked to its machine carries no starting weight, even with a dumbbell-type
+// machine ("KB Swing — Intervals"); the machine's own name keeps whatever it had.
+check('cardio links resolve to their machine', bankEntryByName('Rower — Intervals')?.name, 'Rower');
+for (const n of Object.keys(CARDIO_MACHINES)) check(`cardio link '${n}' gets no weight`, getWeekTarget(n, 3, 'build_muscle', null, 'male', {}, 8).weight, null);
 
 console.log(failures === 0
   ? '\nC7 SMOKE TEST: ALL PASS — calibrated/derived override verified headlessly.'

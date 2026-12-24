@@ -103,6 +103,8 @@ console.log(`  writes allowlisted to ${ALLOWED.size} test accounts\n`);
 const bank = loadBank();
 const { calcRM } = loadClientFns();
 let created = null;   // set row id, for the finally-block cleanup
+let slotRows = null;  // the test account A10 wrote sessions for
+const SLOT_DAYS = ['1999-01-01', '1999-01-02'];
 
 try {
   // ── A2 · EXERCISE_BANK ↔ exercises drift ───────────────────────────────────
@@ -246,9 +248,36 @@ try {
     }
   }
 
+  // ── A10 · the day's workout slot (BUG-261, Kerwin 2026-12-24: "add B as the exact check") ──
+  // scripts/skip-then-start-smoke.mjs [M3] reads the migration FILES and can be fooled by unusual SQL.
+  // This asks the database itself: an abandoned session must still hold its day (Start reopens it), and a
+  // skipped one must not (Start would fail). Two 1999 dates on a test account, never completed, removed below.
+  console.log('\nA10 · who holds the day\'s workout slot');
+  {
+    const user_id = assertAllowed(TEST_ACCOUNTS['Test Kerwin'], 'A10 session insert');
+    const add = (session_date, session_type) => rest('workout_sessions', { method: 'POST', body: JSON.stringify({ user_id, session_date, session_type, day_type: 'day1', completed: false }) });
+    slotRows = user_id;
+    for (const [day, held, frees] of [[SLOT_DAYS[0], 'abandoned', false], [SLOT_DAYS[1], 'skipped', true]]) {
+      await add(day, held);
+      const second = await add(day, 'strength').then(() => 'accepted', e => /23505/.test(e.message) ? 'refused' : `error: ${e.message}`);
+      const want = frees ? 'accepted' : 'refused';
+      if (second === want) ok(`after a session marked ${held}, a new workout that day is ${want}`);
+      else fail(`after a session marked ${held}, a new workout that day should be ${want}, got: ${second}`);
+    }
+  }
+
 } catch (e) {
   fail(`gate threw: ${e.message}`);
 } finally {
+  if (slotRows) {
+    const mine = `workout_sessions?user_id=eq.${assertAllowed(slotRows, 'A10 cleanup')}&session_date=in.(${SLOT_DAYS.join(',')})`;
+    try {
+      await rest(mine, { method: 'DELETE' });
+      const gone = await rest(`${mine}&select=id`);
+      if (gone && gone.length) fail(`A10 cleanup FAILED — ${gone.length} test session(s) from 1999 remain. Delete them by hand.`);
+      else ok('A10 test sessions removed and verified gone');
+    } catch (e) { fail(`A10 cleanup threw: ${e.message} — test sessions from 1999 may remain`); }
+  }
   // ── Cleanup, verified by re-reading ───────────────────────────────────────
   if (created) {
     console.log('\ncleanup');

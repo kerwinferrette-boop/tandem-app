@@ -66,8 +66,8 @@ check('[A1] resolveUserSwap() is applied at the render seam (after phase.subs)',
   'the stored swap exists but no render path applies it — the card reverts on every reload');
 const applySwapAt = code.indexOf('function applySwap(');
 const applySwapBody = applySwapAt === -1 ? '' : code.slice(applySwapAt, code.indexOf('\n}', applySwapAt) + 2);
-check('[A2] applySwap() persists via saveExSwap — not DOM-only',
-  /saveExSwap\(/.test(applySwapBody),
+check('[A2] applySwap() persists for today via saveTodaySwap — not DOM-only, and never for good by itself',
+  /saveTodaySwap\(/.test(applySwapBody) && !/saveExSwap\(/.test(applySwapBody),
   'applySwap mutates the card and saves nothing — the toast is lying');
 check('[A3] tandem_swaps is in LS_SCOPED_KEYS (sign-out clears it)',
   /LS_SCOPED_KEYS\s*=\s*\[[\s\S]*?'tandem_swaps'[\s\S]*?\]/.test(code),
@@ -80,8 +80,8 @@ check('[A4] clearHistory() clears tandem_swaps (BUG-91 precedent)',
 check('[A5] the card carries the ORIGINAL name (data-orig-name) so applySwap can key the store',
   /data-orig-name/.test(markup),
   'after one swap the heading shows the substitute — without the original on the card, a second swap keys off the wrong name');
-check('[A6] a visible undo path exists (clearExSwap wired to a control)',
-  /onclick="[^"]*clearExSwap\(/.test(markup),
+check('[A6] the swapped card carries Undo and Keep controls',
+  /link\('Undo', `applySwap\(/.test(code) && /link\('Keep this swap', `keepSwap\(/.test(code) && /swapNoteInner\(ex\.id/.test(code),
   'no way to see/undo a swap — "until cleared" requires a clear control');
 
 // ── behavioral: run the REAL helpers against the REAL bank ──
@@ -109,6 +109,7 @@ function makeCtx({ tier = 'full_gym', injuries = [] } = {}) {
     LS: { get: (k) => store[k], set: (k, v) => { store[k] = v; } },
     cfg: { injuries },
     resolveEquipmentTier: () => tier,
+    oneOffKit: () => ({ tier }), isOneOffId: (id) => String(id).startsWith('oneoff-'), workoutDate: () => store.__today || '2026-12-24',
     __store: store,
   };
   vm.createContext(ctx);
@@ -120,7 +121,7 @@ function makeCtx({ tier = 'full_gym', injuries = [] } = {}) {
     'globalThis.computeMuscleWeeklyVolume = computeMuscleWeeklyVolume;'
   ).runInContext(ctx);
   new vm.Script(SWAP_SRC +
-    '\nthis.__api = { exSwapsAll, exSwapFor, saveExSwap, clearExSwap, swapTargetFor, resolveUserSwap };'
+    '\nthis.__api = { exSwapsAll, exSwapFor, saveExSwap, clearExSwap, swapTargetFor, resolveUserSwap, saveTodaySwap };'
   ).runInContext(ctx);
   return ctx;
 }
@@ -223,6 +224,24 @@ const direct = volOf(c2, [{ name: SUB, sets: 3 }]);
 check('[V1] weekly muscle volume after the swap === volume of the substitute logged directly',
   JSON.stringify(viaSwap) === JSON.stringify(direct) && Object.keys(direct).length > 0,
   `viaSwap=${JSON.stringify(viaSwap)} direct=${JSON.stringify(direct)}`);
+
+// ── [T] BUG-253 option C: a swap is for today, unless kept ──
+const t1 = makeCtx({}), T = t1.__api, shown = (oneOff) => T.resolveUserSwap({ name: ORIG }, oneOff).name;
+T.saveTodaySwap(ORIG, SUB, false);
+check('[T1] a swap made today shows today', shown() === SUB);
+check('[T2] it writes nothing to the durable store', !t1.__store.tandem_swaps?.[ORIG]);
+check('[T3] it does not reach a one-off, which files its own', shown(true) === ORIG);
+t1.__store.__today = '2026-12-25';
+check('[T4] tomorrow the plan is back', shown() === ORIG);
+T.saveExSwap(ORIG, SUB);
+check('[T5] a kept swap shows every day', shown() === SUB);
+T.saveTodaySwap(ORIG, ORIG, false);
+check('[T6] going back for today hides the kept swap today only', shown() === ORIG && T.exSwapFor(ORIG) === SUB);
+t1.__store.__today = '2026-12-26';
+check('[T7] and it returns the next day', shown() === SUB);
+T.saveTodaySwap('High Incline Barbell Press', 'Arnold Press', true);
+check('[T8] a one-off swap never touches the plan', T.resolveUserSwap({ name: 'High Incline Barbell Press' }).name === 'High Incline Barbell Press'
+  && T.resolveUserSwap({ name: 'High Incline Barbell Press' }, true).name === 'Arnold Press');
 
 console.log(failures === 0 ? '\nswap-persistence-smoke: PASS' : `\nswap-persistence-smoke: ${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

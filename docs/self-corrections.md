@@ -2819,3 +2819,304 @@ on app code.
 That is what caught it here. It costs a full gate run, though, and a broken string inside a script that
 verify only spawns would show up as that one check failing, mislabelled as a test failure. Running
 `node --check` first is judgment, not mechanically enforced.
+
+## SC-92 — I listed the functions that mutate a card, and missed the early return inside one of them (2026-12-15)
+
+**What happened (scheduled Builder, BUG-302).** I made card completion count the rows on the card and
+recomputed it from every function that adds, removes or logs a row: `addSet`, `deleteSet` and `logSet`'s
+shared tail. My gate [B1-B5] and every gate run were green, and a 3/3 pre-ship council found no defect.
+The independent verifier found that `logSet()` returns early for `oneoff-` ids, above that shared tail,
+so a one-off card never recomputed completion after a log: 4 of 8 one-off scenarios failed. The gate's
+own header listed the one-off day as "NOT covered", so it could not see it. Nothing reached main: the
+first attempt sat on the session branch only, and attempt 2 added the recompute inside the early-return
+branch plus gate cases [B6] (one-off) and [B7] (bodyweight, timed), with [B6] proven red by that piece alone.
+
+**The mechanism.** SC-90 says list every function that mutates the card. I listed the functions, and
+treated "logSet calls checkExComplete" as true for every caller of logSet. It is true only for the
+paths that reach the line. A function with an early return is two paths, and an axis value my gate
+named as "not covered" was exactly the one that took the other path.
+
+> **THE RULE — SC-92.** When a fix relies on an existing call inside a function ("X already
+> recomputes it"), read that function for every `return` above the call and name, for each, which
+> inputs take it. Any axis value the gate lists as "NOT covered" is checked against those returns
+> before the claim is written; if one of them takes an early return, it gets a gate case.
+
+**Enforced by:** for BUG-302, `scripts/set-delete-state-smoke.mjs` [B6] (red with only the one-off
+recompute removed). The general rule: judgment — not mechanically checkable.
+
+## SC-94 — I wrote a guard's coverage list from the row's spec words, and baselined my mutations on a stand-in for the fix (2026-12-17)
+
+(Numbered SC-94 because SC-93 exists on the parked branch `claude/keen-lovelace-abb7b3`, not yet on main.)
+
+**What happened (scheduled Builder, BUG-299).** I built `scripts/incline-press-angle-why-smoke.mjs` from
+the row's guard spec and wrote its header from that spec. The header said the guard was "fail closed",
+walked "any quote style", and matched "°, º, deg or degrees". Verifier round 1 ran one probe per claim.
+"45-degree", "upper pectoralis" and a quoted `"why":` key all passed with the defect present, and [a] fails
+open on any wording outside its vocabulary. Round 2 found smaller misses of the same kind ("sub-acromial",
+"inclined", a PMC-ID superstring). That spent the two-attempt cap, so the guard is parked on a branch
+(SC-88), and only the copy shipped (f4fa290). Separately, my first mutation run used a hand-written
+stand-in for the fix instead of the real fixed file. The stand-in added the word "bench" to one string,
+which made that string a claim, so every probe's result was confounded. I caught it from the output and
+re-ran on the real file. Nothing false reached main.
+
+**The mechanism.** (1) A header's coverage list is a set of claims about a regex. I copied the list from
+the spec, which says what the guard SHOULD match, and never ran one input per listed form to see what it
+DOES match. This is SC-86/SC-87 again, aimed at the coverage list instead of a single assertion. (2) A
+mutation baseline that is not the real artifact can change the very classification the guard makes.
+
+> **THE RULE — SC-94.** (a) Before committing a guard, run one probe per form its header claims to cover
+> (each spelling, quote style and symbol it lists) plus one neighbour of each (hyphenated, plural,
+> inflected, quoted key). Any probe that passes with the defect present goes into the header as a
+> KNOWN LIMIT before the commit, never after a verifier finds it. Never write "fail closed" for a
+> vocabulary match. (b) Mutations run on copies of the REAL fixed file, never on a hand-made stand-in
+> for the fix.
+
+**Enforced by:** judgment, not mechanically checkable. The verifier brief's "try other values on the
+same axis" line is what caught (a). Keep it in every guard brief.
+
+## SC-95 — I swept a claim class with my own spellings and called it closed; round 1's verifier found two members by meaning (2026-12-18)
+
+**What happened (scheduled Builder, BUG-304).** I narrowed the row's "uncited joint-safety claim" class to
+shoulder/joint-friendly wording and swept it with a regex built from the words the row quoted (friendly,
+impingement, shoulder safety, reduces risk). The sweep printed 0 in-scope hits and I sent the change to the
+verifier. Round 1 FAILED it: two static lat-pulldown whys said "reduces rotator cuff strain", the same uncited
+shoulder-safety claim as the `fb-pull` line I had fixed, and my `reduces? (the )?risk` alternative could not
+match "strain". The council separately found the Alternating Incline DB Press why still made the row's
+upper-chest claim uncited. Both were fixed in attempt 2 before anything was committed; round 2 PASSED. Nothing
+false reached main. In attempt 2 a further copy edit (EZ-Bar Curl) changed the program-snapshot hash for 300
+combos; I measured that as copy leaking through the snapshot's `shouldersArmsDay` side output (BUG-306),
+dropped that one edit to keep the row's byte-identical-snapshot requirement, and moved the line to BUG-305.
+
+**The mechanism.** SC-86 aimed at a SWEEP instead of a guard: a class defined by meaning ("this exercise or grip
+is easier on a joint") was enumerated by vocabulary, so a synonym was invisible, and a zero-hit grep read as
+"class closed".
+
+> **THE RULE — SC-95.** Before writing that a claim class is cleared, sweep it twice: once with the row's own
+> words, once by meaning (synonyms of the claim's verb and object: strain, stress, sparing, easier on, kinder,
+> protect, pain-free, the anatomical names involved). List each hit as fixed, deferred-and-named on a row, or
+> not a claim. A zero from the first sweep alone is never reported.
+
+**Enforced by:** judgment — not mechanically checkable. The verifier brief's "search by MEANING, not the
+author's words" line is what caught it; keep it in every brief for a copy-class fix.
+
+## SC-96 — My meaning sweep's own regex truncated at escaped quotes, and its exclusion filter dropped mixed-topic strings (2026-12-19)
+
+**What happened (scheduled Builder, BUG-305 knee/back/spine slice).** Following SC-95 I ran a second sweep by
+meaning: `grep -oiE "why:'[^']*(spine|lumbar|lower back|knee|...)[^']*'" | grep -viE "shoulder|wrist|elbow|..."`
+and reported the slice cleared. Round 1's verifier FAILED it with two in-slice claims I had not seen:
+EXERCISE_BANK Single-Arm DB Row "the braced position is kind to a sensitive lower back" (L976) and the male
+Abductor Machine "When it's weak, your knees and lower back know it" (L4639), plus a borderline lower-back
+loading claim on Hack Squat (L4793). Re-tracing my own command: (a) `[^']*` stops at the escaped quote in
+`men\'s` and `6\'3"`, so for L4639 and L4793 the regex only ever saw the text BEFORE the apostrophe and never
+reached the in-slice sentence; (b) the `grep -v` meant to drop deferred upper-limb claims dropped L976 because
+the same why string also says "lets the elbow travel" — a string mentioning one deferred word was excluded
+wholesale, in-slice sentence included. All fixed in attempt 2 before anything reached main.
+
+**The mechanism.** The sweep's extraction and its exclusion both worked at the granularity of a whole
+string matched by a quote-naive regex, while the claim class lives at the granularity of a sentence.
+
+> **THE RULE — SC-96.** A copy-class sweep extracts strings with an escape-aware pattern
+> (`why:'(?:[^'\\]|\\.)*'`, or load the file in a vm and read `.why`), splits each string into sentences, and
+> applies in-scope and deferred filters PER SENTENCE — never `grep -v` a whole string because it contains a
+> deferred word. Before reporting the sweep, count the strings it read against the number of `why:` keys in
+> the file; a mismatch means the extractor dropped some.
+
+**Enforced by:** judgment — not mechanically checkable. The independent verifier's by-meaning sweep is what
+caught it; keep "sweep by meaning, in BOTH static libraries and EXERCISE_BANK" in every copy-class verifier brief.
+
+## SC-97 — I added a visual change the ruling did not ask for and built it into the fix as if it were part of the ruling (2026-12-20)
+
+**What happened (scheduled Builder, BUG-174).** Kerwin's ruling was "prompt RPE once per exercise, on the last
+set only". The TPM prompt said the other rows' pickers should be "unobtrusive (or hidden)". I read that as
+permission to choose a look, and built a CSS rule fading every unrated non-final picker to opacity .4 into the
+same commit as the prompt itself. The pre-ship council (5 advisors) said, unanimously, that the fading changes how
+every set row looks in every session. Faded controls also read as "disabled". That makes it a design change under
+`design_changes_hold`, which says to treat an ambiguous case as design. The fix and the fading were in one commit.
+So a 3-2 split on the fading held the prompt as well: a behaviour fix the ruling DID authorise stayed off main
+because I had tied it to a look the ruling did not authorise.
+
+**The mechanism.** I treated a prompt's adjective ("unobtrusive") as a specification of the visual result. It
+was a direction that still needed a visual decision. I also bundled that decision with the behaviour change, so
+neither could ship without the other.
+
+> **THE RULE — SC-97.** Before building any UI change, list every visual difference it makes beyond what the
+> ruling states literally (colour, opacity, size, hiding, new text). Each one is a design choice. Build it as a
+> SEPARATE commit, or as a separate option on the decision card, never in the commit that carries the ruled
+> behaviour. Then the behaviour can ship, or be held, on its own.
+
+**Enforced by:** judgment — not mechanically checkable. The pre-ship council is the backstop that caught it
+this time. The council brief for any UI change should ask "which visual differences here did the ruling not
+name?"
+
+## SC-98 — I moved user-facing copy out of the source text, and a guard that reads the source went blind to it without failing (2026-12-14)
+
+**What happened (BUG-280, women's static library takes the men's lifts).** For the 14 slots whose
+exercise changed, my first version built each object at run time with a helper that copied `why` and
+`cues` from the EXERCISE_BANK entry, so the literal in `programs.js` held no copy at all. I believed
+that was the "one home" answer: the bank's text, already guarded, read in place. `npm run verify` then
+showed two kinds of result. `calf-why-provenance-smoke.mjs` failed closed ("no why string the guard
+can read") on the two calf slots. `why-claim-citation-smoke.mjs` PASSED, but only because it never
+saw the copied Seated Leg Curl why. Once the text was written into the literal, the same guard failed:
+"In a 12-week MRI trial..." had no citation in that entry's span. The fix was to write the copy into
+the literal and add the Maeo 2021 and Kinoshita 2023 citations. Nothing reached a commit in the blind
+form.
+
+**The mechanism.** Several of the repo's copy guards read `programs.js` as TEXT, scanning entry spans.
+A value assembled at run time is absent from that text. A guard that fails closed on a missing field
+catches this. A guard that only tests what it finds stays green over the gap. I checked that the
+values were right by evaluating them, which is a different claim from "every guard still reads them".
+
+> **THE RULE — SC-98.** Never move user-facing text (why, cues, rationale, labels) out of its literal
+> into a run-time call, a spread or a lookup, unless you have first listed every guard that reads that
+> text from the source file and shown each one still sees the moved text. When in doubt, keep the
+> text literal and route only numbers through their owner.
+
+**Enforced by:** partly mechanical. The calf guard fails closed on an entry with no readable why, and
+that is what caught it. The why-claim guard does not fail closed this way, so the general rule is
+judgment, not mechanically enforced.
+
+## SC-99 — I added work inside a build and let the builds' own comparisons see it, so the clock picked different builds (2026-12-06)
+
+**What happened (BUG-290).** addRelatedLifts() adds a lift wherever the volume pass would stack one.
+My first drafts ran it inside every build getProgram compares: the 60-minute trim, the 30-minute
+short-vs-45 choice and the emphasis guard all measured builds WITH the new lifts. Each comparison then
+chose a different build than before, and muscles fell below MEV in programs that met it on c536747
+(hamstring at 2 days / 60 min, lat_dorsi at 3-5 days / 30 min, 486 muscle-weeks in one draft). I
+patched the symptoms twice before seeing the shape: a "floors win over the clock" clause in the
+short-session choice turned nearly every 30-minute 3/4/5-day week into its 45-minute build (D28's
+short shape gone, duration-smoke red), and a costsFloorOrSpread() fix changed base trim decisions in
+cells the row never touched. Both were reverted. The fix that held: the clock decides on the
+pass-free build, the pass runs only on the chosen one; the emphasis guard checks both.
+
+**The mechanism.** The held fix for this same row failed for the same reason (the slot changed
+session size, so trim-to-fit chose differently). A change that ADDS to a build is also a change to
+every decision that compares builds, and I measured the output, not the decisions.
+
+> **THE RULE — SC-99.** Before adding work inside a build that getProgram compares (trim, short
+> session, emphasis guard), list every comparison that reads that build and decide, per comparison,
+> whether it should see the change. Measure base vs new per program over durations 30/60 and
+> rotation weeks before patching a regression, and do not patch a regression by changing a
+> different decision's rule.
+
+**Enforced by:** scripts/related-lift-smoke.mjs R2 (the floor ratchet) for this pass;
+judgment — not mechanically checkable — for the next change of the same shape.
+
+## SC-100 — I probed each WORD my guard claimed and never the characters BETWEEN the words, then wrote a comment rule the code did not enforce (2026-12-21)
+
+**What happened (scheduled Builder, BUG-308).** I wrote `scripts/ab-region-why-smoke.mjs` and, per SC-94,
+ran one probe per word form its header listed (rectus, abs, abdominal, belly, stomach, six-pack) plus
+neighbours. All of them used one plain space between "lower" and the ab word. Verifier round 1 FAILED
+the guard: "LOWER   rectus", a non-breaking space, a tab and an en dash each passed with the defect
+present, undisclosed. Attempt 2 widened the separator to whitespace and U+2010-2015 dashes. Round 2
+FAILED it again: U+2212 minus (looks like a hyphen), zero-width space, soft hyphen and a zero-width
+joiner passed, and the header's "a citation in a comment line does not count" was false for a trailing
+`// PMID ...` on the claim line itself, because `isComment()` only skips lines that START with a
+comment. Two FAILs spent the cap (SC-88): the copy fix shipped alone, the guard waits on a branch.
+Nothing false reached main.
+
+**The mechanism.** A vocabulary guard has two axes, the tokens and the separators between them. I
+enumerated the first and treated the second as fixed, and I wrote a comment rule from what I meant
+(`isComment` excludes comments) rather than from what the code tests (the whole line).
+
+> **THE RULE — SC-100.** For any guard that matches a phrase, probe the separator axis as well as the
+> token axis before the first verifier round: multiple spaces, tab, NBSP, the Unicode dash and minus
+> family (U+2010-2015, U+2212), and invisible format characters (U+00AD, U+200B-200D, U+2060, U+FEFF).
+> For every sentence in the header that says something "does not count", run one input where it
+> appears on the same line as the claim.
+
+**Enforced by:** judgment, not mechanically checkable. The verifier brief's "try other values on the same
+axis" line caught both rounds; for a phrase guard, name the separator axis in that brief explicitly.
+
+## SC-101 — I wrote "ready to merge" from green checks while the merge state read null, and my mutation set repeated the exact old sentence (2026-12-22)
+
+**What happened (scheduled Builder).** (1) Updating a decision card, I read PR 48 as
+`mergeable=null state=unknown verify: success` and wrote "Ready to merge" on it. GitHub computes
+mergeability lazily: null means "not computed yet". Asked again minutes later it said `false dirty`, and
+`git merge-tree` showed a conflict in verify-check-floor.json. Corrected before the page was published.
+(2) BUG-309's guard matched phrases. My mutations put back the old sentences or moved them, never the
+same claim with its words reordered or swapped for a synonym. The verifier got "decreases bicep
+involvement" and "zero involvement from the biceps" past it in round 1. Rebuilt to judge a sentence
+(biceps plus a word for less) and passed in round 2, before any push.
+
+**The mechanism.** Both are one value read as another: an unknown read as a yes (SC-79's "a non-zero
+watch exit is unknown", on a different field), and one wording read as the claim (SC-60, SC-86, SC-95).
+
+> **THE RULE — SC-101.** (a) A PR is "ready to merge" only when `mergeable` is literally true, or
+> `git merge-tree --write-tree <main> <head>` exits 0; null is asked again. Green checks say nothing
+> about conflicts. (b) Before a verifier sees a text guard, run at least one mutation that reorders the
+> original claim and one that swaps its verb for a synonym, beside the ones that restore it.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-102 — I handed reviewers a scratch clone whose origin/main was a stale local branch, and two of three told me I was about to ship five commits (2026-12-23)
+
+**What happened (scheduled Builder, BUG-306).** To keep a running gate and my edits apart (SC-43) I built in
+`git clone /home/user/tandem-app w306`. A clone of a local repo takes its `origin/main` from that repo's LOCAL
+`main` branch, not from GitHub. The container's local `main` was d2dd2e7, three commits behind the real main
+(ecb52fa). The council's Contrarian and Executor both ran `git log origin/main..HEAD` there, saw five commits
+instead of two, and held their votes on "this also ships BUG-309 and BUG-310". Both were already live. I checked
+GitHub (`gh api .../commits/main` and `git ls-remote`: ecb52fa) and the objection fell away. Nothing wrong
+shipped, but had I believed it I would have "recomputed" the check floor against the wrong base.
+
+**The mechanism.** A ref NAMED origin/main was read as the remote's main. In a clone of a clone it is a copy of
+a local branch that nothing keeps current. I also did not state the base sha as a fact the reviewers should use
+for "what ships".
+
+> **THE RULE — SC-102.** After `git clone <local path>`, run `git remote set-url origin <the GitHub url>` and
+> `git fetch origin main` before anyone reads `origin/main` there. In every reviewer or verifier brief, give the
+> live main sha, read from `git ls-remote origin refs/heads/main` in the same minute, and say that is what the
+> push lands on.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-103 — SC-78 again: I fixed the shallow-clone gate and tested one clone shape (2026-12-24)
+
+BUG-311. I built `--depth 1` of `main` as the only shallow fixture, saw it go green, and committed
+"a shallow clone no longer reads as a missing fix". A single-branch clone of another branch has no
+`origin/main`; `git fetch origin main` there writes only `FETCH_HEAD`, so the gate still said a
+commit on main did not exist. The pre-ship review and the verifier reproduced it before the push.
+
+**Rule:** when a fix is about a kind of repository, device or input, list the ways that kind is made
+(here: depth, which branch was cloned, single-branch or not) and build one fixture per way before
+claiming the kind. A git fetch whose result a later command reads by ref name uses an explicit
+refspec.
+
+**Enforced by:** `scripts/claims-on-origin-shallow-smoke.mjs` [B1] for this shape. Choosing the
+shapes is judgment — not mechanically checkable.
+
+## SC-104 — I saved a new store on reload and never asked who else writes the state it copies (2026-12-24)
+
+BUG-229/303. I kept the unfinished workout on the phone, tested leave, reload and pick up, and saw it pass. An
+independent check then found it saved sets twice: Skip never cleared the live sets, so the saved copy carried
+them into the next day's workout, and a look at next week hid ticks that were still held. Memory had been hiding
+both, because a reload used to wipe it. Crediting maxes by slot was the same shape: a swap changes the lift, and
+the slot's old owner got the max.
+
+**Rule:** before making in-memory state durable, list every path that ends, skips, moves or re-labels it (here:
+Finish, Skip, week and day change, swap, un-tick, account change, a refused save) and write one scenario for each.
+A value keyed by position must carry the name it was written under.
+
+**Enforced by:** `scripts/unfinished-workout-smoke.mjs` [F1]-[F8] for these paths. Listing them for the next store
+is judgment, not mechanically checkable.
+
+## SC-105 — a decision card asked two questions and could hold one answer (2026-12-24)
+
+Card BUG-201 covered both the greyed-out settings and starting estimates in the library sign-up. The page stores
+one option per card, so the ruling answered the first and the second had to be asked again.
+
+**Rule:** one card, one question. If a card's text needs "also" or "both fixes", split it before publishing.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-106 — my test cloud enforced an index production does not have (2026-12-24)
+
+The in-memory cloud (`scripts/lib/app-cloud.mjs`) rejected a second `sets` row for the same session, lift and
+number, because migrations/0017 defines that index. I built the re-tick fix on that rejection and two independent
+checks passed it. A `pg_indexes` query before the push showed 0017 was never applied: in production the re-tick
+would have added a second row and counted the set twice.
+
+**Rule:** a migration file is not the database. Before a fake enforces a constraint, or a fix relies on one, read it
+from the live database (`pg_indexes`, `pg_constraint`). If a constraint may or may not be there, test both ways.
+
+**Enforced by:** `unfinished-workout-smoke` [F6b] [F6c] [G1] run with and without the index. Checking the live
+database before writing a fake is judgment, not mechanically checkable.

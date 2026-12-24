@@ -27,7 +27,7 @@
 //
 // WHAT IT COVERS
 //
-// Both generator entry points, over the SAME 630-combo sweep that
+// Both generator entry points, over the SAME combo sweep that
 // validate:personas uses — imported from scripts/lib/persona-combos.mjs, not
 // re-declared here. Two matrices that "happen to match today" drift, and then
 // the snapshot silently stops covering combos the matrix checks.
@@ -44,8 +44,21 @@
 // STRUCTURE, and would train everyone to run --update reflexively, which is
 // how a snapshot gate dies. They are hashed separately as `copyHash` so a copy
 // edit is still VISIBLE (and reported) without failing the structural check.
-// Everything the engine actually decides — selection, ordering, sets, reps,
+// What the engine decides, apart from the gap named below — selection, ordering, sets, reps,
 // load, block layout, day labels — is in the structural hash.
+// BUG-306: this holds on EVERY path, including the EXTRA side outputs hung off
+// buildDynamicProgram's array (`.shouldersArmsDay`). Until 2026-12-23 that object
+// was JSON.stringify'd whole, so its why/cues sat in the structural hash and a
+// copy-only edit to EZ-Bar Curl read as 300 changed programs. copyHash now covers
+// both entry points and the EXTRAs, not getProgram() alone.
+// scripts/snapshot-copy-channel-smoke.mjs holds both halves.
+// NOT covered by either hash: any day-array field missing from the lists below.
+// BUG-312 (2026-12-24) enumerated every key on the swept day, block and exercise
+// objects and added the five exercise fields and the block `superset` flag that
+// were missing; none emitted today is left out on purpose. `cardioDesc` is not
+// emitted by any swept combo and is not listed. A day, block or exercise field
+// that is not listed now fails the run by name. On an EXTRA object every field
+// is structural.
 //
 // USAGE
 //   node scripts/program-snapshot.mjs            check against the baseline
@@ -86,29 +99,59 @@ if (typeof getProgram !== 'function' || typeof buildDynamicProgram !== 'function
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 // ── Canonical serialization ─────────────────────────────────────────────────
-// Explicit field lists, never JSON.stringify of the raw object: a new field
-// added to an exercise should be a DELIBERATE snapshot change (add it here),
-// not an accidental 630-combo diff. Field order is fixed, so the string is
+// DAY ARRAYS use explicit field lists, never JSON.stringify of the raw object, so
+// a new exercise field is not an accidental all-combo diff. The cost: a field that is
+// not listed here is not watched on a day array until someone adds it. (Side-output
+// objects are the reverse, see serializeExtraObject.) Field order is fixed, so the string is
 // stable across V8 property-order quirks.
 const EX_FIELDS = ['id', 'name', 'badge', 'sets', 'w', 'r', 'compound', 'isCore',
-                   'cardioOnly', 'unit', 'equipment'];
+                   'cardioOnly', 'unit', 'equipment',
+                   // BUG-312: emitted decisions these lists used to miss, so a changed
+                   // cardio length or rest shipped with this gate green.
+                   'duration', 'rest', 'authoredRest', 'supersetGroup', 'tier'];
 const COPY_FIELDS = ['why', 'cues'];
+
+const DAY_KEYS   = ['key', 'label', 'color', 'rationale', 'blocks'];
+const BLOCK_KEYS = ['label', 'cardio', 'superset', 'exs'];
+// A field nobody listed would be unwatched, so it stops the run (BUG-312).
+function assertWatched(obj, known, level) {
+  for (const k of Object.keys(obj)) {
+    if (!known.includes(k)) throw new Error(`unwatched ${level} field "${k}": add it to program-snapshot.mjs's lists`);
+  }
+}
 
 const val = (v) => Array.isArray(v) ? v.join('|') : String(v);
 
 function serializeDays(days) {
   const struct = [], copy = [];
   for (const day of days) {
+    assertWatched(day, DAY_KEYS, 'day');
     struct.push(`DAY ${day.key} :: ${day.label} :: ${day.color} :: ${day.rationale}`);
     for (const b of (day.blocks || [])) {
-      struct.push(`  BLOCK ${b.label}${b.cardio ? ' [cardio]' : ''}`);
+      assertWatched(b, BLOCK_KEYS, 'block');
+      struct.push(`  BLOCK ${b.label}${b.cardio ? ' [cardio]' : ''}${b.superset ? ' [superset]' : ''}`);
       for (const ex of (b.exs || [])) {
+        assertWatched(ex, [...EX_FIELDS, ...COPY_FIELDS], 'exercise');
         struct.push('    ' + EX_FIELDS.map(f => `${f}=${val(ex[f])}`).join(' '));
         copy.push(COPY_FIELDS.map(f => `${f}=${val(ex[f])}`).join(' '));
       }
     }
   }
   return { struct: struct.join('\n'), copy: copy.join('\n') };
+}
+
+// A non-array EXTRA is stringified whole EXCEPT its copy fields, which go to the
+// copy channel. Whole, not through serializeDays(): a side output may carry fields
+// the day field lists do not name (the cardio finisher's `duration` does today),
+// and those must keep moving the structural hash.
+function serializeExtraObject(v) {
+  const copy = [];
+  const struct = JSON.stringify(v, (key, x) => {
+    if (!COPY_FIELDS.includes(key)) return x;
+    copy.push(`${key}=${val(x)}`);
+    return undefined;
+  });
+  return { struct, copy: copy.join('\n') };
 }
 
 // buildDynamicProgram returns an array, but build5 also hangs `.shouldersArmsDay`
@@ -119,13 +162,15 @@ function serializeEngine(out) {
   const base = serializeDays(Array.isArray(out) ? out : []);
   const extras = Object.keys(out).filter(k => !/^\d+$/.test(k) && k !== 'length').sort();
   if (!extras.length) return base;
-  const parts = [base.struct];
+  const parts = [base.struct], copyParts = [base.copy];
   for (const k of extras) {
     const v = out[k];
     parts.push(`EXTRA ${k}:`);
-    parts.push(Array.isArray(v) ? serializeDays(v).struct : JSON.stringify(v));
+    const extra = Array.isArray(v) ? serializeDays(v) : serializeExtraObject(v);
+    parts.push(extra.struct);
+    copyParts.push(`EXTRA ${k}:`, extra.copy);
   }
-  return { struct: parts.join('\n'), copy: base.copy };
+  return { struct: parts.join('\n'), copy: copyParts.join('\n') };
 }
 
 // ── Sweep ───────────────────────────────────────────────────────────────────
@@ -139,19 +184,20 @@ for (const { combo, args } of combos()) {
   try { bd = buildDynamicProgram(...args); } catch (e) { errors.push(`${combo}: buildDynamicProgram threw ${e}`); continue; }
   if (!Array.isArray(gp)) { errors.push(`${combo}: getProgram returned non-array`); continue; }
 
-  const g = serializeDays(gp);
-  const b = serializeEngine(bd);
+  let g, b;
+  try { g = serializeDays(gp); b = serializeEngine(bd); } catch (e) { errors.push(`${combo}: ${e.message}`); continue; }
   current[combo] = {
     getProgram:          sha(g.struct),
     buildDynamicProgram: sha(b.struct),
-    copyHash:            sha(g.copy),
+    copyHash:            sha(`${g.copy}\nENGINE:\n${b.copy}`),
   };
   bodies.set(combo, { getProgram: g.struct, buildDynamicProgram: b.struct });
 }
 
 if (errors.length) {
   console.log('PROGRAM SNAPSHOT — generator errors, cannot snapshot:\n');
-  for (const e of errors) console.log(`  ✗ ${e}`);
+  for (const e of errors.slice(0, 10)) console.log(`  ✗ ${e}`);
+  if (errors.length > 10) console.log(`  … ${errors.length - 10} more`);
   process.exit(1);
 }
 

@@ -25,13 +25,16 @@
  *   npm run claims:check -- <sha>
  *
  * Exit code: 0 if every sha is an ancestor of origin/main (after a fresh fetch).
- *            1 if any sha is missing, unknown, or not an ancestor.
+ *            1 if any sha is missing, unknown, not an ancestor, or could not be
+ *              checked (UNKNOWN: shallow clone that would not deepen).
  *            2 on usage error (no shas given).
  *
  * Honest limit: this only proves the sha is REACHABLE from origin/main — it does not
  * verify the sha's diff actually contains the claimed fix. Pair it with a grep for the
  * specific fix string (as BUG-49/BUG-57's own investigations already did) before
- * writing "Resolved".
+ * writing "Resolved". On a shallow clone reachability cannot be known without the
+ * missing history (BUG-311), so the script deepens first and, if it cannot, reports
+ * UNKNOWN rather than "not on origin/main".
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -74,13 +77,31 @@ if (shas.length === 0) usageError('sha list is empty.');
 
 console.log('\n═══ CLAIMS-ON-ORIGIN — does origin/main actually contain this fix? ═══\n');
 
+const MAIN = '+refs/heads/main:refs/remotes/origin/main'; // a bare `main` may only write FETCH_HEAD
+
 // Fresh fetch, not a trust of whatever origin/main happened to be at session start —
 // same SC-01 discipline preflight.mjs already applies.
 try {
-  git('fetch', 'origin', 'main');
+  git('fetch', 'origin', MAIN);
 } catch (e) {
   console.error(`  Could not fetch origin/main: ${e.message}`);
   process.exit(1);
+}
+
+// BUG-311: a shallow clone holds only the newest commits, so an older sha that IS on
+// main reads as absent or as "not an ancestor". Deepen before judging. --unshallow
+// errors on a complete repository, so it runs only when git says this one is shallow.
+const isShallow = () => git('rev-parse', '--is-shallow-repository') === 'true';
+let stillShallow = isShallow();
+if (stillShallow) {
+  const t0 = Date.now();
+  try {
+    git('fetch', '--unshallow', 'origin', MAIN);
+  } catch (e) {
+    console.log(`  Could not deepen the shallow clone: ${String(e.stderr || e.message).trim().split('\n')[0]}`);
+  }
+  stillShallow = isShallow();
+  if (!stillShallow) console.log(`  This clone was shallow; fetched the full history first (${((Date.now() - t0) / 1000).toFixed(1)}s).\n`);
 }
 
 const results = [];
@@ -109,6 +130,11 @@ let allOk = true;
 for (const r of results) {
   if (r.ok) {
     console.log(`  ✓ ${r.sha}  is on origin/main`);
+  } else if (stillShallow) {
+    // A yes from a shallow clone is reliable; a no is not. Never print one.
+    allOk = false;
+    r.unknown = true;
+    console.log(`  ? ${r.sha}  UNKNOWN — this clone is shallow and the history needed to check it is missing`);
   } else {
     allOk = false;
     console.log(`  ✗ ${r.sha}  ${r.reason}`);
@@ -119,6 +145,12 @@ console.log('');
 if (allOk) {
   console.log(`  All ${results.length} sha(s) confirmed on origin/main — safe to write the Notion status.\n`);
   process.exit(0);
+} else if (results.every(r => r.ok || r.unknown)) {
+  console.log('  INCONCLUSIVE. This says nothing either way about whether the fix is on origin/main.');
+  console.log('  Deepen the clone (git fetch --unshallow origin main) and run this again, or ask GitHub:');
+  console.log('    gh api repos/{owner}/{repo}/compare/<sha>...main --jq .status');
+  console.log('  ("ahead" or "identical" means the sha is on main). Do not write a status until one answers.\n');
+  process.exit(1);
 } else {
   console.log('  At least one claimed sha is NOT on origin/main. Per docs/self-corrections.md SC-19:');
   console.log('  the fix does not exist yet. Do not write In Fix / code-complete / Resolved to Notion');

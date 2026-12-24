@@ -107,7 +107,7 @@ const modalCtx = vm.createContext({
   escNoteHtml: (x) => String(x),
   historyExLabel: (id) => String(id),
 });
-vm.runInContext(`${liveFn('historyDisplayDate')}\n${liveFn('buildHistoryModal')}\nthis.buildHistoryModal = buildHistoryModal;`, modalCtx);
+vm.runInContext(`const isVoidSessionType = (t) => ['skipped', 'abandoned'].includes(t);\n${liveFn('isVoidHistoryRow')}\n${liveFn('historyDisplayDate')}\n${liveFn('buildHistoryModal')}\nthis.buildHistoryModal = buildHistoryModal;`, modalCtx);
 LS.set('tandem_history', [finishSessionRow, restoredRow]);
 modalCtx.buildHistoryModal();
 check('History modal: finishSession-shaped row still shows its own date string',

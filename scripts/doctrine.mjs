@@ -1187,11 +1187,12 @@ if (typeof getSingleDay === 'function' && SUPERSET_CFG) {
   // back to a literal — verified by RUNNING that exact regression, which the behavioural
   // assertions above caught but this one did not until the strip was added.
   d5Checked++;
-  const gsd = code.match(/function getSingleDay\(focus, opts = \{\}\) \{[\s\S]*?\n\}/);
-  if (!gsd) fail('D5', 'could not locate getSingleDay in programs.js to check its superset rest source');
+  // The one-off's lifting blocks are built by oneOffBlocks(), which getSingleDay and the time fit share.
+  const gsd = code.match(/function oneOffBlocks\(comp, acc, core, opts\) \{[\s\S]*?\n\}/);
+  if (!gsd) fail('D5', 'could not locate oneOffBlocks in programs.js to check its superset rest source');
   else {
     const body = gsd[0].replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
-    if (!/SUPERSET_CFG\s*\[/.test(body)) fail('D5', 'getSingleDay does not index SUPERSET_CFG in executable code — its superset rest is hardcoded again');
+    if (!/SUPERSET_CFG\s*\[/.test(body)) fail('D5', 'oneOffBlocks does not index SUPERSET_CFG in executable code — its superset rest is hardcoded again');
   }
 }
 

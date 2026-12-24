@@ -1,0 +1,55 @@
+{
+  "_comment": "BUG-224 — synthetic known-answer fixture for scripts/loop-consumption-report.mjs --self-test. The self-test builds a throwaway git repo from `history` (fixed author/committer dates, empty commits), runs the report against `authored`, and asserts `expected`. Nothing here is real tracker data. Window = as_of 2026-10-03 .. until 2026-10-05. Cases: BUG-10 authored and cited only by a side-branch commit dated BEFORE the window but merged INSIDE it (picked, by first-parent landing date); BUG-60 authored and cited via slash shorthand BUG-59/60/61 (picked; BUG-59 and BUG-61 are landed-not-authored); BUG-70,71 (no-space comma list, both read); BUG-80, 2026 (comma-space: only BUG-80 is read, never BUG-2026); EPIC-031-rebuild (EPIC-31), EPIC-8a (suffix kept), BUG-119b (BUG-119); the subject 'Revert to the old label (BUG-72)' is NOT a git revert, so BUG-72 is landed-not-authored, not a revert; BUG-099 cited zero-padded and not authored (landed-not-authored as BUG-99); EPIC-7 cited in a body only (picked via body); BUG-20 authored, cited only AFTER the window (never picked, FLOOR from date_reported); BUG-30 authored and never cited in the window, left the available set 2026-10-04 (EXACT, 9 days, stops at unavailable_from); BUG-40 authored, cited only BEFORE the window, Status Changed On reset-suspected (never picked, FLOOR per BUG-225); BUG-50 authored and cited only by a Revert landing (never picked, EXACT); SC-12 and D6b cited (other ids, never joined); one uncited landing in the window, and one landing citing only SC-12 (an id, so NOT uncited); BUG-30 is also cited by a commit dated 2026-10-05T18:30-07:00, which is 2026-10-06 in UTC and so OUTSIDE the window (days are UTC).",
+  "history": [
+    { "op": "commit", "date": "2026-10-01T10:00:00Z", "message": "chore: initial commit" },
+    { "op": "commit", "date": "2026-10-02T09:00:00Z", "message": "fix(BUG-40): early fix before the window" },
+    { "op": "branch", "name": "lane" },
+    { "op": "commit", "branch": "lane", "date": "2026-10-02T15:00:00Z", "message": "feat(BUG-10): branch work authored before the window" },
+    { "op": "commit", "date": "2026-10-03T08:00:00Z", "message": "fix(BUG-59/60/61): shorthand triple\n\nAlso touches BUG-099 and BUG-70,71. See BUG-80, 2026 notes." },
+    { "op": "commit", "date": "2026-10-03T12:00:00Z", "message": "Revert \"fix(BUG-50): bad change\"" },
+    { "op": "merge", "name": "lane", "date": "2026-10-04T09:00:00Z", "message": "Merge branch 'lane'" },
+    { "op": "commit", "date": "2026-10-04T10:00:00Z", "message": "docs: tidy wording" },
+    { "op": "commit", "date": "2026-10-04T11:00:00Z", "message": "docs: SC-12 follow-up" },
+    { "op": "commit", "date": "2026-10-04T12:00:00Z", "message": "Revert to the old label (BUG-72)" },
+    { "op": "commit", "date": "2026-10-05T23:30:00Z", "message": "chore: notes\n\nRelated: EPIC-7, SC-12, D6b, EPIC-031-rebuild, EPIC-8a, BUG-119b." },
+    { "op": "commit", "date": "2026-10-05T18:30:00-07:00", "message": "fix(BUG-30): late evening Pacific, which is 2026-10-06 in UTC" },
+    { "op": "commit", "date": "2026-10-06T09:00:00Z", "message": "fix(BUG-20): after the window" }
+  ],
+  "authored": {
+    "as_of": "2026-10-03",
+    "until": "2026-10-05",
+    "source": "synthetic self-test fixture",
+    "rows": [
+      { "id": "BUG-10", "prompt_length": 1000, "date_reported": "2026-09-01", "status_changed_on": "2026-09-30" },
+      { "id": "BUG-20", "prompt_length": 2000, "date_reported": "2026-09-13", "status_changed_on": null },
+      { "id": "BUG-30", "prompt_length": 3000, "date_reported": "2026-09-02", "status_changed_on": "2026-09-25", "unavailable_from": "2026-10-04" },
+      { "id": "BUG-40", "prompt_length": 4000, "date_reported": "2026-09-03", "status_changed_on": "2026-09-20", "status_changed_on_reset_suspected": true },
+      { "id": "BUG-50", "prompt_length": 5000, "date_reported": "2026-09-04", "status_changed_on": "2026-10-01" },
+      { "id": "BUG-60", "prompt_length": 6000, "date_reported": "2026-09-05", "status_changed_on": "2026-09-28" },
+      { "id": "EPIC-7", "prompt_length": 7000, "date_reported": "2026-09-06", "status_changed_on": "2026-09-29" }
+    ]
+  },
+  "expected": {
+    "picked": ["BUG-10:subject", "BUG-60:subject", "EPIC-7:body"],
+    "never_picked": [
+      { "id": "BUG-20", "basis": "FLOOR", "days": 22 },
+      { "id": "BUG-30", "basis": "EXACT", "days": 9 },
+      { "id": "BUG-40", "basis": "FLOOR", "days": 15 },
+      { "id": "BUG-50", "basis": "EXACT", "days": 4 }
+    ],
+    "landed_not_authored": ["BUG-59", "BUG-61", "BUG-70", "BUG-71", "BUG-72", "BUG-80", "BUG-99", "BUG-119", "EPIC-8a", "EPIC-31"],
+    "uncited": ["docs: tidy wording"],
+    "per_day": ["2026-10-03:2:2:0", "2026-10-04:4:5:1", "2026-10-05:1:1:0"],
+    "other_cited_ids": ["D6b", "SC-12"],
+    "reverts": ["BUG-50"]
+  },
+  "malformed_inputs": [
+    { "why": "empty prompt is not authored", "stderr_includes": "prompt_length", "doc": { "as_of": "2026-10-03", "rows": [ { "id": "BUG-1", "prompt_length": 0, "date_reported": "2026-09-01", "status_changed_on": null } ] } },
+    { "why": "missing date_reported", "stderr_includes": "date_reported", "doc": { "as_of": "2026-10-03", "rows": [ { "id": "BUG-1", "prompt_length": 5, "status_changed_on": null } ] } },
+    { "why": "status_changed_on key absent (must be explicit null)", "stderr_includes": "status_changed_on must be present", "doc": { "as_of": "2026-10-03", "rows": [ { "id": "BUG-1", "prompt_length": 5, "date_reported": "2026-09-01" } ] } },
+    { "why": "impossible date", "stderr_includes": "as_of", "doc": { "as_of": "2026-02-30", "rows": [ { "id": "BUG-1", "prompt_length": 5, "date_reported": "2026-01-01", "status_changed_on": null } ] } },
+    { "why": "unknown field", "stderr_includes": "unknown field", "doc": { "as_of": "2026-10-03", "rows": [ { "id": "BUG-1", "prompt_length": 5, "date_reported": "2026-09-01", "status_changed_on": null, "promptlength": 5 } ] } },
+    { "why": "unavailable_from before as_of", "stderr_includes": "unavailable_from", "doc": { "as_of": "2026-10-03", "rows": [ { "id": "BUG-1", "prompt_length": 5, "date_reported": "2026-09-01", "status_changed_on": null, "unavailable_from": "2026-10-01" } ] } },
+    { "why": "duplicate id after normalisation", "stderr_includes": "duplicate", "doc": { "as_of": "2026-10-03", "rows": [ { "id": "BUG-1", "prompt_length": 5, "date_reported": "2026-09-01", "status_changed_on": null }, { "id": "BUG-01", "prompt_length": 5, "date_reported": "2026-09-01", "status_changed_on": null } ] } }
+  ]
+}

@@ -380,6 +380,46 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .block-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 30%,transparent),transparent);}
 .block-coach-tip{font-size:11px;color:var(--muted2);line-height:1.5;margin:-2px 0 10px;font-weight:300;}
 
+/* ── BLOCK CARDS ── one card per block, one heading, one open at a time ── */
+.wk-block{background:var(--s1);border:1px solid var(--border);border-radius:16px;margin:12px 0;scroll-margin-top:72px;}
+.wk-head{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;
+  background:none;border:0;color:var(--text);text-align:left;cursor:pointer;}
+.wk-block .block-label{display:block;margin:0;font-family:var(--font-display);font-size:19px;font-weight:700;line-height:1.2;color:var(--text);}
+.wk-block .block-label::after{content:none;}
+.wk-count{flex-shrink:0;font-family:var(--font-body);font-size:12px;color:var(--muted);}
+.wk-body{display:none;padding:0 10px 12px;}
+.wk-block.open>.wk-body{display:block;}
+/* A rest timer still running in a block you moved on from stays on screen, by itself. */
+.wk-block:not(.open):has(.rest-timer.on)>.wk-body{display:block;}
+.wk-block:not(.open) .wk-body>:not(:has(.rest-timer.on)),.wk-block:not(.open) .ex-card>:not(.rest-timer.on){display:none;}
+.wk-block .block-coach-tip{margin:0 6px 12px;font-size:14px;font-weight:400;color:var(--text);}
+.wk-block .ex-card{background:var(--s2);}
+.wk-block.superset{border:2px solid var(--accent);}
+.wk-block.superset>.wk-head{background:color-mix(in srgb,var(--accent) 70%,var(--bg));border-radius:13px;}
+.wk-block.superset.open>.wk-head{border-radius:13px 13px 0 0;margin-bottom:12px;}
+.wk-block.superset :is(.block-label,.wk-count){color:var(--text);}
+.ss-link{margin:-2px 0 6px;text-align:center;font-family:var(--font-body);font-size:14px;font-weight:700;color:var(--text);}
+.wk-next{width:100%;min-height:48px;margin-top:6px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-dim);
+  color:var(--text);font-family:var(--font-body);font-size:15px;font-weight:700;cursor:pointer;}
+/* Editing a finished workout */
+.edit-sheet{max-height:88vh;overflow-y:auto;}
+/* the report button floats over sheets; here it would cover Add and Save */
+body:has(#modal-editsession.open,#modal-resume.open) .bug-fab{display:none;}
+.edit-lift{margin:16px 0 6px;font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);}
+.edit-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-family:var(--font-body);font-size:14px;color:var(--muted);}
+.edit-row .modal-input{width:84px;min-height:44px;font-size:16px;}
+.edit-row .edit-new{flex:1;width:auto;}
+.edit-del{margin-left:auto;width:44px;height:44px;background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;}
+.hist-edit{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border2);background:none;color:var(--text);
+  font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;}
+/* One-off place and time questions */
+.oo-q{margin:18px 0 8px;font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--text);}
+.oo-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.oo-chip{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--border2);background:var(--s1);color:var(--text);
+  font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;}
+.oo-chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 45%,var(--bg));}
+.oo-db{display:flex;align-items:center;gap:10px;margin-top:12px;font-family:var(--font-body);font-size:14px;color:var(--text);}
+.oo-db .modal-input{width:110px;min-height:44px;font-size:16px;}
 /* ── EXERCISE CARD ── */
 .ex-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;transition:border-color .2s;}
 .ex-card.completed{border-color:color-mix(in srgb,var(--accent2) 32%,transparent);}
@@ -518,6 +558,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   font-family:var(--font-body);font-size:10px;color:var(--muted);cursor:pointer;flex-shrink:0;}
 
 /* Exercise substitution */
+.swap-link{min-height:44px;padding:0 6px;background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;}
 .swap-picker{display:none;flex-direction:column;gap:6px;margin:0 0 8px;padding:10px;
   background:var(--s2);border:1px solid var(--border2);border-radius:10px;}
 .swap-picker.open{display:flex;}
@@ -765,11 +806,11 @@ body.tabbed .tab-bar{display:grid;}
 .tab-btn:active{transform:scale(.94);}
 .tab-btn.active{color:#fff;}
 .tab-btn.active .tab-ico{color:var(--accent2);filter:drop-shadow(0 0 8px var(--accent-glow));}
-.tab-btn.tab-start{position:relative;top:-18px;width:68px;height:68px;margin:0 auto;padding:0;gap:2px;justify-content:center;
+.tab-btn.tab-start,.bnav-btn.primary{position:relative;top:-18px;width:68px;height:68px;margin:0 auto;padding:0;gap:2px;justify-content:center;
   border-radius:50%;background:radial-gradient(circle at 30% 25%,var(--accent2),var(--accent) 55%,var(--accent-deep));
   color:#04130b;font-size:10px;font-weight:900;
   box-shadow:0 8px 24px var(--accent-glow),0 0 0 6px var(--bg);}
-.tab-btn.tab-start .tab-ico{font-size:26px;}
+:is(.tab-btn.tab-start,.bnav-btn.primary) .tab-ico{font-size:26px;line-height:1;}
 .tab-btn.tab-start:active{transform:scale(.94);}
 body.tabbed .view.active{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 body.tabbed .bug-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));}
@@ -949,7 +990,12 @@ body.tabbed .bug-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));}
   color:var(--muted2);font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:-.005em;
   cursor:pointer;transition:color .15s,background .15s,transform .13s;text-align:center;white-space:nowrap;}
 .bnav-btn:hover{color:var(--text);}
-.bnav-btn.primary{flex:1.5 1 0;background:var(--accent);color:#04130b;font-weight:700;box-shadow:0 4px 14px var(--accent-glow);}
+/* Finish is the same raised circle as START (the shared rule by .tab-start); this only sizes it in
+   a flex row. Two buttons each side keep it centred. */
+.bnav-btn.primary{flex:0 0 68px;display:flex;flex-direction:column;align-items:center;border:0;
+  border-radius:50%;background:radial-gradient(circle at 30% 25%,var(--accent2),var(--accent) 55%,var(--accent-deep));
+  color:var(--th-primary-fg);font-size:10px;font-weight:900;padding:0;box-shadow:0 8px 24px var(--accent-glow),0 0 0 6px var(--bg);}
+body:has(#view-tracker.active) .page{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px));}
 .bnav-btn:active{transform:scale(.97);}
 
 @media(max-width:420px){
@@ -995,6 +1041,7 @@ body.tabbed .bug-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));}
 .profile-section-label{font-family:var(--font-body);font-size:10px;color:var(--accent);margin-bottom:10px;display:block;}
 .profile-pill-row{display:flex;gap:6px;flex-wrap:wrap;}
 .profile-pill{padding:8px 14px;border-radius:999px;border:1px solid var(--border2);background:var(--s2);color:var(--muted2);font-family:var(--font-body);font-size:10px;cursor:pointer;transition:all .15s;}
+.profile-pill:disabled{opacity:.45;cursor:default;}
 .profile-pill.active{background:var(--accent);border-color:transparent;color:#04130b;font-weight:700;box-shadow:0 4px 14px var(--accent-glow);}
 .profile-swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;}
 .profile-swatch.active{border-color:#fff;transform:scale(1.15);}
@@ -1271,7 +1318,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 .you-settings-btn,.ob-back-btn,.auth-skip,.dash-streak-chip,.rest-skip{
   border-radius:var(--th-pill-radius);font-family:var(--font-body);}
 /* 6 — primary actions */
-.ob-next-btn:not(:disabled),.ob-build-btn,.auth-send-btn,.profile-save-btn,.session-timer-start,.sum-cta,.bnav-btn.primary{
+.ob-next-btn:not(:disabled),.ob-build-btn,.auth-send-btn,.profile-save-btn,.session-timer-start,.sum-cta{
   background:var(--th-primary-bg);color:var(--th-primary-fg);border-radius:var(--th-pill-radius);
   box-shadow:var(--th-primary-shadow);border-color:transparent;}
 /* 7 — text & colour roles. These were inline style="" attributes in the markup and JS
@@ -1676,11 +1723,11 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
         <!-- Injuries -->
         <div class="ob-section">
           <span class="ob-label">Injuries or Limitations <span class="tx-w300-muted">(optional)</span></span>
-          <input class="ob-input" type="text" id="ob-injuries"
+          <input class="ob-input" type="text" id="ob-injuries" oninput="paintInjuryHint(this)"
             placeholder="e.g. bad knees, lower back, shoulder impingement"
             style="width:100%;box-sizing:border-box;">
           <div class="tx-11-w300-muted" style="margin-top:6px;">
-            Your coach will avoid programming movements that aggravate these areas.
+            <span class="injury-hint">Knee, lower back, shoulder, elbow, wrist, hip and groin: lifts that commonly aggravate them are left out. Other areas are not filtered yet.</span>
           </div>
         </div>
 
@@ -1890,11 +1937,11 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 
           <div class="ob-section">
             <span class="ob-label">Injuries or Limitations <span class="tx-w300-muted">(optional)</span></span>
-            <input class="ob-input" type="text" id="ob-lib-injuries"
+            <input class="ob-input" type="text" id="ob-lib-injuries" oninput="paintInjuryHint(this)"
               placeholder="e.g. bad knees, lower back, shoulder impingement"
               style="width:100%;box-sizing:border-box;">
             <div class="tx-11-w300-muted" style="margin-top:6px;">
-              Your coach will avoid programming movements that aggravate these areas.
+              <span class="injury-hint">Knee, lower back, shoulder, elbow, wrist, hip and groin: lifts that commonly aggravate them are left out. Other areas are not filtered yet.</span>
             </div>
           </div>
         </div>
@@ -2300,6 +2347,41 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 </div>
 
 <!-- PLATE CALC -->
+<!-- Two calculators behind one bar button, so Finish has two actions on each side (Kerwin, 2026-12-24). -->
+<!-- BUG-229: a workout left open. Closing the sheet keeps the workout as it is. -->
+<div class="modal-overlay" id="modal-resume" onclick="if(event.target===this)closeModal('resume')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('resume')">✕</button>
+    <div class="modal-title">Pick up where you left off?</div>
+    <div class="modal-sub" id="resumeSub"></div>
+    <button class="profile-save-btn" id="resumePick">Pick up where I left off</button>
+    <button class="oneoff-btn-secondary" id="resumeFresh">Save it and start fresh</button>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-editsession" onclick="if(event.target===this)closeModal('editsession')">
+  <div class="modal-sheet edit-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('editsession')">✕</button>
+    <div class="modal-title">Edit workout</div>
+    <div class="modal-sub" id="editSub"></div>
+    <div id="editRows"></div>
+    <div class="edit-lift">Forgot a lift?</div>
+    <div class="edit-row"><input class="modal-input edit-new" id="editNewLift" list="editNames" placeholder="Lift name" aria-label="Lift to add">
+      <button class="hist-edit" onclick="addEditedSet()">Add</button></div>
+    <datalist id="editNames"></datalist>
+    <button class="profile-save-btn" onclick="saveSessionEdits(this)">Save changes</button>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-tools" onclick="if(event.target===this)closeModal('tools')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('tools')">✕</button>
+    <div class="modal-title">Tools</div>
+    <button class="oneoff-btn-secondary" onclick="openModal('plates')">Plate Calculator</button>
+    <button class="oneoff-btn-secondary" onclick="openModal('calc')">1RM Calculator</button>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-plates" onclick="if(event.target===this)closeModal('plates')">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
@@ -2474,6 +2556,8 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
       <button class="profile-save-btn" onclick="oneOffChooseCreate()">Create New Workout</button>
       <button class="oneoff-btn-secondary" onclick="oneOffChoosePull()">Pull from Saved Workouts</button>
     </div>
+    <!-- Kerwin, 2026-12-24: ask where you are and how long you have. Rendered by renderOneOffSetup(). -->
+    <div id="oneoffStepSetup" hidden></div>
     <div id="oneoffStep1" style="display:none">
       <div class="oneoff-step-cap">What are you training for today?</div>
       <div id="oneoffGoalRow" class="oneoff-grid oneoff-grid--goal"></div>
@@ -2550,6 +2634,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
           <span class="tc-cta">Log it →</span>
         </button>
       </div>
+      <button class="btn-secondary" onclick="openSavedWorkouts()">Do a saved workout</button>
     </div>
   </div>
 </div>
@@ -2681,6 +2766,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
       </div>
       <div style="margin-top:12px;">
         <span class="profile-input-label" style="display:block;margin-bottom:6px;">Days / week</span>
+        <div class="modal-sub" id="profileSetByProgram" hidden></div>
         <div class="profile-pill-row" id="profileDaysRow">
           <button class="profile-pill" data-days="2" onclick="selectProfileDays(2)">2</button>
           <button class="profile-pill" data-days="3" onclick="selectProfileDays(3)">3</button>
@@ -2860,11 +2946,10 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
      so leaving and returning to a live session is already a supported state. -->
 <div class="bottom-nav" id="bottomNav">
   <button class="bnav-btn" onclick="showView('dashboard')">Home</button>
-  <button class="bnav-btn" onclick="openModal('plates')">Plates</button>
-  <button class="bnav-btn" onclick="openModal('calc')">1RM</button>
+  <button class="bnav-btn" onclick="openModal('tools')">Tools</button>
+  <button class="bnav-btn primary" onclick="finishSession()" aria-label="Finish workout"><span class="tab-ico">✓</span>Finish</button>
   <button class="bnav-btn" onclick="openModal('history')">Log</button>
   <button class="bnav-btn" onclick="skipWorkout()">Skip</button>
-  <button class="bnav-btn primary" onclick="finishSession()">Finish</button>
 </div>
 
 <!-- Wave 1 — tab bar B (top-level views only; see .tab-bar CSS). START opens the
@@ -2980,7 +3065,11 @@ const SUPABASE_ANON_KEY = 'sb_publishable_8gQMcE88UKwBqR9fIv0OuQ_8Xn3PGJ7';
 // tandem_session_start_time, so that key alone cannot say "nothing is being saved".
 let cloudInFlight = 0;
 let cloudLastSaveAt = 0;
+// A table request that gets no answer is given up after this long, as a failure the caller can retry.
+// Without it one dead request in a gym's blind spot would hold Finish open for good. Engineering choice.
+let CLOUD_TIMEOUT_MS = 12000;
 function trackedCloudFetch(input, init) {
+  if (!init?.signal && String(input?.url || input).includes('/rest/v1/') && AbortSignal.timeout) init = { ...init, signal: AbortSignal.timeout(CLOUD_TIMEOUT_MS) };
   const isSave = !/^(GET|HEAD)$/i.test(init?.method || 'GET');
   cloudInFlight++;
   if (isSave) cloudLastSaveAt = Date.now();
@@ -3067,7 +3156,7 @@ const LS_SCOPED_KEYS = [
   'tandem_lastsets','tandem_working1rm','tandem_current_day','tandem_adopted_program',
   'tandem_skipped_cardio','tandem_skips','tandem_ex_notes',
   'tandem_active_session_id','tandem_session_start_time','tandem_c11_first_session_id',
-  'tandem_session_notes_draft','tandem_swaps'
+  'tandem_session_notes_draft','tandem_swaps','tandem_swaps_today','tandem_workout_draft','tandem_notes_unsent','tandem_sets_undeleted'
 ];
 let _lsScope = ANON_SCOPE;
 const lsKey = k => k + '::' + _lsScope;
@@ -3333,13 +3422,15 @@ const ACCESSORY_FACTORS = {
 // exercise names are specific variants ('Flat Barbell Press', 'Barbell Squat',
 // 'Seated Cable Row'...). Map variants → canonical so the derived path fires.
 // Restrictive on purpose — a miss just falls through to defaults.
+// BUG-291 (Kerwin, 2026-12-24, option A): a band lift never counts as the barbell or dumbbell
+// version. Its number tracks the band lift only, so every pattern refuses a name starting "Band".
 const COMPOUND_PATTERNS = {
-  'Bench Press':       /\b(bench|flat|incline)\b.*\bpress\b/i,
-  'Squat':             /\bsquat\b/i,
-  'Hip Thrust':        /\bhip thrust\b/i,
-  'Overhead Press':    /\b(overhead|shoulder|arnold|military)\b.*\bpress\b/i,
-  'Row':               /\brow\b/i,
-  'Romanian Deadlift': /\b(romanian deadlift|rdl)\b/i
+  'Bench Press':       /^(?!band\b).*\b(bench|flat|incline)\b.*\bpress\b/i,
+  'Squat':             /^(?!band\b).*\bsquat\b/i,
+  'Hip Thrust':        /^(?!band\b).*\bhip thrust\b/i,
+  'Overhead Press':    /^(?!band\b).*\b(overhead|shoulder|arnold|military)\b.*\bpress\b/i,
+  'Row':               /^(?!band\b).*\brow\b/i,
+  'Romanian Deadlift': /^(?!band\b).*\b(romanian deadlift|rdl)\b/i
 };
 
 // DEFAULT_WEIGHTS lived here — a fourth copy of the starting-weight matrix, and the
@@ -3470,7 +3561,7 @@ function getWeekTarget(exerciseName, week, goal, oneRM, sex, compound1RMs, total
   // on its own — guarded so the extraction still runs. Absent ⇒ uncapped, which is exactly
   // what this branch was before, since DEFAULT_WEIGHTS never knew about the cap either.
   const dbCap = typeof resolveMaxDb === 'function' ? resolveMaxDb() : undefined;
-  const def = entry ? seedWeight(entry, { sex, dbCap }) : 0;
+  const def = entry?.name === exerciseName ? seedWeight(entry, { sex, dbCap }) : 0; // a cardio link gets no weight (BUG-281)
   if (def) return { weight: def, source: 'default' };   // 0 = bodyweight, not a prescription
 
   return { weight: null, source: 'none' };
@@ -3541,21 +3632,25 @@ function reconcileWorking1RMs(sessionExs, program, explicitDay = null) {
       if (!ex || ex.isCore || ex.unit === 'sec') return;
       const sets = sessionExs[ex.id];
       if (!sets || !sets.length) return;
-      // Best EARNED 1RM from this session: max calcRM (D12 multi-formula) over real sets.
-      let best = 0;
+      // Best EARNED 1RM from this session: max calcRM (D12 multi-formula) over real sets, filed under
+      // the lift each set was LOGGED as. The slot can hold a swapped lift, or two lifts' sets, and
+      // crediting them to the slot's own lift gave that lift a max nobody lifted.
+      const bests = {};
       for (const s of sets) {
         const w = parseFloat(s.w) || 0;
         const r = parseInt(s.r) || 0;
         if (w <= 0 || r <= 0) continue;
-        best = Math.max(best, calcRM(w, r));  // D12: calcRM selects the formula by rep range
+        const name = s.name || ex.name;
+        bests[name] = Math.max(bests[name] || 0, calcRM(w, r));  // D12: calcRM selects the formula by rep range
       }
-      best = Math.round(best);
-      if (!best) return;
-      const prior = working[ex.name]?.rm ?? prs[ex.name] ?? 0;
-      if (best <= prior) return;                 // earned-only: never lower, never fake
-      working[ex.name] = { rm: best, date: localDateStr(), dir: 'earned' };
-      if (best > (prs[ex.name] ?? 0)) prs[ex.name] = best; // all-time PR is a running max
-      changed.push(ex.name);
+      Object.entries(bests).forEach(([name, raw]) => {
+        const best = Math.round(raw);
+        const prior = working[name]?.rm ?? prs[name] ?? 0;
+        if (best <= prior) return;                 // earned-only: never lower, never fake
+        working[name] = { rm: best, date: localDateStr(), dir: 'earned' };
+        if (best > (prs[name] ?? 0)) prs[name] = best; // all-time PR is a running max
+        changed.push(name);
+      });
     });
   });
 
@@ -3653,9 +3748,15 @@ async function computeCalibration1RMs(sessionUUID, userId) {
   }
 
   // Mark user calibration complete
-  await sb.from('users')
+  // Kerwin, 2026-12-24: say so when it does not save. .select() because a refused write that
+  // matches no row comes back without an error.
+  const { data: marked, error: markErr } = await sb.from('users')
     .update({ calibration_complete: true, calibration_session_id: sessionUUID })
-    .eq('id', userId);
+    .eq('id', userId).select('id');
+  if (markErr || !marked?.length) {
+    console.warn('calibration_complete not saved:', markErr || 'no row updated');
+    showToast('Could not save calibration, try again');
+  }
 }
 
 // BUG-208: inputMode is the renderer's own 3-way row model ('sec'|'bw'|'reps',
@@ -3840,6 +3941,17 @@ const EQ_TIER_TO_CFG = {
   hotel_full:'home_dumbbells', hotel_small:'home_dumbbells', dumbbells:'home_dumbbells',
   bodyweight:'bodyweight'
 };
+// BUG-199: say it when the filter does not know the area someone typed.
+function paintInjuryHint(input) {
+  const hint = input.parentElement.querySelector('.injury-hint'), text = input.value.trim();
+  if (!hint) return;
+  const none = /^(none|no|nothing|n\/?a)\.?$/i.test(text);
+  hint.classList.toggle('tx-amber', !!text && !none && !injuryTextUnderstood(text));
+  hint.textContent = !text || none || injuryTextUnderstood(text)
+    ? 'Knee, lower back, shoulder, elbow, wrist, hip and groin: lifts that commonly aggravate them are left out. Other areas are not filtered yet.'
+    : 'We can\'t filter lifts for that area yet, so nothing will be left out for it. Skip or swap anything that hurts.';
+}
+
 // Source priority: live selector (sessionStorage.eq_tier) → onboarding cfg → full_gym.
 // BUG-118: the session override is only honored while sessionStorage.eq_tier_baseline
 // (the cfg.equipment value applySetupSelection() saw AT THE MOMENT it wrote eq_tier —
@@ -3916,11 +4028,28 @@ function resolveMaxDb() {
 // rather than by a Setup apply. Refreshing makes the NOTICE current; the one-off's weights
 // were computed under the old cap and stay that way (the load question is parked, BUG-206).
 // Guarded by scripts/dumbbell-cap-notice-smoke.mjs.
-function dbCapNoteInner(name, weight) {
-  const cap = resolveMaxDb();
+// BUG-206 (Kerwin, 2026-12-24, option B: "heaviest dumbbell you have, raise the reps"). When the
+// target is heavier than the gym's top dumbbell, the prescription is that dumbbell for the reps that
+// estimate the SAME 1RM by the app's own calcRM. SOURCE for reps standing in for load: Plotkin et al.
+// 2022, PeerJ 10:e14142 (the D34 source). Solving the reps through the app's
+// own 1RM formula is the app's method, not the study's. The stop at 30 reps is an ENGINEERING_DEFAULT:
+// growth was similar at <=60% and >60% of 1RM (Schoenfeld et al. 2017, J Strength Cond Res
+// 31(12):3508-3523, PMID 28834797) while max strength favoured heavy loads. Both papers read as search
+// extracts only. Past 30 the card just says to go close to failure.
+const DB_CAP_MAX_REPS = 30;
+function capDumbbell(name, weight, reps, cap) {
+  const e = cap > 0 ? bankEntryByName(name) : null;
+  if (e?.name !== name || e.equipment !== 'dumbbell' || !(Number(weight) > cap)) return null;
+  const goal = calcRM(Number(weight), Number(reps));
+  let r = Number(reps);
+  while (r < DB_CAP_MAX_REPS && calcRM(cap, r) < goal) r++;
+  return { weight: cap, reps: r };
+}
+
+function dbCapNoteInner(name, weight, cap = resolveMaxDb()) {
   const e = cap > 0 ? bankEntryByName(name) : null;
   const w = Number(weight);
-  return (e && e.equipment === 'dumbbell' && Number.isFinite(w) && w > cap)
+  return (e?.name === name && e.equipment === 'dumbbell' && Number.isFinite(w) && w > cap)
     ? `<strong>Over your dumbbell limit:</strong> this targets ${w} lb, and you set your dumbbells as topping out at ${cap} lb. Log what you actually lift, or tap Swap.`
     : '';
 }
@@ -3947,7 +4076,7 @@ function refreshDbCapNote(id) {
     const v = parseFloat(inp.value);
     if (Number.isFinite(v)) max = Number.isFinite(max) ? Math.max(max, v) : v;
   }
-  const html = dbCapNoteInner(card.dataset.curName, max);
+  const html = dbCapNoteInner(card.dataset.curName, max, id.startsWith('oneoff-') ? oneOffKit().maxDb : resolveMaxDb());
   el.innerHTML = html;
   el.style.display = html ? '' : 'none';
 }
@@ -5589,6 +5718,9 @@ function renderSessionPace(elapsedMs) {
 // same session-creation path logSet() already lazily triggers; the only new
 // behavior is making the start visible and intentional instead of implicit.
 async function startWorkoutTimer() {
+  // Never start on top of a workout left open hours ago: that is how one day got logged twice.
+  const old = workoutDraft('program');
+  if (old && Date.now() - old.at >= WORKOUT_IDLE_MS && offerUnfinishedWorkout(true, 'program')) return;
   try {
     if (currentUser) await startOrResumeSession();
     else if (!LSraw.get('tandem_session_start_time')) {
@@ -5776,6 +5908,9 @@ function renderProgramViews() {
       : (savedDay && program.some(d => d.key === savedDay)) ? savedDay
       : program[0].key;
     LS.set('tandem_current_day', currentDay); // reconciled cache, not the source of truth
+    // A workout already under way is the one on screen, whatever the queue says next (BUG-229).
+    const openDay = openProgramWorkout()?.day;
+    if (program.some(d => d.key === openDay)) currentDay = openDay;
     document.querySelectorAll('.day-tab').forEach((tab, i) => {
       tab.classList.toggle('active', program[i].key === currentDay);
     });
@@ -5783,7 +5918,23 @@ function renderProgramViews() {
       v.classList.toggle('active', v.id === 'wv-' + currentDay);
     });
     S.logged[currentDay] = S.logged[currentDay] || {};
+    redrawLoggedSets(viewsEl, 'program'); // BUG-303: the screen matches what was logged
+    updateProgress();
   }
+}
+
+// Which block is open, per day key. In memory only, so a re-render keeps your place.
+const blockOpen = {};
+function openWorkBlock(el, i) {
+  const from = el.closest('.wk-block');
+  const all = [...from.parentElement.querySelectorAll(':scope > .wk-block')];
+  // Tapping the open block's own header closes nothing: one block is always open.
+  all.forEach((b, n) => {
+    b.classList.toggle('open', n === i);
+    b.querySelector('.wk-head').setAttribute('aria-expanded', String(n === i));
+  });
+  blockOpen[from.dataset.day] = i;
+  all[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // goalKey defaults to cfg.goal, so every pre-existing caller is unchanged. The
@@ -5836,6 +5987,9 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
     }
   }
 
+  // One card per block, one open at a time (Kerwin, 2026-12-24). Every block stays in the DOM;
+  // a closed one is only hidden, so logging, Finish and progress read all of them as before.
+  const sections = [];
   let html = `
     <div class="day-header" style="--dhc:${day.color}">
       <div class="dh-top">
@@ -5860,8 +6014,7 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
       // pick()-based cardio fix, same report) different cardio pick.
       const cardioKey = `${currentWeek}-${day.key}-${ex.id}`;
       const cardioSkipped = !!((LS.get('tandem_skipped_cardio') || {})[cardioKey]);
-      html += `
-        <div class="block-label">${escHtml(block.label)}</div>
+      sections.push({ label: block.label, body: `
         <div class="cardio-block${cardioSkipped ? ' skipped' : ''}" id="cardio-${cardioKey}">
           <div class="cardio-head">
             <div class="cardio-title">${exDisplayName(ex.name)}</div>
@@ -5876,15 +6029,16 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
             </div>
           </div>
         </div>
-      `;
+      ` });
       return;
     }
 
-    html += `<div class="block-label">${escHtml(block.label)}</div>`;
-    if (/superset/i.test(block.label || '')) {
-      const restMatch = /rest\s+(\d+)/i.exec(block.label || '');
-      const restSec = restMatch ? restMatch[1] : '90';
-      html += `<div class="block-coach-tip">Perform both exercises back-to-back with no rest between them. Rest ${restSec} sec after completing the full pair.</div>`;
+    if (!(block.exs || []).some(Boolean)) return;
+    const isSuperset = /superset/i.test(block.label || '');
+    let body = '';
+    if (isSuperset) {
+      const restSec = block.exs.find(e => e?.authoredRest)?.authoredRest || (/rest\s+(\d+)/i.exec(block.label || '') || [])[1] || '90';
+      body += `<div class="block-coach-tip">One set of each, back to back. Then rest ${restSec} sec. One timer for the pair.</div>`;
     }
 
     block.exs.forEach((_ex, ei) => {
@@ -5895,7 +6049,11 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
       // byte-identically. Downstream of this line, rec/PR/volume/log all key off
       // ex.name and therefore see the substitute automatically.
       const _phEx = (phase.subs && phase.subs[_ex.id]) ? {..._ex, ...phase.subs[_ex.id]} : _ex;
-      const ex = resolveUserSwap(_phEx);
+      let _swapped = resolveUserSwap(_phEx, !!day.oneOff);
+      // A kept swap steps aside on a day that already has that lift.
+      if (_swapped !== _phEx && day.blocks.some(b => (b.exs || []).some(e => e && e.id !== _ex.id && e.name === _swapped.name))) _swapped = _phEx;
+      // A saved swap may point at equipment that is not where this one-off happens.
+      const ex = (day.oneOff && _swapped !== _phEx && !oneOffCanUse(_swapped.name)) ? _phEx : _swapped;
       // LOG 3-way input model: 'sec' = timed hold (seconds only, weight locked),
       // 'bw' = bodyweight/band reps (weight blank w/ BW placeholder — still typeable
       // for weighted pull-ups/dips), 'reps' = standard weight × reps.
@@ -5964,43 +6122,60 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
       // compounds only — isolation has no reliable RM to ladder load against, and the
       // weekly periodized program is untouched because day.oneOff gates it out.
       // A null ladder means uniform rendering, byte-identical to before this change.
-      const anchorReps = (ex.isCore || ex.repRange) ? ex.r : effectiveReps(phase, currentWeek, cfg.weeks);
+      let anchorReps = (ex.isCore || ex.repRange) ? ex.r : effectiveReps(phase, currentWeek, cfg.weeks);
       const tierSets = (day.oneOff && goalKey === 'build_muscle' && ex.compound && !ex.isCore)
         ? tierSetsFor(pr1rm, Number(anchorReps), ex.sets) : null;
       // Rows always number ex.sets. A band-edge clamp can shorten the ladder below the
       // set count, and the final rung then repeats rather than snapping back to the anchor.
-      const tierRows = tierSets && tierSets.length
+      let tierRows = tierSets && tierSets.length
         ? Array.from({ length: ex.sets }, (_, i) => tierSets[Math.min(i, tierSets.length - 1)])
         : null;
+
+      // BUG-206: at a gym whose dumbbells stop short, the heaviest one for more reps.
+      const _cap = day.oneOff ? oneOffKit().maxDb : resolveMaxDb();
+      let _uncapped = null; // the target before the cap: a swap to a barbell must scale from this
+      if (_cap > 0 && inputMode === 'reps') {
+        const was = tierRows ? Math.max(...tierRows.map(t => Number(t.weight) || 0)) : Number(startW);
+        if (tierRows) tierRows = tierRows.map(t => ({ ...t, ...capDumbbell(ex.name, t.weight, t.reps, _cap) }));
+        const c = capDumbbell(ex.name, startW, anchorReps, _cap);
+        if (c) _uncapped = { w: Number(startW), r: Number(anchorReps) };
+        if (c) { startW = c.weight; anchorReps = c.reps; }
+        const now = tierRows ? Math.max(...tierRows.map(t => Number(t.weight) || 0)) : Number(startW);
+        if (now < was) {
+          rec.label = `${now} lbs, more reps`;
+          rec.reason = `Your target is ${was} lb and your dumbbells stop at ${now}. More reps make up for it: stop a rep or two short of failure.`;
+        }
+      }
 
       // BUG-206: the dumbbell-cap notice (see dbCapNoteInner). At render it reads the weight
       // this card pre-fills: startW, or the heaviest D21 ladder rung. Weighted rows only: a
       // 'bw'/'sec' row pre-fills no weight. The element is always emitted (hidden when empty)
       // so applySwap() can recompute it in place via refreshDbCapNote().
       const _shownW = tierRows ? Math.max(...tierRows.map(t => Number(t.weight) || 0)) : Number(startW);
-      const _dbCapInner = inputMode === 'reps' ? dbCapNoteInner(ex.name, _shownW) : '';
+      const _dbCapInner = inputMode === 'reps' ? dbCapNoteInner(ex.name, _shownW, _cap) : '';
       const dbCapNote = `<div class="po-reason db-cap-note tx-amber" id="dbcap-${ex.id}" style="margin-top:3px;${_dbCapInner ? '' : 'display:none;'}">${_dbCapInner}</div>`;
 
       const arrowIcon = rec.arrow === 'up' ? '↑' : rec.arrow === 'down' ? '↓' : rec.arrow === 'new' ? '★' : '→';
       const videoId = VIDEO_IDS[ex.name];
 
-      html += `
-        <div class="ex-card${ex.warning ? ' warn' : ''}" id="ec-${ex.id}" data-orig-name="${escNoteKey(ex.userSwappedFrom || ex.name)}" data-cur-name="${escNoteKey(ex.name)}"${ex.authoredRest ? ` data-rest="${ex.authoredRest}"` : ''} onclick="toggleExCard(this)">
+      if (isSuperset && ei > 0) body += `<div class="ss-link">No rest, straight into</div>`;
+      body += `
+        <div class="ex-card${ex.warning ? ' warn' : ''}" id="ec-${ex.id}" data-orig-name="${escNoteKey(ex.userSwappedFrom || ex.name)}" data-cur-name="${escNoteKey(ex.name)}"${_uncapped ? ` data-full-w="${_uncapped.w}" data-full-r="${_uncapped.r}"` : ''}${ex.authoredRest ? ` data-rest="${ex.authoredRest}"` : ''} onclick="toggleExCard(this)">
           <div class="ex-header">
             <div class="ex-check"></div>
             <div class="ex-info">
               <div class="ex-name"><span id="en-${ex.id}">${exDisplayName(ex.name)}</span><span class="ex-badge badge-${ex.badge}" id="eb-${ex.id}">${ex.badge}</span>${pr1rm ? `<span class="ex-1rm-tag" onclick="event.stopPropagation();quickCalc(${pr1rm})">est. 1RM ~${pr1rm}</span>` : ''}</div>
               <div class="ex-reps tx-13-w500-tnum-accent2" style="font-family:var(--font-body);margin-top:3px;">
                 ${ex.isCore
-                ? `${ex.sets} × ${ex.repRange || ex.r}${ex.unit === 'reps' ? ' reps' : 's hold'} · ${ex.authoredRest ?? phase.restAcc}s rest`
-                : `${ex.sets} × ${tierRows ? tierRows.map(t => t.reps).join('·') : (ex.repRange || anchorReps)} reps · ${ex.authoredRest ?? (ex.compound ? phase.restComp : phase.restAcc)}s rest`}
+                ? `${ex.sets} × ${_uncapped ? anchorReps : (ex.repRange || ex.r)}${ex.unit === 'reps' ? ' reps' : 's hold'} · ${ex.authoredRest ?? phase.restAcc}s rest`
+                : `${ex.sets} × ${tierRows ? tierRows.map(t => t.reps).join('·') : (_uncapped ? anchorReps : (ex.repRange || anchorReps))} reps · ${ex.authoredRest ?? (ex.compound ? phase.restComp : phase.restAcc)}s rest`}
               </div>
               <div class="po-chip ${rec.arrow}" style="margin-top:4px;">${arrowIcon} ${rec.label}</div>
               <div class="po-reason">${rec.reason}</div>
               ${ex.technique && TECHNIQUE_TIPS[ex.technique] ? `<div class="po-reason tx-accent2" style="margin-top:3px;"><strong>${TECHNIQUE_TIPS[ex.technique].name}:</strong> ${TECHNIQUE_TIPS[ex.technique].tip}</div>` : ''}
               ${ex.substitutedFrom ? `<div class="po-reason tx-amber" style="margin-top:3px;"><strong>Swapped:</strong> the program calls for ${ex.substitutedFrom}, which your equipment or injury profile rules out. This trains the same muscle.</div>` : ''}
               ${dbCapNote}
-              <div class="po-reason swap-note tx-amber" id="swapnote-${ex.id}" style="margin-top:3px;${ex.userSwappedFrom ? '' : 'display:none;'}">${ex.userSwappedFrom ? `<strong>Your swap:</strong> replaces ${exDisplayName(ex.userSwappedFrom)}. <span style="text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation();clearExSwap('${escNoteKey(ex.userSwappedFrom)}');applySwap('${ex.id}','${escNoteKey(ex.userSwappedFrom)}')">Undo</span>` : ''}</div>
+              ${(_n => `<div class="po-reason swap-note tx-amber" id="swapnote-${ex.id}" style="margin-top:3px;${_n ? '' : 'display:none;'}">${_n}</div>`)(swapNoteInner(ex.id, ex.userSwappedFrom || ex.name, ex.name))}
             </div>
             <div class="ex-expand">▾</div>
           </div>
@@ -6055,16 +6230,30 @@ function buildDayHTML(day, phase, goalKey = cfg.goal) {
         </div>
       `;
     });
+    sections.push({ label: block.label, superset: isSuperset, body });
   });
 
   // Mobility
   const mobItems = getMobility(day.key, goalKey);
   if (mobItems.length) {
-    html += `<div class="block-label">Mobility · 10 min</div>`;
-    mobItems.forEach(m => {
-      html += `<div class="mob-item" onclick="toggleMob(this)"><div class="mob-check"></div><div><div class="mob-name">${m.name}</div><div class="mob-detail">${m.detail}</div></div></div>`;
-    });
+    // On a time limit it is extra: stretching earns its minutes only when flexibility is the goal
+    // (Iversen et al. 2021, PMC8449772), and the day's estimate does not count it.
+    const short = day.oneOff && !oneOffState.fromSaved && oneOffSpot.minutes;
+    sections.push({ label: short ? 'Mobility · 10 min extra, if you have it' : 'Mobility · 10 min', body: mobItems.map(m =>
+      `<div class="mob-item" onclick="toggleMob(this)"><div class="mob-check"></div><div><div class="mob-name">${m.name}</div><div class="mob-detail">${m.detail}</div></div></div>`).join('') });
   }
+
+  const blockKey = day.oneOff ? 'oneoff' : `${currentWeek}:${day.key}`; // a new week starts on its first block
+  const openAt = Math.min(blockOpen[blockKey] || 0, sections.length - 1);
+  html += sections.map((sec, i) => `
+    <section class="wk-block${sec.superset ? ' superset' : ''}${i === openAt ? ' open' : ''}" data-day="${escHtml(blockKey)}" data-i="${i}">
+      <button class="wk-head" aria-expanded="${i === openAt}" onclick="openWorkBlock(this,${i})">
+        <span class="block-label">${escHtml(sec.label)}</span><span class="wk-count">${i + 1} of ${sections.length}</span>
+      </button>
+      <div class="wk-body">${sec.body}
+        ${sections[i + 1] ? `<button class="wk-next" onclick="openWorkBlock(this,${i + 1})">Next: ${escHtml(sections[i + 1].label.split(' · ')[0])}</button>` : ''}
+      </div>
+    </section>`).join('');
 
   html += `<div style="height:8px;"></div>`;
   return html;
@@ -6169,12 +6358,18 @@ const sessionPrCache = {}; // exerciseName → best est1rm seen this session; pr
 // never touched, so it sat there orphaned forever (the source of the ~83
 // duplicate-row prod cleanup this bug also drove). These two maps let an
 // un-log/delete find and remove that exact row:
-//   cloudSetRowIds[exId][setIndex]  -> the `sets.id` the insert returned
-//   pendingSetInserts["exId:i"]     -> the in-flight insert Promise, if any,
+//   cloudSetRowIds[exId][identity]  -> the `sets.id` the insert returned
+//   pendingSetInserts[identity]     -> the in-flight insert Promise, if any,
+//     (identity = setIdentityKey(lift, set number): after a swap one slot holds two lifts' sets)
 //     so a fast correct-then-undo can't race past a still-inserting row and
 //     leave it behind — see deleteCloudSetRow() below.
 const cloudSetRowIds = {};
 const pendingSetInserts = {};
+// Identities the cloud may hold in an old version: un-ticked, or saved, without its confirmation. On disk under its own key, because the
+// workout's own copy goes away with its last set and this must not.
+let unsentSetDeletes = new Set();
+function noteUnsentDelete(key) { if (key) unsentSetDeletes.add(key); else unsentSetDeletes.clear(); LS.set('tandem_sets_undeleted', [...unsentSetDeletes]); }
+function clearUnsentDelete(key) { if (unsentSetDeletes.delete(key)) LS.set('tandem_sets_undeleted', [...unsentSetDeletes]); }
 
 // BUG-230 — ONE HOME for the identity of a stored set. `sets` is keyed in practice by
 // (session_id, exercise_name, set_number) — that is what migration 0017's unique index
@@ -6199,7 +6394,161 @@ const setIdentityKey = (exerciseName, setNumber) => `${exerciseName}\u0000${setN
 // stored total and RE-INSERTED, resurrecting a set the user deliberately removed.
 // Guarded by [A8b] in scripts/finish-set-integrity-smoke.mjs, proven red before this.
 function forgetLoggedSet(id, i) {
-  if (sessionSetsMap[id]) sessionSetsMap[id] = sessionSetsMap[id].filter(s => s.set !== i + 1);
+  // By lift as well as number: after a swap the same slot can hold two lifts' sets.
+  const name = cardStorageName(id);
+  if (sessionSetsMap[id]) sessionSetsMap[id] = sessionSetsMap[id].filter(s => s.set !== i + 1 || (s.name && s.name !== name));
+  saveWorkoutDraft();
+}
+
+// ── The unfinished workout (BUG-229 + BUG-303, Kerwin 2026-12-24) ──
+// THE DEFECT: ticks lived only in memory. Leave the app without Finish and the screen came back
+// blank, Start reopened the same cloud session, and a second pass logged every lift twice.
+// NOW: the logged sets are kept on the phone as they are ticked, every redraw puts the ticks back
+// from them, and after two quiet hours the app asks: pick up, or save it and start fresh. Saving
+// uses the day it was lifted on, not the day it was found. One home: sessionSetsMap stays the live
+// record; this is only its copy on disk. Program and one-off workouts are kept apart.
+const WORKOUT_IDLE_MS = 2 * 60 * 60 * 1000; // Kerwin's number: "let's call it like two hours"
+let _draftScope = null; // the account whose copy is loaded
+const isOneOffId = (id) => String(id).startsWith('oneoff-');
+const draftKind = (id) => isOneOffId(id) ? 'oneoff' : 'program';
+function workoutDraft(kind) { return (LS.get('tandem_workout_draft') || {})[kind] || null; }
+// The open workout, only while the program it was started in is still the current one: which day and
+// week the tracker should show.
+const programStamp = () => String(cfg?.startEpoch || cfg?.startDate || '');
+function openProgramWorkout() {
+  const d = workoutDraft('program');
+  return d && d.prog === programStamp() ? d : null;
+}
+// Call before reading or writing sessionSetsMap for a workout. Loads the signed-in account's copy
+// once; another account's sets never carry over.
+function ensureWorkoutLoaded() {
+  if (_draftScope === _lsScope) return;
+  _draftScope = _lsScope;
+  unsentSetDeletes = new Set(LS.get('tandem_sets_undeleted') || []);
+  for (const m of [sessionSetsMap, loggedSetsMap, cloudSetRowIds]) for (const k of Object.keys(m)) delete m[k];
+  for (const d of Object.values(LS.get('tandem_workout_draft') || {})) {
+    Object.assign(sessionSetsMap, d.sets);
+    Object.assign(cloudSetRowIds, d.cloud || {});
+  }
+}
+function saveWorkoutDraft() {
+  ensureWorkoutLoaded();
+  const all = LS.get('tandem_workout_draft') || {};
+  for (const kind of ['program', 'oneoff']) {
+    const ids = Object.keys(sessionSetsMap).filter(id => draftKind(id) === kind && sessionSetsMap[id]?.length);
+    if (!ids.length) { delete all[kind]; continue; }
+    const pick = (m) => Object.fromEntries(ids.filter(id => m[id]).map(id => [id, m[id]]));
+    const prev = all[kind], sets = pick(sessionSetsMap);
+    // Taking a set away is a correction, not training, so it does not restart the two-hour clock.
+    const size = (m) => Object.values(m).flat().length;
+    const touched = !prev || (JSON.stringify(prev.sets) !== JSON.stringify(sets) && size(sets) >= size(prev.sets));
+    all[kind] = { ...(prev || { date: localDateStr(), day: currentDay, week: currentWeek, prog: programStamp() }), sets, cloud: pick(cloudSetRowIds),
+      at: touched ? Date.now() : prev.at,
+      ...(kind === 'oneoff' ? { oneOff: { goal: oneOffState.goal, focus: oneOffState.focus, day: oneOffState.day, fromSaved: oneOffState.fromSaved, rowId: oneOffState.rowId, spot: oneOffSpot } } : {}) };
+  }
+  LS.set('tandem_workout_draft', all);
+}
+function forgetWorkout(kind) {
+  for (const m of [sessionSetsMap, loggedSetsMap, cloudSetRowIds]) for (const id of Object.keys(m)) if (draftKind(id) === kind) delete m[id];
+  saveWorkoutDraft();
+}
+// The day a workout belongs to: the day its first set was logged.
+const workoutDate = (kind) => workoutDraft(kind)?.date || localDateStr();
+// Puts the ticks and numbers back on the cards inside `root`. A card showing a different lift from
+// the one that was logged (a swap, another week) gets none of its ticks; the sets are still kept.
+// The same lift in another week does show them: one workout is open, and a blank row there would
+// invite logging the same set twice.
+function redrawLoggedSets(root, kind) {
+  ensureWorkoutLoaded();
+  root.querySelectorAll('.ex-card').forEach(card => {
+    const id = card.id.slice(3);
+    if (draftKind(id) !== kind) return;
+    loggedSetsMap[id] = [];
+    for (const st of (sessionSetsMap[id] || []).filter(x => x.name === cardStorageName(id))) {
+      const i = st.set - 1, acts = card.querySelector('.set-actions');
+      for (let n = card.querySelectorAll('.set-row').length; !document.getElementById(`sr-${id}-${i}`) && n <= i; n++) {
+        if (document.getElementById(`sr-${id}-${n}`)) continue;
+        const div = document.createElement('div');
+        div.innerHTML = setRowHTML(id, n, st.w || '', st.r, card.querySelector('.set-row')?.dataset.unit || 'reps');
+        const del = div.querySelector('.set-del'); if (del) del.style.display = 'inline';
+        acts.parentElement.insertBefore(div.firstElementChild, acts);
+      }
+      const w = document.getElementById(`${id}-w${i}`), r = document.getElementById(`${id}-r${i}`), b = document.getElementById(`${id}-b${i}`);
+      if (!w || !r || !b) continue;
+      if (st.w) w.value = st.w;
+      r.value = st.r;
+      const p = document.getElementById(`${id}-p${i}`); if (p) p.value = st.rpe ?? '';
+      [w, r].forEach(el => el.classList.add('done'));
+      b.classList.add('logged');
+      while (loggedSetsMap[id].length <= i) loggedSetsMap[id].push(false);
+      loggedSetsMap[id][i] = true;
+      onSetInput(id, i);
+    }
+    checkExComplete(id);
+  });
+}
+
+let _offeredAt = {}; // kind -> the draft.at already offered, so closing the sheet is an answer
+// Asks about a workout left open. True when it asked. `force` skips the two-hour wait.
+function offerUnfinishedWorkout(force, only) {
+  ensureWorkoutLoaded();
+  for (const kind of only ? [only] : ['program', 'oneoff']) {
+    const d = workoutDraft(kind);
+    if (!d) continue;
+    // A one-off has no screen of its own to come back to, so a fresh page asks about it at once.
+    const lost = kind === 'oneoff' && !document.querySelector('#oneoffDay .ex-card');
+    if (!force && Date.now() - d.at < WORKOUT_IDLE_MS && !lost) continue;
+    if (!force && _offeredAt[kind] === d.at) continue;
+    _offeredAt[kind] = d.at;
+    const n = Object.values(d.sets).flat().length;
+    const label = kind === 'oneoff' ? (d.oneOff?.day?.label || 'your workout') : (getActiveProgram()?.find(x => x.key === d.day)?.label || 'your workout');
+    const when = new Date(d.at).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+    document.getElementById('resumeSub').textContent = `${label}: ${n} set${n === 1 ? '' : 's'} logged, last one ${when}. You never tapped Finish.`;
+    // The plan holds one workout a day, so today's cannot be followed by another "fresh" one.
+    document.getElementById('resumeFresh').textContent = kind === 'program' && d.date === localDateStr() ? 'Save it as finished' : 'Save it and start fresh';
+    document.getElementById('resumePick').onclick = () => pickUpWorkout(kind);
+    document.getElementById('resumeFresh').onclick = () => saveOldWorkout(kind);
+    openModal('resume');
+    return true;
+  }
+  return false;
+}
+function showOneOffDraft(d) {
+  Object.assign(oneOffState, { goal: d.oneOff.goal, focus: d.oneOff.focus, day: d.oneOff.day, fromSaved: d.oneOff.fromSaved, rowId: d.oneOff.rowId || null });
+  Object.assign(oneOffSpot, d.oneOff.spot || {});
+  openModal('oneoff');
+  renderOneOffDay();
+  showOneOffStep('pulled');
+}
+function pickUpWorkout(kind) {
+  const d = workoutDraft(kind);
+  closeModal('resume');
+  if (!d) return;
+  // Picked up means it is running again: no second question, and the quiet hours are not training time.
+  const start = Number(LSraw.get('tandem_session_start_time'));
+  if (start && kind === 'program') LSraw.set('tandem_session_start_time', String(start + Date.now() - d.at));
+  LS.set('tandem_workout_draft', { ...LS.get('tandem_workout_draft'), [kind]: { ...d, at: Date.now() } });
+  if (kind === 'oneoff') { showOneOffDraft(d); return; }
+  showView('tracker');
+  if (currentWeek !== d.week) { currentWeek = d.week; renderTracker(); }
+  const i = (getActiveProgram() || []).findIndex(x => x.key === d.day);
+  const tab = document.querySelectorAll('.day-tab')[i];
+  if (tab) switchDay(d.day, tab);
+}
+// Saves the old workout as finished, on its own day, and leaves a clean slate.
+async function saveOldWorkout(kind) {
+  const d = workoutDraft(kind);
+  closeModal('resume');
+  if (!d) return;
+  if (kind === 'oneoff') {
+    showOneOffDraft(d);
+    oneOffState.fromSaved = true; // already a finished workout: no template prompt on the way out
+    await finishOneOff();
+    return;
+  }
+  finishSession();
+  currentWeek = currentWeekFromStorage();
+  renderTracker();
 }
 
 // BUG-230 — logSet() fires its per-set insert as a fire-and-forget promise parked in
@@ -6232,10 +6581,9 @@ async function startOrResumeSession() {
   const storedId = LSraw.get('tandem_active_session_id');
   if (storedId) {
     const { data: _resumeRow, error: lookupError } = await sb.from('workout_sessions')
-      .select('id, notes, session_type, session_date')
+      .select('id, notes, session_type, session_date, day_type, completed')
       .eq('id', storedId)
       .eq('user_id', currentUser.id)
-      .eq('completed', false)
       .maybeSingle();
     // BUG-260: a lookup ERROR is "unknown", not "no such session". Treating it as stale
     // deleted the pointer to a VALID open session and minted a second empty row, orphaning
@@ -6251,8 +6599,40 @@ async function startOrResumeSession() {
     // BUG-261: a skipped or abandoned row is closed, not open — never resume a workout into it.
     // BUG-264: nor into a row from before the current program — new sets would be filed
     // under an old date, and an old workout must not become part of the current program.
-    const data = _resumeRow && !isVoidSessionType(_resumeRow.session_type)
+    let data = _resumeRow && !isVoidSessionType(_resumeRow.session_type)
       && !isFromBeforeCurrentProgram(_resumeRow) ? _resumeRow : null;
+    // BUG-229: the server finishes a session left open for 6 hours (migrations/0027). If this phone
+    // still holds that workout, the user picked it up: reopen the SAME row. Opening a new one would
+    // copy every earlier set into it at Finish. A finished row with nothing held here is just finished.
+    if (data?.completed) {
+      if (!workoutDraft('program')) data = null;
+      else {
+        const { error: reopenErr } = await sb.from('workout_sessions').update({ completed: false })
+          .eq('id', data.id).eq('user_id', currentUser.id);
+        if (reopenErr) throw reopenErr; // unknown, not absent (BUG-260's rule)
+      }
+    }
+    // Opened on one day, first set on another (or on another day of the plan): the workout belongs to its
+    // first set, which is how the phone files it. Only while the row is still empty.
+    const first = workoutDraft('program');
+    if (data && first && (data.session_date !== first.date || (data.day_type && data.day_type !== first.day))) {
+      const { data: held, error: heldErr } = await sb.from('sets').select('exercise_name, set_number').eq('session_id', data.id);
+      // Sets un-ticked while offline are on their way out, so they do not hold the row to its old day.
+      if (!heldErr && (held || []).every(x => unsentSetDeletes.has(setIdentityKey(x.exercise_name, x.set_number)))) {
+        const began = Number(LSraw.get('tandem_session_start_time'));
+        if (began && Date.now() - began >= WORKOUT_IDLE_MS) LSraw.set('tandem_session_start_time', String(Date.now()));
+        const { error: moveErr } = await sb.from('workout_sessions').update({ session_date: first.date, day_type: first.day, week_number: first.week })
+          .eq('id', data.id).eq('user_id', currentUser.id);
+        if (moveErr?.code === '23505') { // that day has its own row already (another device): it is that workout
+          LSraw.del('tandem_active_session_id');
+          LSraw.del('tandem_c11_first_session_id');
+          const id = await claimTodaysProgramRow(first.date);
+          LSraw.set('tandem_active_session_id', id);
+          return id;
+        }
+        if (moveErr) throw moveErr; // unknown: keep the row where it is and let the next set try again
+      }
+    }
     if (data?.id) {
       if (!LSraw.get('tandem_session_start_time')) {
         LSraw.set('tandem_session_start_time', String(Date.now()));
@@ -6277,14 +6657,16 @@ async function startOrResumeSession() {
     }
     console.error('[C11] stored active session id was stale/invalid — minting a new session', { storedId });
     LSraw.del('tandem_active_session_id');
+    if (Date.now() - Number(LSraw.get('tandem_session_start_time')) >= WORKOUT_IDLE_MS) LSraw.del('tandem_session_start_time'); // that clock was the old session's
   }
-  const today = localDateStr(); // BUG-018/027: local day, not UTC
-  const phase = getPhase(currentWeek, cfg.goal, cfg.weeks);
+  const held = workoutDraft('program'); // sets already ticked decide the day; the phone files them there too
+  const today = held?.date || localDateStr(); // BUG-018/027: local day, not UTC
+  const week = held?.week ?? currentWeek, phase = getPhase(week, cfg.goal, cfg.weeks);
   const { data: newSession, error } = await sb.from('workout_sessions').insert({
     user_id: currentUser.id,
     session_date: today,
-    week_number: currentWeek,
-    day_type: currentDay,
+    week_number: week,
+    day_type: held?.day || currentDay,
     program_goal: cfg.goal,
     phase_name: phase?.name || null,
     completed: false
@@ -6393,12 +6775,30 @@ function readSetRpe(id, i) {
 function onRpeInput(id, i) {
   const el = document.getElementById(`${id}-p${i}`);
   if (el) el.classList.toggle('rated', !!el.value);
+  // BUG-307: a rating picked after the tick belongs to the set already logged (Kerwin, 2026-12-24).
+  const st = (sessionSetsMap[id] || []).find(x => x.set === i + 1 && x.name === cardStorageName(id));
+  if (!st || !loggedSetsMap[id]?.[i]) return;
+  st.rpe = readSetRpe(id, i);
+  saveWorkoutDraft();
+  if (!currentUser || isOneOffId(id)) return; // a one-off's sets are written at its own Finish
+  const key = setIdentityKey(st.name, st.set);
+  (async () => {
+    await pendingSetInserts[key]; // the row may still be on its way
+    const rowId = cloudSetRowIds[id]?.[key];
+    if (rowId == null) return;
+    const { error } = await sb.from('sets').update({ rpe: st.rpe }).eq('id', rowId).eq('user_id', currentUser.id);
+    if (error) { console.warn('late RPE not saved:', error); showToast('Rating not saved. Pick it again to retry'); }
+  })();
 }
 
 function logSet(id, i) {
+  ensureWorkoutLoaded();
   if (!loggedSetsMap[id]) loggedSetsMap[id] = [];
   while (loggedSetsMap[id].length <= i) loggedSetsMap[id].push(false);
   const already = loggedSetsMap[id][i];
+  // After two quiet hours a new set waits for the answer: does it join that workout, or start another?
+  const openOne = workoutDraft(draftKind(id));
+  if (!already && openOne && Date.now() - openOne.at >= WORKOUT_IDLE_MS && offerUnfinishedWorkout(true, draftKind(id))) return;
   loggedSetsMap[id][i] = !already;
 
   const btn  = document.getElementById(`${id}-b${i}`);
@@ -6435,13 +6835,15 @@ function logSet(id, i) {
     const prev = prs[prExName] ?? 0;
 
     saveSetLS(id, w, r, prExName);
-    if (!sessionSetsMap[id]) sessionSetsMap[id] = [];
+    // One set per lift and number, always: the same pair again is a correction, not a second set.
+    sessionSetsMap[id] = (sessionSetsMap[id] || []).filter(x => x.set !== i + 1 || (x.name && x.name !== prExName));
     // BUG-48: stamp each set with the canonical exercise NAME (same resolution
     // as the PR key above), not just the slot id. Bank slot ids get reused for
     // different movements across rotations/weeks (see BUG-45), so a later
     // per-exercise history lookup that only trusted the id key would silently
     // mix in — or hide — sets logged under a since-rotated id.
     sessionSetsMap[id].push({ set: i+1, w: wNum, r, est1rm, name: prExName, rpe: readSetRpe(id, i) });
+    saveWorkoutDraft();
 
     if (est1rm > prev && w > 0) {   // D12: est1rm already uses the correct formula for these reps
       prs[prExName] = est1rm;                 // C7: write by canonical name
@@ -6480,7 +6882,14 @@ function logSet(id, i) {
     // and a one-off set has nothing to do with that day. sessionSetsMap[id] above
     // already tracked this set; finishOneOff() batch-writes it under its own
     // session_type='oneoff' row when the user taps Finish.
-    if (id.startsWith('oneoff-')) return;
+    if (id.startsWith('oneoff-')) {
+      // BUG-302: refresh this one-off card's completion here, since this early return skips
+      // the shared tail below. updateProgress() only repaints the program-day bar
+      // (wv-<currentDay>); the one-off view has none, so for the user it is a no-op here.
+      checkExComplete(id);
+      updateProgress();
+      return;
+    }
 
     // Fire-and-forget real-time set sync to Supabase
     if (currentUser) {
@@ -6488,12 +6897,14 @@ function logSet(id, i) {
       // exact set (see deleteCloudSetRow below) can await it before deleting —
       // otherwise a fast correct-then-fix could race past a still-in-flight
       // insert and leave the row behind regardless of the delete call.
-      const insertKey = `${id}:${i}`;
+      const insertKey = setIdentityKey(prExName, i + 1);
+      const before = pendingSetInserts[insertKey]; // the same set, still being saved
       const insertPromise = (async () => {
         try {
+          if (before) await before;
           const sessionUUID = await startOrResumeSession();
           // Human-readable name from DOM card heading
-          const rawName = cardStorageName(id);
+          const rawName = prExName; // read at the tap: the card may be swapped while this waits
           // Exercise category from day label (upper / lower / full_body / day key)
           const prog = getActiveProgram();
           const dayObj = prog?.find(d => d.key === currentDay);
@@ -6516,7 +6927,14 @@ function logSet(id, i) {
             }
           }
           // Insert set row (return id so we can retroactively unflag if a later set beats it)
-          const { data: insertedSet, error: setErr } = await sb.from('sets').insert({
+          // This lift and set number may be in the cloud already: an un-tick that never got there, or one that
+          // this tick overtook. Then correct that row; a second one would count the set twice.
+          const correctRow = () => sb.from('sets')
+            .update({ weight_lbs: wNum, reps: r, rpe: readSetRpe(id, i), estimated_1rm_lbs: est1rm > 0 ? est1rm : null, is_pr: isPr }).eq('session_id', sessionUUID)
+            .eq('exercise_name', rawName).eq('set_number', i + 1).eq('user_id', currentUser.id).select('id').maybeSingle();
+          let insertedSet = null, setErr = null;
+          if (unsentSetDeletes.has(insertKey) || cloudSetRowIds[id]?.[insertKey]) ({ data: insertedSet, error: setErr } = await correctRow());
+          if (!insertedSet && !setErr) ({ data: insertedSet, error: setErr } = await sb.from('sets').insert({
             session_id: sessionUUID,
             user_id: currentUser.id,
             exercise_name: rawName,
@@ -6527,13 +6945,16 @@ function logSet(id, i) {
             rpe: readSetRpe(id, i),
             estimated_1rm_lbs: est1rm > 0 ? est1rm : null,
             is_pr: isPr
-          }).select('id').single();
+          }).select('id').single());
+          if (setErr?.code === '23505') ({ data: insertedSet, error: setErr } = await correctRow()); // 0017's index, once applied
           if (setErr) throw setErr;
           // BUG-16 Part A: remember this row's id, keyed by the exact (exercise
           // id, set index) that produced it, so un-logging/deleting THIS set
           // can delete THIS row instead of leaving it orphaned in `sets`.
           if (!cloudSetRowIds[id]) cloudSetRowIds[id] = {};
-          cloudSetRowIds[id][i] = insertedSet.id;
+          cloudSetRowIds[id][insertKey] = insertedSet.id;
+          clearUnsentDelete(insertKey);
+          saveWorkoutDraft(); // so an un-tick after a reload still finds the row to delete
           // PR bookkeeping — only the highest est-1RM set this session stays flagged
           if (isPr) {
             // Retroactively unflag the prior PR set so we don't double-count
@@ -6555,8 +6976,9 @@ function logSet(id, i) {
           }
         } catch(e) {
           console.error('Set sync error:', e);
+          noteUnsentDelete(insertKey); // it may have landed and only the reply been lost: the next tick corrects, never adds
         } finally {
-          delete pendingSetInserts[insertKey];
+          if (pendingSetInserts[insertKey] === insertPromise) delete pendingSetInserts[insertKey];
         }
       })();
       pendingSetInserts[insertKey] = insertPromise;
@@ -6589,28 +7011,45 @@ function logSet(id, i) {
 // fire-and-forget posture of the insert it's undoing): offline, or an
 // exercise never synced (one-offs skip this path entirely, see above), is a
 // silent no-op rather than an error.
-async function deleteCloudSetRow(id, i) {
-  const insertKey = `${id}:${i}`;
-  const pending = pendingSetInserts[insertKey];
-  if (pending) { try { await pending; } catch (e) { /* insert's own catch already logged it */ } }
-  const rowId = cloudSetRowIds[id]?.[i];
-  if (rowId == null) return; // never synced — nothing to delete
-  delete cloudSetRowIds[id][i];
-  if (!currentUser) return;
-  try {
-    const { error } = await sb.from('sets').delete().eq('id', rowId).eq('user_id', currentUser.id);
-    if (error) throw error;
-  } catch (e) {
-    console.error('Set delete sync error:', e);
-  }
+function deleteCloudSetRow(id, i) {
+  if (isOneOffId(id) || !currentUser) return; // a one-off's sets are written at its own Finish
+  const name = cardStorageName(id), insertKey = setIdentityKey(name, i + 1), uid = currentUser.id;
+  const before = pendingSetInserts[insertKey];
+  // In the same queue as the saves: a tick that follows waits for this, so the two can never cross.
+  const run = (async () => {
+    if (before) await before;
+    if ((sessionSetsMap[id] || []).some(s => s.set === i + 1 && s.name === name)) return; // ticked again meanwhile
+    const rowId = cloudSetRowIds[id]?.[insertKey], sessionId = LSraw.get('tandem_active_session_id');
+    if (rowId == null && !sessionId) return; // never synced — nothing to delete
+    if (rowId != null) { delete cloudSetRowIds[id][insertKey]; saveWorkoutDraft(); }
+    noteUnsentDelete(insertKey); // until the cloud confirms; finishSession() sends it again
+    try {
+      // No id means the reply was lost (a reload mid-save): find the row by what it is.
+      const q = sb.from('sets').delete();
+      const { error } = await (rowId != null ? q.eq('id', rowId)
+        : q.eq('session_id', sessionId).eq('exercise_name', name).eq('set_number', i + 1)).eq('user_id', uid);
+      if (error) throw error;
+      clearUnsentDelete(insertKey);
+    } catch (e) {
+      console.error('Set delete sync error:', e);
+    }
+  })();
+  pendingSetInserts[insertKey] = run;
+  run.finally(() => { if (pendingSetInserts[insertKey] === run) delete pendingSetInserts[insertKey]; });
 }
 
 function addSet(id, w, r, unit) {
   const sl = document.getElementById('sl-' + id);
   const acts = sl.querySelector('.set-actions');
-  const i = loggedSetsMap[id]?.length || 0;
+  // BUG-300: the new row's index must be one no row on this card uses. loggedSetsMap[id]
+  // only reaches the highest row LOGGED so far (logSet pads it to the index it logs), so
+  // its length is not the row count; and deleteSet() leaves gaps in the rendered indices.
+  // Take one past the highest index rendered on the card (or past the map, if longer).
+  const rendered = [...sl.querySelectorAll('.set-row')]
+    .map(el => parseInt(el.id.slice(`sr-${id}-`.length), 10)).filter(Number.isFinite);
+  const i = Math.max(loggedSetsMap[id]?.length || 0, rendered.length ? Math.max(...rendered) + 1 : 0);
   if (!loggedSetsMap[id]) loggedSetsMap[id] = [];
-  loggedSetsMap[id].push(false);
+  while (loggedSetsMap[id].length <= i) loggedSetsMap[id].push(false);
   const lastW = document.getElementById(`${id}-w${i-1}`)?.value || w;
   const lastR = document.getElementById(`${id}-r${i-1}`)?.value || r;
   const div = document.createElement('div');
@@ -6621,17 +7060,23 @@ function addSet(id, w, r, unit) {
     const delBtn = newRow.querySelector('.set-del');
     if (delBtn) delBtn.style.display = 'inline';
   }
+  checkExComplete(id);   // BUG-302: an added, unlogged row means the card is not complete
+  updateProgress();
 }
 
 function deleteSet(id, i, btn) {
   const row = btn.closest('.set-row');
   if (!row) return;
   row.remove();
-  if (loggedSetsMap[id]) loggedSetsMap[id].splice(i, 1);
+  // BUG-302: slots are keyed by the row's DOM index, as logSet/forgetLoggedSet/
+  // deleteCloudSetRow are. Clear this row's slot; never splice, which shifted every later
+  // row's logged state onto its neighbour.
+  if (loggedSetsMap[id]) loggedSetsMap[id][i] = false;
   forgetLoggedSet(id, i);   // same rule as logSet()'s un-log branch — one home
   // BUG-16 Part A: same orphan-row fix as the un-log branch of logSet() —
   // removing a set locally must also delete the Supabase row it was synced to.
   deleteCloudSetRow(id, i);
+  checkExComplete(id);   // BUG-302: the deleted row may have been the only unlogged one
   updateProgress();
   // BUG-206/298: the cap notice names the card's heaviest weight; the row just removed may
   // have been it.
@@ -6641,7 +7086,12 @@ function deleteSet(id, i, btn) {
 function checkExComplete(id) {
   const card = document.getElementById('ec-' + id);
   if (!card) return;
-  const allDone = loggedSetsMap[id]?.every(Boolean) && loggedSetsMap[id]?.length > 0;
+  // BUG-302: complete when every row ON THE CARD is logged, read by each row's own DOM
+  // index. The map can hold slots for deleted rows, and is shorter than the card until
+  // its last row is logged, so every(Boolean) over the map answered a different question.
+  const rows = [...document.querySelectorAll(`#sl-${id} .set-row`)];
+  const allDone = rows.length > 0 && rows.every(r =>
+    loggedSetsMap[id]?.[parseInt(r.id.slice(`sr-${id}-`.length), 10)] === true);
   card.classList.toggle('completed', allDone);
   const chk = card.querySelector('.ex-check');
   if (chk) chk.textContent = allDone ? '✓' : '';
@@ -6773,9 +7223,11 @@ function startRest(id) {
   // BUG-013: suppress rest timer after the first half of a superset pair.
   // Rest only fires after the final exercise of the superset block, so the
   // timer runs between rounds instead of between partner exercises.
+  const oneOff = id.startsWith('oneoff-');
   try {
-    const prog = getActiveProgram();
-    const dayObj = prog?.find(d => d.key === currentDay);
+    // A one-off's cards are not in the weekly program: looking only there meant each half of a
+    // one-off superset started its own timer (Kerwin, 2026-12-24, "two timers").
+    const dayObj = oneOff ? oneOffState.day : getActiveProgram()?.find(d => d.key === currentDay);
     const blk = dayObj?.blocks?.find(b =>
       !b.cardio && /superset/i.test(b.label || '') && b.exs?.some(e => e && e.id === id));
     if (blk) {
@@ -6784,7 +7236,8 @@ function startRest(id) {
     }
   } catch (_) { /* fall through to normal rest behavior */ }
   if (S.restTimers[id]) clearInterval(S.restTimers[id]);
-  const phase = getPhase(currentWeek, cfg.goal, cfg.weeks);
+  // Same goal the card's own "Ns rest" line was drawn with.
+  const phase = getPhase(currentWeek, oneOff ? oneOffGoalKey() : cfg.goal, cfg.weeks);
   // detect compound vs accessory from card class
   const card = document.getElementById('ec-' + id);
   const isCompound = card?.querySelector('.badge-compound') !== null;
@@ -6892,6 +7345,48 @@ function saveExSwap(origName, toName) {
 }
 function clearExSwap(origName) { saveExSwap(origName, null); }
 
+// ── Today-only swaps (BUG-253, Kerwin 2026-12-24, option C) ──
+// A swap is for TODAY unless the user taps "Keep this swap", which writes the durable store above.
+// Phone only, never synced: { date, map }. Swapping back to the original for today is stored as
+// original -> original, so it also hides a kept swap for the day. A one-off's swaps are filed apart
+// and can never be kept, because a one-off promises to change nothing in the plan.
+// "Today" is the open workout's own day, so a late session does not lose its swaps at midnight.
+const swapDay = () => workoutDate('program');
+const swapScopeKey = (orig, oneOff) => (oneOff ? 'oneoff:' : '') + orig;
+function todaySwaps() {
+  const t = LS.get('tandem_swaps_today');
+  return t && t.date === swapDay() ? t.map : {};
+}
+function saveTodaySwap(orig, to, oneOff) {
+  const map = { ...todaySwaps() }, key = swapScopeKey(orig, oneOff);
+  if (to === null || (to === orig && !exSwapFor(orig))) delete map[key]; else map[key] = to;
+  LS.set('tandem_swaps_today', { date: swapDay(), map });
+}
+function keepSwap(id) {
+  const card = document.getElementById('ec-' + id), orig = card?.dataset.origName, cur = cardStorageName(id);
+  if (!orig || isOneOffId(id)) return;
+  saveExSwap(orig, cur);          // back to the original deletes the kept swap (saveExSwap's own rule)
+  saveTodaySwap(orig, null);
+  paintSwapNote(id, orig, cur);
+  showToast(cur === orig ? `${exDisplayName(orig)} is back in your plan` : `Kept: ${exDisplayName(cur)} from now on`);
+}
+// The one home for the line under a swapped card. '' when the card shows what the plan says.
+function swapNoteInner(id, orig, cur) {
+  const link = (label, call) => `<button class="swap-link" onclick="event.stopPropagation();${call}">${label}</button>`;
+  const undo = link('Undo', `applySwap('${id}','${escNoteKey(orig)}')`);
+  const kept = exSwapFor(orig);
+  if (cur === orig) return kept && !isOneOffId(id) ? `<strong>Back for today.</strong> Your kept swap is ${exDisplayName(kept)}. ${link('Bring it back for good', `keepSwap('${id}')`)}` : '';
+  if (isOneOffId(id)) return `<strong>Swapped:</strong> replaces ${exDisplayName(orig)} in this workout only. ${undo}`;
+  if (kept === cur) return `<strong>Your swap:</strong> replaces ${exDisplayName(orig)} every time. ${undo}`;
+  return `<strong>Today only:</strong> replaces ${exDisplayName(orig)}. ${link('Keep this swap', `keepSwap('${id}')`)} ${undo}`;
+}
+function paintSwapNote(id, orig, cur) {
+  const note = document.getElementById('swapnote-' + id);
+  if (!note) return;
+  note.innerHTML = swapNoteInner(id, orig, cur);
+  note.style.display = note.innerHTML ? '' : 'none';
+}
+
 // One swap, one row. An undo DELETEs its row rather than upserting — leave the
 // row behind and the next hydrate resurrects the swap the user just undid, and
 // 0024's no-noop CHECK would reject the self-swap upsert anyway. `at` is the
@@ -6962,15 +7457,15 @@ async function hydrateSwapsFromCloud(uid) {
 // A swap stored before an injury was declared, or on a better-equipped device,
 // must not bypass the injury/tier filter (SAFETY: same two-layer discipline as
 // the bank injury filter + pruneInjuries).
-function swapTargetFor(origName) {
-  const to = exSwapFor(origName);
-  if (!to) return null;
-  const legal = getExerciseSubstitutes(origName, resolveEquipmentTier(), cfg.injuries, 50);
+function swapTargetFor(origName, oneOff) {
+  const to = todaySwaps()[swapScopeKey(origName, oneOff)] || exSwapFor(origName);
+  if (!to || to === origName) return null;
+  const legal = getExerciseSubstitutes(origName, oneOff ? oneOffKit().tier : resolveEquipmentTier(), cfg.injuries, 50);
   return legal.find(s => s.name === to) || null;
 }
-function resolveUserSwap(ex) {
+function resolveUserSwap(ex, oneOff) {
   if (!ex || !ex.name) return ex;
-  const target = swapTargetFor(ex.name);
+  const target = swapTargetFor(ex.name, oneOff);
   if (!target) return ex;   // identity: zero-diff for every non-swapped card
   return { ...ex,
     name: target.name,
@@ -7044,7 +7539,11 @@ function openSwapPicker(id) {
   // Compared against the STORAGE name, never the heading text: post-BUG-256-d4 the heading
   // reads 'Bench Press' while the stored name is 'Flat Barbell Press', so a textContent
   // comparison would report every such card as already-swapped and offer a bogus way back.
-  const subs = getExerciseSubstitutes(orig, resolveEquipmentTier(), cfg.injuries, 5)
+  const oneOff = id.startsWith('oneoff-');
+  // Never a lift already on this day: its sets would be filed as the other card's.
+  const today = new Set([...(card?.closest('.workout-view,#oneoffDay')?.querySelectorAll('.ex-card') || [])].filter(c => c !== card).flatMap(c => [c.dataset.curName, c.dataset.origName])); // the original too: Undo brings it back
+  const subs = getExerciseSubstitutes(orig, oneOff ? oneOffKit().tier : resolveEquipmentTier(), cfg.injuries, 50)
+    .filter(s => !today.has(s.name) && (!oneOff || oneOffCanUse(s.name))).slice(0, 5)
     .filter(s => s.name !== curName);
   // Already swapped? Offer the way back at the top.
   if (orig !== curName) subs.unshift({ name: orig, _isOriginal: true });
@@ -7075,11 +7574,21 @@ function applySwap(id, newName) {
   // The outgoing lift is identified by the card's storage register, not its heading text.
   const oldEntry = Object.values(EXERCISE_BANK).find(e => e.name === cardStorageName(id)) || null;
   const ratio = (oldEntry?.oneRmFactor && entry.oneRmFactor) ? (entry.oneRmFactor / oldEntry.oneRmFactor) : null;
-  if (ratio != null) {
+  // A row held at the dumbbell cap is rewritten even with no ratio: its number is the gym's limit, not a target.
+  if (ratio != null || document.getElementById('ec-' + id)?.dataset.fullW) {
     let i = 0, wInput;
     while ((wInput = document.getElementById(`${id}-w${i}`))) {
       const w = parseFloat(wInput.value);
-      if (Number.isFinite(w) && w > 0) wInput.value = roundToStep(w * ratio);
+      if (Number.isFinite(w) && w > 0) {
+        // BUG-206: a row held at the dumbbell cap scales from the real target, not from the cap.
+        const cap = isOneOffId(id) ? oneOffKit().maxDb : resolveMaxDb(), rEl = document.getElementById(`${id}-r${i}`);
+        const full = document.getElementById('ec-' + id)?.dataset || {}, held = full.fullW && w === cap;
+        const nw = roundToStep((held ? Number(full.fullW) : w) * (ratio ?? 1));
+        const reps = held ? Number(full.fullR) : parseInt(rEl?.value, 10) || 1;
+        const c = capDumbbell(entry.name, nw, reps, cap);
+        wInput.value = c ? c.weight : nw;
+        if (rEl && (c || held)) rEl.value = c ? c.reps : reps;
+      }
       onSetInput(id, i);
       i++;
     }
@@ -7109,22 +7618,16 @@ function applySwap(id, newName) {
       : '';
   }
   if (picker) { picker.classList.remove('open'); picker.innerHTML = ''; }
-  // B1: PERSIST — keyed by the original engine-served name from the card, so the
-  // swap survives reloads and future weeks (resolveUserSwap re-applies it at
-  // render). Swapping back to the original deletes the entry (saveExSwap no-op
-  // rule), which is also the Undo path.
+  // Keyed by the original engine-served name from the card, so the swap survives reloads today
+  // (resolveUserSwap re-applies it at render). "Keep this swap" is what makes it durable.
   const card = document.getElementById('ec-' + id);
   const orig = card?.dataset?.origName || null;
-  if (orig) saveExSwap(orig, entry.name);
-  const note = document.getElementById('swapnote-' + id);
-  if (note) {
-    if (!orig || entry.name === orig) { note.style.display = 'none'; note.innerHTML = ''; }
-    else {
-      note.innerHTML = `<strong>Your swap:</strong> replaces ${exDisplayName(orig)}. <span style="text-decoration:underline;cursor:pointer;" onclick="event.stopPropagation();clearExSwap('${escNoteKey(orig)}');applySwap('${id}','${escNoteKey(orig)}')">Undo</span>`;
-      note.style.display = '';
-    }
+  if (orig) { saveTodaySwap(orig, entry.name, isOneOffId(id)); paintSwapNote(id, orig, entry.name); }
+  if (card) { // the ticks on screen belong to the lift that just left
+    card.querySelectorAll('.logged,.pr-set,.done,.pr').forEach(el => el.classList.remove('logged', 'pr-set', 'done', 'pr'));
+    redrawLoggedSets(card.parentElement, draftKind(id));
   }
-  showToast(orig && entry.name === orig ? `Back to ${exDisplayName(entry.name)}` : `Swapped to ${exDisplayName(entry.name)} — saved for future sessions`);
+  showToast(orig && entry.name === orig ? `Back to ${exDisplayName(entry.name)}` : `Swapped to ${exDisplayName(entry.name)} for today`);
 }
 
 // ═══════════════════════════════════════════════════════
@@ -7396,7 +7899,7 @@ function buildHistoryModal() {
   const hist = LS.get('tandem_history') || [];
   const list = document.getElementById('historyList');
   if (!hist.length) { list.innerHTML = '<div class="tx-13-muted" style="text-align:center;padding:20px;">No sessions logged yet.</div>'; return; }
-  list.innerHTML = hist.map(s => {
+  list.innerHTML = hist.map((s, i) => {
     const exEntries = Object.entries(s.exercises||{}).map(([id,sets]) => {
       if(!sets?.length) return '';
       const setsStr = sets.map(x=>`${x.w}×${x.r}${x.est1rm?' ('+x.est1rm+'e)':''}`).join('  ');
@@ -7413,15 +7916,145 @@ function buildHistoryModal() {
     // in `s.exercises` right here, which is exactly why the row must say so — it is the
     // only remaining copy. No pictograph glyph (Kerwin 2026-09-30); plain words.
     const unsynced = Number(s.setsUnsynced) > 0
-      ? `<span class="hist-badge tx-white-bg-red" title="These sets are stored on this device only. Open the workout and tap Save on an exercise to retry the push.">${s.setsUnsynced} set${s.setsUnsynced === 1 ? '' : 's'} not synced${Number(s.volumeUnaccounted) > 0 ? ` · ${Number(s.volumeUnaccounted).toLocaleString()} lbs` : ''}</span>`
+      ? `<span class="hist-badge tx-white-bg-red" title="These sets are stored on this device only. Tap Edit sets, then Save changes, to send them again.">${s.setsUnsynced} set${s.setsUnsynced === 1 ? '' : 's'} not synced${Number(s.volumeUnaccounted) > 0 ? ` · ${Number(s.volumeUnaccounted).toLocaleString()} lbs` : ''}</span>`
       : '';
     // BUG-144: a cloud-restored row carries session_date and no `date`; render it through
     // historyDisplayDate() (the one format owner) at local midnight; a row with neither field still renders empty.
     return `<div class="hist-session">
       <div class="hist-date"><span>${escNoteHtml(s.date || (s.session_date ? historyDisplayDate(new Date(String(s.session_date).slice(0, 10) + 'T00:00:00')) : ''))}</span>${badge ? `<span class="hist-badge">${escNoteHtml(badge)}</span>` : ''}${unsynced}</div>
       ${exEntries}
+      ${isVoidHistoryRow(s) ? '' : `<button class="hist-edit" onclick="openSessionEditor(${i})">Edit sets</button>`}
     </div>`;
   }).join('') + `<button class="clear-btn" onclick="clearHistory()">Clear All History</button>`;
+}
+
+// ── Editing a finished workout (BUG-228, Kerwin 2026-12-24, option B) ──
+// Fix a set, delete one, or add one you forgot. The cloud is written first and the phone only after
+// it accepts, so the two never disagree. The late set joins the workout it belongs to, on that day.
+// MAXES: raising one is the app's normal rule. One comes DOWN only when the stored max was the very
+// set being corrected (same weight and reps); then it becomes the best set still on record. Any other
+// max is left alone, because older lifts may not have their sets in the cloud.
+let _edit = null; // { row, rows: [{ name, set, w, r, was }] }
+const _setMax = (w, r) => (w > 0 && r > 0 ? Math.round(calcRM(w, r)) : 0);
+function openSessionEditor(index) {
+  const row = (LS.get('tandem_history') || [])[index];
+  if (!row) return;
+  const rows = Object.entries(row.exercises || {}).flatMap(([id, sets]) => (sets || []).map(x => ({
+    name: x.name || id, set: Number(x.set) || 1, w: Number(x.w) || 0, r: Number(x.r) || 0, rpe: x.rpe ?? null, was: { w: Number(x.w) || 0, r: Number(x.r) || 0 } })));
+  _edit = { row, rows };
+  document.getElementById('editSub').textContent = row.date || row.session_date || '';
+  document.getElementById('editNames').innerHTML = Object.values(EXERCISE_BANK).map(e => `<option value="${escNoteHtml(e.name)}">`).join('');
+  drawSessionEditor();
+  openModal('editsession');
+}
+function drawSessionEditor() {
+  const names = [...new Set(_edit.rows.map(x => x.name))];
+  document.getElementById('editRows').innerHTML = names.map(n => `<div class="edit-lift">${escNoteHtml(exDisplayName(n))}</div>` +
+    _edit.rows.map((x, i) => x.name !== n ? '' : `<div class="edit-row">
+      <input class="modal-input" type="number" inputmode="decimal" min="0" aria-label="Weight in pounds" value="${x.w || ''}" oninput="_edit.rows[${i}].w=Math.max(0,parseFloat(this.value)||0)"> lb ×
+      <input class="modal-input" type="number" inputmode="numeric" min="0" aria-label="Reps" value="${x.r || ''}" oninput="_edit.rows[${i}].r=Math.max(0,parseInt(this.value,10)||0)">
+      <button class="edit-del" aria-label="Delete this set" onclick="_edit.rows.splice(${i},1);drawSessionEditor()">✕</button></div>`).join('') +
+    `<button class="hist-edit" onclick="addEditedSet('${escNoteKey(n)}')">+ Set</button>`).join('');
+}
+function addEditedSet(name) {
+  const n = String(name || document.getElementById('editNewLift').value).trim();
+  // The stored name, whichever of its names was typed.
+  const e = Object.values(EXERCISE_BANK).find(x => [x.name, x.displayName].some(v => v && v.toLowerCase() === n.toLowerCase()));
+  const lift = _edit.rows.some(x => x.name === n) ? n : e?.name;
+  if (!lift) { showToast('Pick a lift from the list'); return; }
+  const mine = _edit.rows.filter(x => x.name === lift), last = mine[mine.length - 1];
+  _edit.rows.push({ name: lift, set: Math.max(0, ...mine.map(x => x.set)) + 1, w: last?.w || 0, r: last?.r || 0, rpe: null, was: null });
+  document.getElementById('editNewLift').value = '';
+  drawSessionEditor();
+}
+async function saveSessionEdits(btn) {
+  const { row, rows } = _edit, day = _historyDateKey(row);
+  if (rows.some(x => !(x.r > 0))) { showToast('Every set needs reps. Delete the ones you did not do'); return; }
+  const before = Object.entries(row.exercises || {}).flatMap(([id, sets]) => (sets || []).map(x => ({ name: x.name || id, set: Number(x.set) || 1, w: Number(x.w) || 0, r: Number(x.r) || 0 })));
+  // A number freed by a delete can be taken by a new set; that is then one correction, not a delete.
+  const gone = before.filter(b => !rows.some(x => x.name === b.name && x.set === b.set));
+  const changed = rows.filter(x => x.was && (x.was.w !== x.w || x.was.r !== x.r)), added = rows.filter(x => !x.was);
+  if (!gone.length && !changed.length && !added.length && !row.setsUnsynced) { closeModal('editsession'); return; }
+  const volume = Math.round(rows.reduce((n, x) => n + x.w * x.r, 0));
+  // What each touched lift's corrected-away sets were, to know whether its max was one of them.
+  const undone = before.filter(b => !rows.some(x => x.name === b.name && x.set === b.set && x.w === b.w && x.r === b.r));
+  const final = {}; // lift -> its max once this is saved, for the lifts whose sets were corrected away
+  btn.disabled = true;
+  try {
+    if (currentUser) {
+      const must = ({ data, error }) => { if (error) throw error; return data; };
+      let sid = row.cloudId || (/^[0-9a-f-]{36}$/i.test(String(row.id)) ? row.id : null);
+      if (!sid) {
+        const found = must(await sb.from('workout_sessions').select('id, day_type, session_type').eq('user_id', currentUser.id).eq('session_date', day).eq('completed', true));
+        const oneOff = row.session_type === ONEOFF_SESSION_TYPE;
+        let fits = (found || []).filter(f => (f.session_type === ONEOFF_SESSION_TYPE) === oneOff && f.day_type === row.day);
+        if (fits.length > 1) { // two one-offs of the same kind on one day: the one holding these very sets
+          for (const f of fits) f.sets = must(await sb.from('sets').select('exercise_name, set_number, weight_lbs, reps').eq('session_id', f.id)) || [];
+          fits = fits.filter(f => f.sets.length === before.length && before.every(b => f.sets.some(c => c.exercise_name === b.name && c.set_number === b.set && Number(c.weight_lbs) === b.w && Number(c.reps) === b.r)));
+        }
+        if (fits.length !== 1) throw new Error(fits.length ? 'twins' : 'no match');
+        sid = fits[0].id;
+      }
+      // A second try, even after closing this sheet, must not have to recognise a half-corrected workout.
+      if (row.cloudId !== sid) {
+        row.cloudId = sid;
+        LS.set('tandem_history', (LS.get('tandem_history') || []).map(h => h && h.id === row.id ? { ...h, cloudId: sid } : h));
+      }
+      const at = (q, x) => q.eq('session_id', sid).eq('user_id', currentUser.id).eq('exercise_name', x.name).eq('set_number', x.set);
+      const wire = (x) => ({ weight_lbs: x.w, reps: x.r, estimated_1rm_lbs: _setMax(x.w, x.r) || null });
+      // Every step can be repeated: a retry after a lost reply lands on the same rows.
+      for (const x of gone) must(await at(sb.from('sets').delete(), x));
+      for (const s of rows) { // all of them: one that never reached the cloud is written now
+        if (must(await at(sb.from('sets').update(wire(s)), s).select('id')).length) continue;
+        must(await sb.from('sets').insert({ session_id: sid, user_id: currentUser.id, exercise_name: s.name, set_number: s.set, ...wire(s) }));
+      }
+      must(await sb.from('workout_sessions').update({ total_volume_lbs: volume }).eq('id', sid).eq('user_id', currentUser.id));
+      for (const name of new Set(undone.map(x => x.name))) {
+        const pr = must(await sb.from('personal_records').select('best_estimated_1rm_lbs, achieved_weight_lbs, achieved_reps').eq('user_id', currentUser.id).eq('exercise_name', name).maybeSingle());
+        final[name] = Math.round(Number(pr?.best_estimated_1rm_lbs) || 0);
+        if (!pr || !undone.some(x => x.name === name && x.w === Number(pr.achieved_weight_lbs) && x.r === Number(pr.achieved_reps))) continue;
+        const left = must(await sb.from('sets').select('weight_lbs, reps, created_at').eq('user_id', currentUser.id).eq('exercise_name', name)) || [];
+        const best = left.map(x => ({ w: Number(x.weight_lbs), r: Number(x.reps), at: x.created_at, rm: _setMax(Number(x.weight_lbs), Number(x.reps)) })).sort((a, b) => b.rm - a.rm)[0];
+        const mine = sb.from('personal_records');
+        if (best?.rm > 0) must(await mine.update({ best_estimated_1rm_lbs: best.rm, achieved_weight_lbs: best.w, achieved_reps: best.r, achieved_date: best.at ? localDateStr(new Date(best.at)) : day }).eq('user_id', currentUser.id).eq('exercise_name', name));
+        else must(await mine.delete().eq('user_id', currentUser.id).eq('exercise_name', name));
+        final[name] = best?.rm || 0;
+      }
+    }
+    const hist = LS.get('tandem_history') || [], mineRow = hist.find(h => h && h.id === row.id);
+    if (mineRow) {
+      mineRow.exercises = {};
+      for (const x of rows) (mineRow.exercises[x.name] ||= []).push({ set: x.set, w: x.w, r: x.r, est1rm: _setMax(x.w, x.r), name: x.name, rpe: x.rpe });
+      if (mineRow.total_volume_lbs != null) mineRow.total_volume_lbs = volume;
+      if (currentUser) { delete mineRow.setsUnsynced; delete mineRow.volumeUnaccounted; } // every set was just written
+      LS.set('tandem_history', hist);
+    }
+    const prs = LS.get('tandem_prs') || {}, working = LS.get('tandem_working1rm') || {};
+    for (const name of new Set(undone.map(x => x.name))) {
+      // Only when the phone's own max was one of the sets corrected away.
+      if (!undone.some(x => x.name === name && [Math.round(prs[name]), Math.round(working[name]?.rm)].includes(_setMax(x.w, x.r)))) continue;
+      const rm = currentUser ? final[name] : Math.max(0, ...hist.flatMap(h => Object.entries(h?.exercises || {}).flatMap(([id, sets]) => (sets || []).filter(x => (x.name || id) === name).map(x => _setMax(Number(x.w), Number(x.r))))));
+      if (rm) { prs[name] = rm; working[name] = { rm, date: day, dir: 'edited' }; } else { delete prs[name]; delete working[name]; } delete sessionPrCache[name]; }
+    for (const x of [...changed, ...added]) {
+      const rm = _setMax(x.w, x.r);
+      if (rm > (prs[x.name] || 0)) { prs[x.name] = rm; working[x.name] = { rm, date: day, dir: 'edited' }; }
+    }
+    LS.set('tandem_prs', prs); LS.set('tandem_working1rm', working);
+    const dropped = rebuildLastSets(new Set([...undone, ...changed, ...added].map(x => x.name)), hist, day);
+    if (currentUser) {
+      for (const name of dropped) {
+        const { error } = await sb.from('lastsets').delete().eq('user_id', currentUser.id).eq('exercise_id', name);
+        if (error) console.warn('old last set still in the cloud:', error);
+      }
+      syncToCloud(); // carries the rebuilt last sets
+    }
+    renderTracker();
+    openModal('history');
+    showToast('Workout updated');
+  } catch (e) {
+    console.error('saveSessionEdits failed:', e);
+    showToast(e.message === 'no match' ? 'This workout is not in the cloud yet, so it cannot be edited' : e.message === 'twins' ? 'Two workouts that day are identical, so this one cannot be edited' : 'Could not save every change. Check your connection and tap Save again');
+  } finally { btn.disabled = false; }
 }
 
 // ── Per-exercise notes (BUG-195) ─────────────────────────────────────────────
@@ -7536,11 +8169,26 @@ function saveExNote(name, val) {
   if (t) all[name] = { note: t, at };
   else delete all[name];                     // empty CLEARS rather than storing ''
   LS.set('tandem_ex_notes', all);
+  markNoteUnsent(name, { at });
   if (_exNoteTimers[name]) clearTimeout(_exNoteTimers[name]);
   // The stamp travels with the text — see pushExNote()'s header for the loss path that
   // re-deriving it opens.
-  _exNoteTimers[name] = setTimeout(() => { delete _exNoteTimers[name]; pushExNote(name, t, at); }, EX_NOTE_PUSH_MS);
+  const scope = _lsScope;
+  // Another account signed in meanwhile: leave it on the first account's unsent list, sent at its next sync.
+  _exNoteTimers[name] = setTimeout(() => { delete _exNoteTimers[name]; if (scope === _lsScope) pushExNote(name, t, at); }, EX_NOTE_PUSH_MS);
 }
+
+// ── Notes still on their way to the cloud (BUG-212, Kerwin 2026-12-24, option B) ──
+// { name: { at, failed } }, kept on the phone until the cloud confirms. It is what makes three things
+// true: the sync dot stays red while a note is stuck (setSyncStatus), Sync Now sends it again and
+// waits (syncToCloud), and a note cleared offline is deleted later instead of coming back (hydrate).
+const unsentNotes = () => LS.get('tandem_notes_unsent') || {};
+function markNoteUnsent(name, mark) {
+  const all = unsentNotes();
+  if (mark) all[name] = mark; else delete all[name];
+  LS.set('tandem_notes_unsent', all);
+}
+const noteStuck = () => Object.values(unsentNotes()).some(n => n.failed);
 
 // One note, one row. A CLEARED note DELETEs its row rather than storing '' — leave
 // the row behind and the next hydrate resurrects the note the user just deleted.
@@ -7554,16 +8202,27 @@ function saveExNote(name, val) {
 // is no better information, and it only ever loses to a stamped copy anyway.
 async function pushExNote(name, text, at) {
   if (!currentUser || typeof sb === 'undefined' || !sb) return;   // anonymous saves nothing, by design
+  const scope = _lsScope, uid = currentUser.id;
+  const settled = (failed) => { // only this version of the note, and only this account's list
+    if (scope !== _lsScope) return;
+    const mark = unsentNotes()[name];
+    if (failed && (!mark || mark.at === at)) markNoteUnsent(name, { at, failed: true });
+    if (!failed && mark && mark.at === at) markNoteUnsent(name, null);
+    if (failed) setSyncStatus('error');
+  };
   try {
     if (!text) {
-      await sb.from('exercise_notes').delete().eq('user_id', currentUser.id).eq('exercise_name', name);
+      const { error } = await sb.from('exercise_notes').delete().eq('user_id', uid).eq('exercise_name', name);
+      if (error) throw error;
+      settled(false);
       return;
     }
     const { error } = await sb.from('exercise_notes').upsert(
-      { user_id: currentUser.id, exercise_name: name, note: text, updated_at: at || new Date().toISOString() },
+      { user_id: uid, exercise_name: name, note: text, updated_at: at || new Date().toISOString() },
       { onConflict: 'user_id,exercise_name' });
     if (error) throw error;
-  } catch (e) { console.warn('note push skipped (offline or denied):', e); }
+    settled(false);
+  } catch (e) { console.warn('note push failed, kept to send again:', e); settled(true); }
 }
 
 // clearHistory() clears the LOCAL notes key. Without this the next hydrate reads
@@ -7592,21 +8251,24 @@ async function wipeCloudNotes() {
 // TWO-WAY, newest-wins by `updated_at`:
 //   cloud newer (or no local)  -> take cloud
 //   local newer (or no cloud)  -> push local up
-// A note present in the cloud but absent locally is taken, NOT treated as a local
-// delete, because a real delete already removed its row in pushExNote() — so
-// cloud-present + local-absent genuinely means "new from another device".
+// A note present in the cloud but absent locally is taken as new from another device,
+// unless the unsent list says it was cleared HERE, later than the cloud copy: then the
+// delete is sent again. Pushes are awaited, so a caller can report what really happened.
 // Never throws: an offline load must still render whatever the cache holds.
 async function hydrateNotesFromCloud(uid) {
   if (!uid || typeof sb === 'undefined' || !sb) return { pulled: 0, pushed: 0 };
+  const scope = _lsScope;
   try {
     const { data: rows, error } = await sb.from('exercise_notes')
       .select('exercise_name, note, updated_at').eq('user_id', uid);
     if (error) throw error;
-    const local = exNotesAll();
+    if (scope !== _lsScope) return { pulled: 0, pushed: 0 }; // another account signed in meanwhile
+    const local = exNotesAll(), pull = {};
     const cloud = {};
     (rows || []).forEach(r => { if (r.exercise_name) cloud[r.exercise_name] = r; });
     let pulled = 0, pushed = 0;
-    for (const name of new Set([...Object.keys(local), ...Object.keys(cloud)])) {
+    for (const name of new Set([...Object.keys(local), ...Object.keys(cloud), ...Object.keys(unsentNotes())])) {
+      if (scope !== _lsScope) return { pulled: 0, pushed };
       // A pending debounce timer means the user is typing in THIS box right now, so
       // localStorage already holds the newest text and the cloud cannot be newer.
       // Without this, hydrate writes the cloud copy into LS and the stale timer then
@@ -7616,10 +8278,17 @@ async function hydrateNotesFromCloud(uid) {
       const c = cloud[name], l = local[name];
       const cAt = c && c.updated_at ? Date.parse(c.updated_at) : -Infinity;
       const lAt = l && l.at ? Date.parse(l.at) : -Infinity;   // legacy bare string => -Infinity, cloud wins
-      if (c && (!l || cAt > lAt)) { local[name] = { note: c.note || '', at: c.updated_at || null }; pulled++; }
-      else if (l && (!c || lAt > cAt)) { pushExNote(name, l.note, l.at); pushed++; }
+      const mark = unsentNotes()[name];
+      if (c && !l && mark && Date.parse(mark.at) > cAt) { await pushExNote(name, '', mark.at); pushed++; continue; }
+      if (mark && !(l && lAt > cAt)) markNoteUnsent(name, null); // the cloud already has this note, or a newer one
+      if (c && (!l || cAt > lAt)) { pull[name] = { note: c.note || '', at: c.updated_at || null }; pulled++; }
+      else if (l && (!c || lAt > cAt)) { await pushExNote(name, l.note, l.at); pushed++; }
     }
-    LS.set('tandem_ex_notes', local);
+    if (scope !== _lsScope) return { pulled: 0, pushed };
+    // Only what was pulled is written, and never over a note touched while this ran.
+    const now = exNotesAll();
+    for (const [name, note] of Object.entries(pull)) if (JSON.stringify(now[name]) === JSON.stringify(local[name])) now[name] = note;
+    LS.set('tandem_ex_notes', now);
     return { pulled, pushed };
   } catch (e) {
     console.warn('note hydrate skipped (offline or query failed):', e);
@@ -7635,7 +8304,7 @@ function clearHistory() {
     // tandem_ex_notes belongs here for the SAME reason BUG-91 put tandem_working1rm
     // here: a key omitted from this list survives the clear and cannot be removed by
     // any UI path. Flagged by llm-council, 2026-09-30.
-    ['tandem_history','tandem_prs','tandem_lastsets','tandem_working1rm','tandem_ex_notes','tandem_session_notes_draft','tandem_swaps'].forEach(k=>LS.del(k));
+    ['tandem_history','tandem_prs','tandem_lastsets','tandem_working1rm','tandem_ex_notes','tandem_notes_unsent','tandem_session_notes_draft','tandem_swaps','tandem_swaps_today'].forEach(k=>LS.del(k));
     // Clearing the local key alone is not a clear once notes live in the cloud: the next
     // hydrate reads cloud-present + local-absent as "new from another device" and pulls
     // them all back. See wipeCloudNotes(). Not awaited — the confirm() dialog this sits
@@ -7760,6 +8429,49 @@ function renderStrengthTrend(matches) {
   </div>`;
 }
 
+// resetLiftMax(name) — BUG-223 (Kerwin, 2026-12-24, option A). A wrong max could never come down:
+// the phone keeps two copies and the cloud a third, each only ever raised. This clears all three for
+// ONE lift. Logged sets stay. The cloud row goes first: if that fails nothing is cleared, because the
+// next restore would only bring the number back.
+// tandem_lastsets is what the next weight is suggested from. After a workout is corrected, rebuild a
+// lift's entry from the newest workout that still has it, or drop it. Returns the lifts dropped.
+function rebuildLastSets(names, hist, day) {
+  const last = LS.get('tandem_lastsets') || {}, dropped = [];
+  const when = (h) => _historyDateKey(h) || '';
+  const newest = [...hist].filter(h => h && !isVoidHistoryRow(h)).sort((a, b) => when(b).localeCompare(when(a)));
+  for (const name of names) {
+    if (last[name]?.date > day) continue; // it came from a later workout than the one corrected
+    const of = (h) => Object.entries(h.exercises || {}).flatMap(([id, sets]) => (sets || []).filter(x => (x.name || id) === name && Number(x.r) > 0));
+    const row = newest.find(h => of(h).length);
+    if (!row) { if (last[name]) { delete last[name]; dropped.push(name); } continue; }
+    const sets = of(row).sort((a, b) => a.set - b.set);
+    last[name] = { minReps: Math.min(...sets.map(x => Number(x.r))), weight: Number(sets[sets.length - 1].w) || null, date: when(row), name };
+  }
+  LS.set('tandem_lastsets', last);
+  return dropped;
+}
+async function resetLiftMax(name) {
+  const working = LS.get('tandem_working1rm') || {}, prs = LS.get('tandem_prs') || {};
+  const now = earnedOneRM(working[name]?.rm, prs[name]);
+  if (now == null) { showToast('No max saved for this lift'); return; }
+  if (!confirm(`Clear the ${Math.round(now)} lb max for ${exDisplayName(name)}? Your logged sets stay. The next set you log starts a new one.`)) return;
+  if (currentUser) {
+    const { error } = await sb.from('personal_records').delete().eq('user_id', currentUser.id).eq('exercise_name', name);
+    // The last set too: with no max left, the next weight would be suggested from that very set.
+    const { error: lastErr } = error ? {} : await sb.from('lastsets').delete().eq('user_id', currentUser.id).eq('exercise_id', name);
+    if (error || lastErr) { console.warn('max reset failed:', error || lastErr); showToast('Could not reset. Check your connection and try again'); return; }
+  }
+  const last = LS.get('tandem_lastsets') || {};
+  delete last[name];
+  LS.set('tandem_lastsets', last);
+  delete working[name]; delete prs[name]; delete sessionPrCache[name];
+  LS.set('tandem_working1rm', working);
+  LS.set('tandem_prs', prs);
+  renderTracker();
+  closeModal('exhistory');
+  showToast(`Max cleared for ${exDisplayName(name)}`);
+}
+
 function openExerciseHistory(id, name) {
   // BUG-256 d4: title is a RENDER seam, so it reads through exDisplayName. The lookup below
   // keeps the raw stored `name` — that is the history key and must not be translated.
@@ -7781,6 +8493,15 @@ function openExerciseHistory(id, name) {
       <div class="hist-date"><span>${idx === 0 ? 'Last logged — ' : ''}${m.date}</span><span class="hist-badge">Wk${m.week}${m.goal ? ' · ' + String(m.goal).replace('_',' ') : ''}</span></div>
       <div class="hist-sets">${fmtSets(m.sets)}</div>
     </div>`).join('');
+  }
+
+  const max = earnedOneRM((LS.get('tandem_working1rm') || {})[name]?.rm, (LS.get('tandem_prs') || {})[name]);
+  if (max != null) {
+    const b = document.createElement('button');
+    b.className = 'oneoff-btn-secondary';
+    b.textContent = `Reset this lift's max (${Math.round(max)} lb)`;
+    b.onclick = () => resetLiftMax(name);
+    list.appendChild(b);
   }
 
   document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
@@ -7833,6 +8554,17 @@ function skipWorkout() {
 
 // Forfeit today's session and advance the queue past it.
 function skipAhead() {
+  // Sets already logged are real work: skipping the rest saves them as this workout. Left open they
+  // would be carried into the next day and saved twice.
+  ensureWorkoutLoaded();
+  if (workoutDraft('program')) {
+    closeModal('skip');
+    finishSession();
+    renderTracker();
+    return;
+  }
+  const skippedDay = currentDay, skippedWeek = currentWeek; // renderTracker() below moves both on
+  noteUnsentDelete(null);
   const hist = LS.get('tandem_history') || [];
   hist.unshift({
     id: Date.now(),
@@ -7894,12 +8626,12 @@ function skipAhead() {
             .eq('id', openRow.id)
             .eq('user_id', currentUser.id);
         } else {
-          const phase = getPhase(currentWeek, cfg.goal, cfg.weeks);
+          const phase = getPhase(skippedWeek, cfg.goal, cfg.weeks);
           await sb.from('workout_sessions').insert({
             user_id: currentUser.id,
             session_date: today,
-            week_number: currentWeek,
-            day_type: currentDay,
+            week_number: skippedWeek,
+            day_type: skippedDay,
             program_goal: cfg.goal,
             phase_name: phase?.name || null,
             completed: false,
@@ -7973,20 +8705,34 @@ function finishSession() {
   // Captured synchronously, before the async completion block below and before
   // the field is cleared at the bottom of this function.
   const finishedNotes = currentSessionNotes();
-  const hist = LS.get('tandem_history') || [];
+  ensureWorkoutLoaded();
+  // A workout picked up or saved later belongs to the day it was lifted on, and ends at its last
+  // set, not at the moment someone found it still open.
+  const lastTap = workoutDraft('program')?.at;
+  const endedAt = lastTap && Date.now() - lastTap >= WORKOUT_IDLE_MS ? lastTap : Date.now();
+  // The day and week are the ones it was logged on, not the ones on screen: after a reload or a look
+  // at another week those differ, and the phone and the cloud would file one workout as two.
+  const draft = workoutDraft('program'), removed = new Set(unsentSetDeletes);
+  const sessionDay = workoutDate('program'), sessionWeek = draft?.week ?? currentWeek, sessionDayKey = draft?.day ?? currentDay;
+  const [_y, _m, _d] = sessionDay.split('-').map(Number);
+  // The server may have finished this same session already and a refresh brought its row down: replace it.
+  const openId = LSraw.get('tandem_active_session_id');
+  const hist = (LS.get('tandem_history') || []).filter(h => !openId || h?.id !== openId);
   hist.unshift({
     id: Date.now(),
-    date: historyDisplayDate(),
-    session_date: localDateStr(), // BUG-207: the merge's business key — without it this
+    date: historyDisplayDate(new Date(_y, _m - 1, _d)),
+    session_date: sessionDay, // BUG-207: the merge's business key — without it this
     // row can never match its own synced cloud twin and the session double-counts.
-    week: currentWeek,
+    week: sessionWeek,
     goal: cfg.goal,
-    day: currentDay,
-    exercises: {...sessionSetsMap}
+    day: sessionDayKey,
+    // A one-off's sets are saved by finishOneOff(), never here.
+    exercises: Object.fromEntries(Object.entries(sessionSetsMap).filter(([id]) => !isOneOffId(id)))
   });
   if (hist.length > 100) hist.pop();
   LS.set('tandem_history', hist);
-  Object.keys(sessionSetsMap).forEach(k => delete sessionSetsMap[k]);
+  forgetWorkout('program');
+  document.querySelectorAll('#workoutViews').forEach(v => redrawLoggedSets(v, 'program'));
 
   const banner = document.getElementById('finishBanner');
   banner.classList.add('show');
@@ -8005,14 +8751,12 @@ function finishSession() {
     .reduce((sum, s) => sum + (parseFloat(s.w) || 0) * (parseInt(s.r) || 0), 0);
 
   // D11: earned-only feedback loop — reconcile working 1RMs to this session's REAL
-  // performance (running-max Epley, never a scheduled step). currentDay still points
-  // at the finished day here (only the LS key advances below/above), so the day
-  // lookup matches what was logged.
-  try { reconcileWorking1RMs(snapshotExercises, program); }
+  // performance (running-max Epley, never a scheduled step).
+  try { reconcileWorking1RMs(snapshotExercises, program, program.find(d => d.key === sessionDayKey)); }
   catch (e) { console.warn('1RM reconcile skipped:', e); }
 
   // Advance to next training day (reuse program already computed above)
-  const dayIdx = program.findIndex(d => d.key === currentDay);
+  const dayIdx = program.findIndex(d => d.key === sessionDayKey);
   const nextDay = program[(dayIdx + 1) % program.length]?.key || program[0].key;
   LS.set('tandem_current_day', nextDay);
 
@@ -8034,7 +8778,7 @@ function finishSession() {
           const { data: rec } = await sb.from('workout_sessions')
             .select('id')
             .eq('user_id', currentUser.id)
-            .eq('session_date', localDateStr())
+            .eq('session_date', sessionDay)
             .eq('completed', false)
             .neq('session_type', ONEOFF_SESSION_TYPE)
             .order('created_at', { ascending: false })
@@ -8046,9 +8790,9 @@ function finishSession() {
             const phase = getPhase(currentWeek, cfg.goal, cfg.weeks);
             const { data: newRow } = await sb.from('workout_sessions').insert({
               user_id: currentUser.id,
-              session_date: localDateStr(),
-              week_number: currentWeek,
-              day_type: currentDay,
+              session_date: sessionDay,
+              week_number: sessionWeek,
+              day_type: sessionDayKey,
               program_goal: cfg.goal,
               phase_name: phase?.name || null,
               completed: false
@@ -8098,7 +8842,7 @@ function finishSession() {
       }
 
       const duration = startTime
-        ? Math.round((Date.now() - Number(startTime)) / 60000)
+        ? Math.round((endedAt - Number(startTime)) / 60000)
         : null;
 
       try {
@@ -8135,11 +8879,11 @@ function finishSession() {
               estimated_1rm_lbs: w > 0 && r > 0 ? Math.round(calcRM(w, r)) : null
             };
           }))
-          .filter(s => s.weight_lbs > 0 && s.reps > 0);
+          .filter(s => s.reps > 0);
 
         const readSets = async () => {
           const { data, error } = await sb.from('sets')
-            .select('exercise_name, set_number, weight_lbs, reps')
+            .select('id, exercise_name, set_number, weight_lbs, reps')
             .eq('session_id', resolvedId);
           // A failed READ is not evidence of an empty table. Treating it as one is what
           // turned a transient error into a fabricated total; surface it instead.
@@ -8150,8 +8894,36 @@ function finishSession() {
           const present = new Set(cloudRows.map(r => setIdentityKey(r.exercise_name, r.set_number)));
           return expectedRows.filter(r => !present.has(setIdentityKey(r.exercise_name, r.set_number)));
         };
+        // Present but not what was logged: a set corrected while the cloud could not be reached.
+        const wrongIn = (cloudRows) => expectedRows.filter(r => cloudRows.some(c => c.exercise_name === r.exercise_name && c.set_number === r.set_number
+          && (Number(c.weight_lbs) !== r.weight_lbs || Number(c.reps) !== r.reps)));
+        const cloudSet = (q, r) => q.eq('session_id', resolvedId).eq('user_id', currentUser.id).eq('exercise_name', r.exercise_name).eq('set_number', r.set_number);
 
         let setRows = await readSets();
+        // Sets un-ticked while offline are still in the cloud: remove them now, never one that was logged again.
+        const logged = new Set(expectedRows.map(r => setIdentityKey(r.exercise_name, r.set_number)));
+        const stale = setRows.filter(r => removed.has(setIdentityKey(r.exercise_name, r.set_number)) && !logged.has(setIdentityKey(r.exercise_name, r.set_number)));
+        let twins = 0;
+        // One row per lift and set number. Until migration 0017's index is applied a crossed retry can leave two,
+        // and both would be counted.
+        const seen = new Set();
+        for (const r of setRows) {
+          const k = setIdentityKey(r.exercise_name, r.set_number);
+          if (!seen.has(k)) { seen.add(k); continue; }
+          const { error } = await sb.from('sets').delete().eq('id', r.id).eq('user_id', currentUser.id);
+          if (error) console.error('duplicate set still in the cloud:', error); else twins++;
+        }
+        const wrong = wrongIn(setRows);
+        // A refusal here must not stop the workout from being completed; what is still off is counted below.
+        for (const r of stale) {
+          const { error } = await cloudSet(sb.from('sets').delete(), r);
+          if (error) console.error('un-ticked set still in the cloud:', error);
+        }
+        for (const r of wrong) {
+          const { error } = await cloudSet(sb.from('sets').update({ weight_lbs: r.weight_lbs, reps: r.reps, rpe: r.rpe, estimated_1rm_lbs: r.estimated_1rm_lbs }), r);
+          if (error) console.error('corrected set not saved:', error);
+        }
+        if (twins || stale.length || wrong.length) setRows = await readSets();
         let missing = missingFrom(setRows);
 
         // Repair pass — insert ONLY what is absent, so this is idempotent and can never
@@ -8174,7 +8946,8 @@ function finishSession() {
         // is that an unaccounted-for session is now LOUD and RECOVERABLE instead of silent.
         const totalVolume = Math.round(Math.max(dbVolume, localVolume));
         const unaccounted = Math.max(0, Math.round(localVolume) - Math.round(dbVolume));
-        const setsUnsynced = missing.length;
+        const leftOver = setRows.filter(r => stale.some(x => x.exercise_name === r.exercise_name && x.set_number === r.set_number));
+        const setsUnsynced = missing.length + wrongIn(setRows).length;
 
         // The local snapshot is the only remaining copy of an unsynced set, so mark the
         // history row that holds it rather than leaving the loss to a console line. Read
@@ -8228,8 +9001,10 @@ function finishSession() {
         // BUG-230: a partial set write may not report success. The banner and the
         // summary card above are about the WORKOUT, which did happen; this line is the
         // only place that speaks to whether it was SAVED, so it has to tell the truth.
-        if (setsUnsynced) {
-          showToast(`Workout kept on this device \u2014 ${setsUnsynced} set${setsUnsynced === 1 ? '' : 's'} did not reach the cloud. Tap Save on an exercise to retry.`);
+        if (!setsUnsynced && leftOver.length) {
+          showToast(`Workout saved, but ${leftOver.length} set${leftOver.length === 1 ? '' : 's'} you removed could not be deleted from the cloud`);
+        } else if (setsUnsynced) {
+          showToast(`Workout kept on this device \u2014 ${setsUnsynced} set${setsUnsynced === 1 ? '' : 's'} did not reach the cloud. Tap Log, Edit sets, then Save changes to send them.`);
         } else {
           showToast(`Session saved \u2713 \u2014 ${totalVolume.toLocaleString()} lbs moved`);
         }
@@ -8245,6 +9020,7 @@ function finishSession() {
     currentCloudSessionId = null;
     sessionStartTime = null;
     Object.keys(sessionPrCache).forEach(k => delete sessionPrCache[k]);
+    noteUnsentDelete(null);
   }
   // Wave 5: the celebration card is not a cloud feature — a signed-out finish
   // shows it too, from local data. Duration comes from the local start time
@@ -8253,7 +9029,7 @@ function finishSession() {
   // gold rows read); streak lives in the cloud streaks table, so it stays '—'.
   if (!currentUser) {
     const startTime = LSraw.get('tandem_session_start_time');
-    const duration = startTime ? Math.round((Date.now() - Number(startTime)) / 60000) : null;
+    const duration = startTime ? Math.round((endedAt - Number(startTime)) / 60000) : null;
     const today = localDateStr();
     const working = LS.get('tandem_working1rm') || {};
     const localPrs = Object.values(working).filter(e => e && e.dir === 'pr' && e.date === today && e.rm).length;
@@ -8285,7 +9061,9 @@ function toggleExCard(card) {
       event.target.classList.contains('ex-1rm-tag')) return;
   const wasOpen = card.classList.contains('open');
   document.querySelectorAll('.ex-card.open').forEach(c => c.classList.remove('open'));
-  if (!wasOpen) { card.classList.add('open'); setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}),50); }
+  // A superset is done as a pair, so its lifts open and close together.
+  const pair = card.closest('.wk-block.superset')?.querySelectorAll('.ex-card') || [card];
+  if (!wasOpen) { pair.forEach(c => c.classList.add('open')); setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'nearest'}),50); }
 }
 
 function switchDay(key, el) {
@@ -8360,6 +9138,7 @@ function showView(id) {
   if (id === 'log') renderLogTab();
   if (id === 'you') { renderYouTab(); loadDashboard(); } // render cached state now; loadDashboard refreshes both
   if (id === 'tracker') renderTracker();
+  if (id === 'dashboard' || id === 'tracker') offerUnfinishedWorkout();
 }
 
 // ── Wave 1: tab bar B ─────────────────────────────────────────────────────────
@@ -8561,6 +9340,9 @@ async function checkForNewBuild() {
   finally { _staleBuildChecking = false; }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForNewBuild(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && document.querySelector('#view-dashboard.active,#view-tracker.active')) offerUnfinishedWorkout();
+});
 setInterval(checkForNewBuild, STALE_BUILD_CHECK_MS);
 
 // The message is ALWAYS text. It used to be assigned to innerHTML, and callers pass
@@ -8747,6 +9529,7 @@ async function signOut() {
 // SYNC FUNCTIONS
 // ═══════════════════════════════════════════════════════
 function setSyncStatus(state) {
+  if (state === 'synced' && noteStuck()) state = 'error'; // a note is still only on this phone (BUG-212)
   const dot = document.getElementById('syncDot');
   if (!dot) return;
   dot.className = 'sync-dot' + (state !== 'offline' ? ' ' + state : '');
@@ -8829,6 +9612,7 @@ async function syncToCloud() {
       }, { onConflict: 'id' });
       if (error) throw error;
     }
+    if (noteStuck()) await hydrateNotesFromCloud(uid); // send the stuck notes again, and wait for them
     setSyncStatus('synced');
     buildHistoryModal(); // refresh if open
   } catch(e) {
@@ -9483,6 +10267,7 @@ function bankIndexByName() {
     _bankByName[slug.toLowerCase()] = e;
     if (e.name) _bankByName[e.name.toLowerCase()] = e;
   }
+  for (const [name, slug] of Object.entries(CARDIO_MACHINES)) _bankByName[name.toLowerCase()] = EXERCISE_BANK[slug];
   return _bankByName;
 }
 
@@ -9624,7 +10409,59 @@ let _oneoffHistorySets = null; // D31 recent-exercise read, cached for the life 
 // in the periodized program, so without the day object the 1RM loop has no way to map a
 // logged set back to an exercise name (Kerwin ruling 2026-09-13 — one-offs "should also
 // look to add to one-rep max calculations"). Still transient: cleared with the rest.
-const oneOffState = { goal: null, focus: null, day: null, fromSaved: false };
+const oneOffState = { goal: null, focus: null, day: null, fromSaved: false, rowId: null }; // rowId: its cloud row, once a save has begun
+
+// ── Where you are and how long you have (Kerwin, 2026-12-24) ──
+// Kept for as long as the app stays open, so a second workout at the same place asks nothing new.
+// Never written to cfg: this is about today, and Today's Setup owns the durable answer.
+const oneOffSpot = { place: null, has: ['dumbbell'], maxDb: 0, minutes: null };
+const ONEOFF_PLACES = [['gym', 'Gym'], ['hotel', 'Hotel'], ['home', 'Home']];
+const ONEOFF_HOME_GEAR = [['dumbbell', 'Dumbbells'], ['barbell', 'Squat rack + barbell'], ['pullup_bar', 'Pull-up bar'], ['band', 'Bands']];
+const ONEOFF_MINUTES = [[20, '20 min'], [30, '30 min'], [45, '45 min'], [60, '60 min'], [null, 'No limit']];
+// oneOffKit() — THE one home for what a one-off may use: { tier, gear, maxDb, label }. With no
+// place answered, or a pulled saved workout, it is exactly the old answer (Today's Setup).
+function oneOffKit() {
+  if (!oneOffSpot.place || oneOffState.fromSaved) return { tier: resolveEquipmentTier(), gear: null, maxDb: resolveMaxDb(), label: null };
+  if (oneOffSpot.place === 'gym') return { tier: 'full_gym', gear: null, maxDb: 0, label: 'full gym' };
+  if (oneOffSpot.place === 'hotel') return { tier: 'hotel_gym', gear: null, maxDb: oneOffSpot.maxDb, label: 'hotel gym' };
+  const has = oneOffSpot.has, dbs = has.includes('dumbbell');
+  // The bank files barbells under full_gym and dumbbells under hotel_gym; gear keeps the rest out.
+  return { tier: has.includes('barbell') ? 'full_gym' : (dbs || has.includes('pullup_bar')) ? 'hotel_gym' : 'home',
+    gear: ['bodyweight', ...has], maxDb: dbs ? oneOffSpot.maxDb : 0, label: 'your home equipment' };
+}
+function oneOffCanUse(name) {
+  const kit = oneOffKit(), e = bankEntryByName(name), order = ['home', 'hotel_gym', 'full_gym'];
+  return !e || (order.indexOf(e.tier) <= order.indexOf(kit.tier) && gearAllows(e, kit.gear));
+}
+function renderOneOffSetup() {
+  if (!oneOffSpot.place) {
+    const t = selectorTierForDisplay();
+    // Several settings share 'home_dumbbells' in the saved answer; unless this tab said hotel, it is home.
+    const dbHome = cfg.equipment === 'home_dumbbells' && !/^hotel/.test(sessionStorage.getItem('eq_tier') || '');
+    oneOffSpot.place = (t === 'dumbbells' || t === 'bodyweight' || dbHome) ? 'home' : EQ_TIER_TO_BANK[t] === 'hotel_gym' ? 'hotel' : 'gym';
+    if (t === 'bodyweight') oneOffSpot.has = ['band'];
+    oneOffSpot.maxDb = resolveMaxDb();
+  }
+  const o = oneOffSpot;
+  const chip = (label, on, call) => `<button class="oo-chip${on ? ' on' : ''}" aria-pressed="${on}" onclick="${call}">${label}</button>`;
+  const askDb = o.place === 'hotel' || (o.place === 'home' && o.has.includes('dumbbell'));
+  document.getElementById('oneoffStepSetup').innerHTML = `
+    <div class="oo-q">Where are you?</div>
+    <div class="oo-chips">${ONEOFF_PLACES.map(([k, l]) => chip(l, o.place === k, `setOneOffSpot('place','${k}')`)).join('')}</div>
+    ${o.place === 'home' ? `<div class="oo-q">What do you have there?</div>
+    <div class="oo-chips">${ONEOFF_HOME_GEAR.map(([k, l]) => chip(l, o.has.includes(k), `setOneOffSpot('has','${k}')`)).join('')}</div>` : ''}
+    ${askDb ? `<label class="oo-db">Heaviest dumbbell
+      <input class="modal-input" id="oneoffMaxDb" type="number" inputmode="numeric" min="0" placeholder="No limit" value="${o.maxDb || ''}" oninput="setOneOffSpot('maxDb',this.value)"> lb</label>` : ''}
+    <div class="oo-q">How much time do you have?</div>
+    <div class="oo-chips">${ONEOFF_MINUTES.map(([m, l]) => chip(l, o.minutes === m, `setOneOffSpot('minutes',${m})`)).join('')}</div>
+    <button class="profile-save-btn" onclick="showOneOffStep(1)">Next</button>`;
+}
+function setOneOffSpot(key, value) {
+  if (key === 'maxDb') { oneOffSpot.maxDb = Math.max(0, parseInt(value, 10) || 0); return; } // no re-render: keep the field focused
+  if (key === 'has') oneOffSpot.has = oneOffSpot.has.includes(value) ? oneOffSpot.has.filter(x => x !== value) : [...oneOffSpot.has, value];
+  else oneOffSpot[key] = value;
+  renderOneOffSetup();
+}
 
 // Goal key for RECOVERY_PARAMS, PHASES and the goal-shaped opts below. The wizard's
 // pick wins; with no pick (or a stale/unknown one) this falls back to exactly the
@@ -9671,12 +10508,14 @@ const ONEOFF_GOALS = [
   { key: 'build_muscle', eyebrow: 'Tiered sets · heavy',   title: 'Gains Season' },
 ];
 
-// Exactly one step visible. n: 0 = entry choice, 1 = goal grid, 2/3 = focus grid /
+// Exactly one step visible. n: 0 = entry choice, 'setup' = place and time, 1 = goal grid, 2/3 = focus grid /
 // focus grid + rendered day (step 3 keeps step 2 on screen so the focus grid stays
 // available to re-roll a different focus without re-picking a goal), 'saved' = the
 // saved-workouts list, 'pulled' = a saved day rendered with no wizard grid behind it
 // (re-rolling a pulled template isn't a thing — there's nothing to re-roll it into).
 function showOneOffStep(n) {
+  document.getElementById('oneoffStepSetup').hidden = n !== 'setup';
+  document.getElementById('oneoffFinishBtn').style.display = (n === 3 || n === 'pulled') ? 'block' : 'none';
   document.getElementById('oneoffStep0').style.display = n === 0 ? '' : 'none';
   document.getElementById('oneoffStep1').style.display = n === 1 ? '' : 'none';
   document.getElementById('oneoffStepSaved').style.display = n === 'saved' ? '' : 'none';
@@ -9696,6 +10535,7 @@ function oneOffBack() {
   if (document.getElementById('oneoffDay').innerHTML) { showOneOffStep(oneOffState.fromSaved ? 'saved' : 2); return; }
   if (document.getElementById('oneoffStepSaved').style.display !== 'none') { showOneOffStep(0); return; }
   if (document.getElementById('oneoffStep2').style.display !== 'none') { showOneOffStep(1); return; }
+  if (document.getElementById('oneoffStep1').style.display !== 'none') { showOneOffStep('setup'); return; }
   oneOffState.goal = null;
   oneOffState.focus = null;
   oneOffState.day = null;
@@ -9712,7 +10552,16 @@ function oneOffBack() {
 // ever drift from.
 function oneOffChooseCreate() {
   oneOffState.fromSaved = false;
-  showOneOffStep(1);
+  renderOneOffSetup();
+  showOneOffStep('setup');
+}
+
+// Straight to the saved list from the Start screen (Kerwin, 2026-12-24: fewer taps).
+async function openSavedWorkouts() {
+  if (!currentUser) { showToast('Sign in to view saved workouts'); return; }
+  closeModal('todaychoice');
+  await openOneOff();
+  if (document.getElementById('modal-oneoff').classList.contains('open')) await oneOffChoosePull();
 }
 
 async function oneOffChoosePull() {
@@ -9759,20 +10608,17 @@ async function renderSavedWorkoutsRow() {
 // copy of the exercise-selection or rendering logic.
 async function pickSavedWorkout(id) {
   const w = _savedWorkouts.find(x => x.id === id);
-  if (!w) return;
+  if (!w || !dropLoggedOneOff()) return;
   const { data, error } = await sb.from('saved_workouts').select('day_data').eq('id', id).single();
   if (error || !data) { console.error('pickSavedWorkout failed:', error); showToast('Could not load that workout'); return; }
+  forgetWorkout('oneoff');
   oneOffState.goal = w.goal || null;
   oneOffState.focus = w.focus || null;
   oneOffState.day = data.day_data;
   oneOffState.fromSaved = true;
-  const goalKey = oneOffGoalKey();
-  const host = document.getElementById('oneoffDay');
-  host.innerHTML = buildDayHTML(oneOffState.day, getPhase(currentWeek, goalKey, cfg.weeks), goalKey);
+  blockOpen.oneoff = 0;
+  renderOneOffDay();
   showOneOffStep('pulled');
-  if (typeof renderIcons === 'function') renderIcons();
-  const finishBtn = document.getElementById('oneoffFinishBtn');
-  if (finishBtn) finishBtn.style.display = 'block';
 }
 
 // Card markup is identical between the two grids — same classes, same scrim/caption
@@ -9852,18 +10698,43 @@ function pickOneOffGoal(goal) {
   renderOneOffFocusRow(); // the recovery window is goal-keyed, so badges must re-derive per pick
 }
 
+// BUG-310 — muscle names for screens that start from a bank tag (the recovery banner, the
+// muscle-week card). The one-off cards' short captions (ONEOFF_FACE) are separate. A finer
+// tag ('rectus_abdominis_lower', 'tricep_long_head') takes the name of its longest matching
+// parent, so no screen names a sub-region the coaching copy has no source for (BUG-308).
+// Guarded by scripts/recency-banner-names-smoke.mjs: every bank primary tag must resolve here.
+const MUSCLE_DISPLAY_NAMES = {
+  pec: 'Chest',
+  lat_dorsi: 'Lats', rhomboid: 'Upper Back', middle_trap: 'Upper Back', lower_trap: 'Upper Back',
+  upper_trap: 'Traps', erector_spinae: 'Lower Back', quadratus_lumborum: 'Lower Back',
+  anterior_delt: 'Front Delts', lateral_delt: 'Side Delts', posterior_delt: 'Rear Delts',
+  external_rotator: 'Rotator Cuff', supraspinatus: 'Rotator Cuff',
+  bicep_brachii: 'Biceps', brachialis: 'Biceps', brachioradialis: 'Forearms', tricep: 'Triceps',
+  rectus_abdominis: 'Abs', transverse_abdominis: 'Abs', core: 'Abs', oblique: 'Obliques',
+  quad: 'Quads', hamstring: 'Hamstrings', glute: 'Glutes', adductor: 'Adductors',
+  hip_flexor: 'Hip Flexors', calf: 'Calves', gastrocnemius: 'Calves', soleus: 'Calves',
+};
+function muscleDisplayName(tag) {
+  const key = Object.keys(MUSCLE_DISPLAY_NAMES).filter(k => tag === k || tag.startsWith(k + '_'))
+    .sort((a, b) => b.length - a.length)[0];
+  return key ? MUSCLE_DISPLAY_NAMES[key] : tag.replace(/_/g, ' ');
+}
+
 function renderRecencyBanner() {
   const el = document.getElementById('oneoffRecency');
   if (!el) return;
   if (_oneoffSets === null) { el.textContent = 'Reading your recent training…'; return; }
   const winHrs = (RECOVERY_PARAMS[oneOffGoalKey()] || RECOVERY_PARAMS.build_muscle).sameGroupHours;
-  const inWindow = Object.entries(recentMuscleLoad(_oneoffSets)).filter(([, h]) => h < winHrs);
+  const inWindow = [...new Set(Object.entries(recentMuscleLoad(_oneoffSets))
+    .filter(([, h]) => h < winHrs).map(([t]) => muscleDisplayName(t).toLowerCase()))];
   el.textContent = inWindow.length
-    ? `Still inside your ${winHrs}h recovery window: ${inWindow.map(([t]) => t.replace(/_/g, ' ')).join(', ')}. These get de-prioritized, not blocked.`
+    ? `Still inside your ${winHrs}h recovery window: ${inWindow.join(', ')}. These get de-prioritized, not blocked.`
     : `Nothing trained in the last ${winHrs}h — picking straight from the bank.`;
 }
 
 async function openOneOff() {
+  ensureWorkoutLoaded();
+  if (offerUnfinishedWorkout(true, 'oneoff')) return;
   openModal('oneoff');
   oneOffState.goal = null;
   oneOffState.focus = null;
@@ -9891,7 +10762,14 @@ async function openOneOff() {
   if (oneOffState.goal) renderRecencyBanner();
 }
 
+// Building another one-off drops the sets logged on this one, so ask first. True = go ahead.
+function dropLoggedOneOff() {
+  const n = Object.keys(sessionSetsMap).filter(isOneOffId).flatMap(id => sessionSetsMap[id] || []).length;
+  return !n || confirm(`You logged ${n} set${n === 1 ? '' : 's'} on this workout and haven't finished it. Build a new one and drop them?`);
+}
+
 function renderOneOff(focus) {
+  if (!dropLoggedOneOff()) return;
   document.querySelectorAll('#oneoffFocusRow .oneoff-card').forEach(b => {
     const on = b.dataset.oneoff === focus;
     b.classList.toggle('active', on);
@@ -9899,9 +10777,17 @@ function renderOneOff(focus) {
   });
   oneOffState.focus = focus;
   const goalKey = oneOffGoalKey();
+  const kit = oneOffKit();
+  const phase = getPhase(currentWeek, goalKey, cfg.weeks);
+  blockOpen.oneoff = 0; // a new day starts on its first block
   const day = getSingleDay(focus, {
     // BUG-59: tier + injuries are SAFETY invariants binding EVERY path.
-    tier: resolveEquipmentTier(),
+    tier: kit.tier,
+    gear: kit.gear,
+    placeLabel: kit.label,
+    // The time fit measures with the phase this day is SHOWN at, so the card's minutes match the pick.
+    maxMinutes: oneOffSpot.minutes,
+    phase,
     injuries: cfg.injuries,
     // Experience drives drop-set flagging and the advanced RPE cue. It deliberately
     // does NOT drive rest — see the rest-ownership ruling in programs.js; PHASES owns
@@ -9911,7 +10797,7 @@ function renderOneOff(focus) {
     // one-off never passed either, so it fell through to the male barbell default for
     // everyone. Same two values getProgram() has always received.
     sex: cfg.sex,
-    maxDb: resolveMaxDb(),
+    maxDb: kit.maxDb,
     recentExposure: recentMuscleLoad(_oneoffSets || []),
     // D20 (SCIENCE_DEFAULT, EPIC-028) — the ruled threshold. RECOVERY_PARAMS is the
     // single source of it; programs.js takes it as a parameter and never copies the
@@ -9940,6 +10826,7 @@ function renderOneOff(focus) {
     cardio: goalKey === 'fat_burn',
   });
   const host = document.getElementById('oneoffDay');
+  forgetWorkout('oneoff'); // the old day's ticks must not land on this one (asked above)
   if (!day) { oneOffState.day = null; host.innerHTML = `<span class="tx-11-muted" style="font-family:var(--font-body)">No focus by that name.</span>`; return; }
   oneOffState.day = day; // finishOneOff() hands this to reconcileWorking1RMs
   // buildDayHTML needs a phase — it drives the rep display through effectiveReps().
@@ -9949,11 +10836,15 @@ function renderOneOff(focus) {
   // inventing a phase here, or passing null, would put the reps outside D10's taxonomy
   // band for that goal. goalKey is threaded on so the starting weights come from the
   // same goal as the reps, instead of silently staying on the onboarding goal.
-  host.innerHTML = buildDayHTML(day, getPhase(currentWeek, goalKey, cfg.weeks), goalKey);
+  renderOneOffDay();
   showOneOffStep(3);
+}
+// Draws oneOffState.day, for a new, pulled or picked-up one-off alike.
+function renderOneOffDay() {
+  const goalKey = oneOffGoalKey(), host = document.getElementById('oneoffDay');
+  host.innerHTML = buildDayHTML(oneOffState.day, getPhase(currentWeek, goalKey, cfg.weeks), goalKey);
+  redrawLoggedSets(host, 'oneoff');
   if (typeof renderIcons === 'function') renderIcons();
-  const finishBtn = document.getElementById('oneoffFinishBtn');
-  if (finishBtn) finishBtn.style.display = 'block';
 }
 
 // EPIC-036 — the Finish/save path a one-off never had. Batches everything
@@ -9966,6 +10857,9 @@ function renderOneOff(focus) {
 // session_date) constraint outright, which is the literal reason this
 // button never existed until Kerwin authorized the migration (2026-09-12).
 async function finishOneOff() {
+  ensureWorkoutLoaded();
+  const sessionDay = workoutDate('oneoff'); // the day it was lifted, not the day it was saved
+  const [_y, _m, _d] = sessionDay.split('-').map(Number);
   const oneOffIds = Object.keys(sessionSetsMap).filter(id => id.startsWith('oneoff-'));
   const allSets = oneOffIds.flatMap(id => sessionSetsMap[id] || []);
   if (!allSets.length) { showToast('Log at least one set first'); return; }
@@ -9975,16 +10869,34 @@ async function finishOneOff() {
   const btn = document.getElementById('oneoffFinishBtn');
   if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
   try {
-    const { data: session, error: sessErr } = await sb.from('workout_sessions').insert({
+    const wsRow = {
       user_id: currentUser.id,
-      session_date: localDateStr(), // BUG-018/027: local day, not UTC
+      session_date: sessionDay, // BUG-018/027: local day, not UTC
       day_type: oneOffState.focus || 'oneoff',
       program_goal: oneOffGoalKey(),
       session_type: ONEOFF_SESSION_TYPE, // the whole point of migrations/0015's partial index
       completed: true,
       total_volume_lbs: Math.round(totalVolume),
-    }).select('id').single();
-    if (sessErr) throw sessErr;
+    };
+    // A save that failed halfway left its row behind. Trying again finishes that row, never a second one.
+    // The id is chosen here, before the first try, so a lost reply cannot hide the row either.
+    const again = oneOffState.rowId;
+    if (!again) { oneOffState.rowId = crypto.randomUUID(); saveWorkoutDraft(); }
+    let session = null;
+    if (again) {
+      const { data, error } = await sb.from('workout_sessions').update(wsRow).eq('id', again).eq('user_id', currentUser.id).select('id').maybeSingle();
+      if (error) throw error;
+      session = data;
+    }
+    if (!session) {
+      const { data, error: sessErr } = await sb.from('workout_sessions').insert({ id: oneOffState.rowId, ...wsRow }).select('id').single();
+      if (sessErr) throw sessErr;
+      session = data;
+    }
+    if (again) {
+      const { error } = await sb.from('sets').delete().eq('session_id', again).eq('user_id', currentUser.id);
+      if (error) throw error;
+    }
 
     const rows = allSets.map(s => ({
       session_id: session.id,
@@ -10041,8 +10953,8 @@ async function finishOneOff() {
     const hist = LS.get('tandem_history') || [];
     hist.unshift({
       id: Date.now(),
-      date: historyDisplayDate(),
-      session_date: localDateStr(),
+      date: historyDisplayDate(new Date(_y, _m - 1, _d)),
+      session_date: sessionDay,
       week: currentWeek,
       goal: oneOffGoalKey(),
       day: oneOffState.focus || ONEOFF_SESSION_TYPE,
@@ -10053,7 +10965,9 @@ async function finishOneOff() {
     if (hist.length > 100) hist.pop();
     LS.set('tandem_history', hist);
 
-    oneOffIds.forEach(id => delete sessionSetsMap[id]); // only this one-off's sets — the regular program's are untouched
+    oneOffState.rowId = null;
+    forgetWorkout('oneoff'); // only this one-off's sets — the regular program's are untouched
+    redrawLoggedSets(document.getElementById('oneoffDay'), 'oneoff');
     const pts = sessionPointsFor(prCount);
     showToast(`One-off saved — ${Math.round(totalVolume).toLocaleString()} lbs moved, +${pts} pts`, 'flame');
     // The scoreboard on screen is now stale by exactly this session's points and volume.
@@ -10666,6 +11580,8 @@ function nextProgramDayKey() {
 
 // Stored week, advanced to the calendar week when the calendar is ahead. Never rewinds.
 function currentWeekFromStorage() {
+  const open = openProgramWorkout();
+  if (open) return open.week; // an open workout keeps its own week
   const stored = LS.get('tandem_week') || 1;
   const derived = deriveProgramWeek();
   return derived == null ? stored : Math.max(stored, derived);
@@ -11426,19 +12342,12 @@ function renderMuscleWeek() {
   if (!rowsEl) return;
   renderMuscleHeatmap(document.getElementById('dashMuscleMap'));
   const { grouped, mev } = computeWeekMuscleGrouped();
-  // Presentation labels over MAJOR_MUSCLE_GROUP_TOKENS (programs.js) — display only.
-  const ROWS = [
-    ['Chest', ['pec', 'pec_major']],
-    ['Lats', ['lat_dorsi']],
-    ['Upper Back', ['rhomboid']],
-    ['Front Delts', ['anterior_delt']],
-    ['Side Delts', ['lateral_delt']],
-    ['Quads', ['quad']],
-    ['Hamstrings', ['hamstring']],
-    ['Glutes', ['glute_max']],
-  ];
+  // Rows over MAJOR_MUSCLE_GROUP_TOKENS (programs.js); each label comes from MUSCLE_DISPLAY_NAMES.
+  const ROWS = [['pec', 'pec_major'], ['lat_dorsi'], ['rhomboid'], ['anterior_delt'],
+    ['lateral_delt'], ['quad'], ['hamstring'], ['glute_max']];
   rowsEl.innerHTML = '';
-  ROWS.forEach(([label, keys]) => {
+  ROWS.forEach(keys => {
+    const label = muscleDisplayName(keys[0]);
     const v = keys.reduce((s, k) => s + (grouped[k] || 0), 0);
     const pct = Math.min(v / mev, 1);
     const row = document.createElement('div');
@@ -11822,6 +12731,16 @@ function openProfileModal() {
   // Highlight active days
   document.querySelectorAll('#profileDaysRow .profile-pill').forEach(b => {
     b.classList.toggle('active', parseInt(b.dataset.days) === profileState.days);
+  });
+  // BUG-201 (Kerwin, 2026-12-24): a library or custom program brings its own days and length, so
+  // the control is shown greyed out with the reason instead of doing nothing when tapped.
+  const fixed = AUTHORED_SOURCES.includes(cfg.programSource) ? getActiveProgram() : null;
+  const set = document.getElementById('profileSetByProgram');
+  set.hidden = !fixed;
+  if (fixed) set.textContent = `Set by this program: ${fixed.length} days a week for ${cfg.weeks} weeks.`;
+  document.querySelectorAll('#profileDaysRow .profile-pill').forEach(b => {
+    b.disabled = !!fixed;
+    if (fixed) b.classList.toggle('active', parseInt(b.dataset.days) === fixed.length);
   });
   // Week input
   const weekInput = document.getElementById('profileWeekInput');
