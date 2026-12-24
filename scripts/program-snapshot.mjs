@@ -53,9 +53,12 @@
 // both entry points and the EXTRAs, not getProgram() alone.
 // scripts/snapshot-copy-channel-smoke.mjs holds both halves.
 // NOT covered by either hash: any day-array field missing from the lists below.
-// Two are known: the cardio block's `duration` (emitted by getProgram() in every
-// combo, so a changed cardio length is NOT detected there), and `cardioDesc` (0
-// occurrences in the combos swept today). On an EXTRA object both are structural.
+// BUG-312 (2026-12-24) enumerated every key on the swept day, block and exercise
+// objects and added the five exercise fields and the block `superset` flag that
+// were missing; none emitted today is left out on purpose. `cardioDesc` is not
+// emitted by any swept combo and is not listed. A field the generator starts
+// emitting later is unwatched until it is added here. On an EXTRA object every
+// field is structural.
 //
 // USAGE
 //   node scripts/program-snapshot.mjs            check against the baseline
@@ -102,7 +105,10 @@ const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 // objects are the reverse, see serializeExtraObject.) Field order is fixed, so the string is
 // stable across V8 property-order quirks.
 const EX_FIELDS = ['id', 'name', 'badge', 'sets', 'w', 'r', 'compound', 'isCore',
-                   'cardioOnly', 'unit', 'equipment'];
+                   'cardioOnly', 'unit', 'equipment',
+                   // BUG-312: emitted decisions these lists used to miss, so a changed
+                   // cardio length or rest shipped with this gate green.
+                   'duration', 'rest', 'authoredRest', 'supersetGroup', 'tier'];
 const COPY_FIELDS = ['why', 'cues'];
 
 const val = (v) => Array.isArray(v) ? v.join('|') : String(v);
@@ -112,7 +118,7 @@ function serializeDays(days) {
   for (const day of days) {
     struct.push(`DAY ${day.key} :: ${day.label} :: ${day.color} :: ${day.rationale}`);
     for (const b of (day.blocks || [])) {
-      struct.push(`  BLOCK ${b.label}${b.cardio ? ' [cardio]' : ''}`);
+      struct.push(`  BLOCK ${b.label}${b.cardio ? ' [cardio]' : ''}${b.superset ? ' [superset]' : ''}`);
       for (const ex of (b.exs || [])) {
         struct.push('    ' + EX_FIELDS.map(f => `${f}=${val(ex[f])}`).join(' '));
         copy.push(COPY_FIELDS.map(f => `${f}=${val(ex[f])}`).join(' '));
