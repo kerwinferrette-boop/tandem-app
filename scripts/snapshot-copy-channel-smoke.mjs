@@ -166,6 +166,23 @@ try {
     check(id, carries[f].size > 0 && m.length === carries[f].size && m.every(c => carries[f].has(c)),
       `${f}: getProgram structural hash moved on ${m.length} (want the ${carries[f].size} combos that emit it)`);
   }
+  // A field nobody listed must stop the gate, not slip past it.
+  for (const [id, lvl, target] of [['U1', 'exercise', 'day.blocks[0].exs[0]'], ['U2', 'block', 'day.blocks[0]'], ['U3', 'day', 'day']]) {
+    const dir = join(work, `unknown_${lvl}`);
+    mkdirSync(join(dir, 'scripts', 'snapshots'), { recursive: true });
+    cpSync(join(scripts, 'program-snapshot.mjs'), join(dir, 'scripts', 'program-snapshot.mjs'));
+    cpSync(join(scripts, 'lib'), join(dir, 'scripts', 'lib'), { recursive: true });
+    writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
+    writeFileSync(join(dir, 'programs.js'), code + `
+getProgram = (function (orig) { return function () {
+  const out = orig.apply(this, arguments);
+  for (const day of out) ${target}.probeField = 1;
+  return out;
+}; })(getProgram);`);
+    const r = await run(dir, ['--update']);
+    check(id, r.status !== 0 && r.out.includes(`unwatched ${lvl} field "probeField"`),
+      `a new ${lvl} field nobody listed fails the gate (exit ${r.status})`);
+  }
 } catch (e) {
   check('RUN', false, e.message);
 } finally {

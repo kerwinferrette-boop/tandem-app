@@ -99,6 +99,13 @@ try {
   r = run(s3, tip, noDeepen);
   check('U3', r.code === 0 && /is on origin\/main/.test(r.out),
     'clone that cannot deepen: a sha it can see is still confirmed', r.out);
+
+  // A single-branch clone of ANOTHER branch has no origin/main ref, and a bare
+  // `fetch origin main` only writes FETCH_HEAD (found by the pre-ship review).
+  const other = clone('other', '--depth', '1', '--branch', 'side');
+  r = run(other, old);
+  check('B1', r.code === 0 && /is on origin\/main/.test(r.out),
+    'single-branch shallow clone of another branch: a sha on main still passes', r.out);
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
