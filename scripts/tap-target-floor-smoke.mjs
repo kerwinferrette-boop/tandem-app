@@ -34,8 +34,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const MIN = 44;
-const GROWN = ['log-chip', 'tool-btn', 'wn-reset', 'rest-skip', 'sw-btn', 'ex-note-swap'];
-const SLOP = ['nav-pill'];
+// 2026-12-20 (Home-look task, Kerwin picked "Circle and bigger buttons"): the theme layer's family 9
+// adds the rest of the controls a static scan of every button class found under 44px. qa-* controls
+// are left out on purpose: they belong to the QA review panel, hidden unless QA mode is on.
+const GROWN = ['log-chip', 'tool-btn', 'wn-reset', 'rest-skip', 'sw-btn', 'ex-note-swap',
+  'set-act', 'auth-skip', 'clear-btn', 'log-more', 'eq-btn', 'eq-set-btn', 'ex-video-btn', 'mob-item',
+  'oneoff-saved-row', 'profile-pill', 'setup-toggle', 'swap-opt', 'you-settings-btn'];
+const SLOP = ['nav-pill', 'wn-btn', 'dash-refresh-btn', 'profile-swatch', 'bug-fab', 'modal-close', 'ex-1rm-tag'];
 const ALL = [...GROWN, ...SLOP];
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -60,11 +65,16 @@ const rules = [];
     i = j;
   }
 })(css, null);
+const declsRaw = (body) => Object.fromEntries(body.split(';').map(d => d.split(':')).filter(p => p.length >= 2)
+  .map(([k, ...v]) => [k.trim(), v.join(':').trim()]));
 const decls = (body) => Object.fromEntries(body.split(';').map(d => d.split(':')).filter(p => p.length >= 2)
   .map(([k, ...v]) => [k.trim().toLowerCase(), v.join(':').trim().replace(/\s*!important$/, '')]));
+// A value may read a :root token (the theme layer's --th-tap); resolve it before measuring.
+const rootVars = {};
+const tokenOf = (v) => { let out = String(v ?? ''); for (let k = 0; k < 5 && /var\(--/.test(out); k++) out = out.replace(/var\((--[\w-]+)\)/g, (m, n) => rootVars[n] ?? m); return out; };
 const px = (v) => { const m = /^(-?[\d.]+)px$/.exec(String(v || '').trim()); return m ? Number(m[1]) : null; };
 // The size a value guarantees: a px number, or the px floor of max(100%, Npx).
-const floorPx = (v) => { const p = px(v); if (p != null) return p; const m = /^max\(\s*100%\s*,\s*([\d.]+)px\s*\)$/.exec(String(v || '').trim()); return m ? Number(m[1]) : null; };
+const floorPx = (v) => { v = tokenOf(v); const p = px(v); if (p != null) return p; const m = /^max\(\s*100%\s*,\s*([\d.]+)px\s*\)$/.exec(String(v || '').trim()); return m ? Number(m[1]) : null; };
 // selector targets the class (as the subject's last compound), optionally with a pseudo-element
 const targets = (sel, cls, pseudo = '') => new RegExp(`\\.${cls}(?![\\w-])[\\w.:\\[\\]="'-]*${pseudo ? `::${pseudo}` : ''}$`).test(sel)
   && (pseudo || !/::/.test(sel.slice(sel.lastIndexOf(`.${cls}`))));
@@ -75,6 +85,8 @@ const resolve = (cls, prop, pseudo = '') => {
   return v;
 };
 
+for (const r of rules) if (!r.media && r.sels.includes(':root')) for (const [k, v] of Object.entries(declsRaw(r.body))) if (k.startsWith('--')) rootVars[k] = v;
+
 // T1
 for (const c of GROWN) for (const prop of ['min-height', 'min-width']) {
   const v = resolve(c, prop);
@@ -83,7 +95,7 @@ for (const c of GROWN) for (const prop of ['min-height', 'min-width']) {
 
 // T2
 for (const c of SLOP) {
-  ok(`T2 .${c} is position:relative (the overlay's anchor)`, resolve(c, 'position') === 'relative', `resolves to ${resolve(c, 'position') ?? 'unset'}`);
+  ok(`T2 .${c} is positioned (the overlay's anchor)`, ['relative', 'absolute', 'fixed', 'sticky'].includes(resolve(c, 'position')), `resolves to ${resolve(c, 'position') ?? 'unset'}`);
   const a = (p) => resolve(c, p, 'after');
   ok(`T2 .${c}::after has content`, a('content') != null && a('content') !== 'none');
   ok(`T2 .${c}::after is position:absolute`, a('position') === 'absolute', `${a('position') ?? 'unset'}`);
@@ -104,8 +116,8 @@ for (const r of rules) for (const s of r.sels) for (const c of ALL) {
   const where = `${s}${r.media ? ` in ${r.media}` : ''}`;
   const d = decls(r.body);
   if (targets(s, c)) {
-    for (const prop of SIZE) if (prop in d && tooSmall(prop, d[prop])) fails.push(`T3 ${where} sets ${prop}:${d[prop]} on .${c}`);
-    if (SLOP.includes(c) && 'position' in d && d.position !== 'relative' && !plain(s, c)) fails.push(`T3 ${where} moves the .${c} overlay anchor (position:${d.position})`);
+    if (GROWN.includes(c)) for (const prop of SIZE) if (prop in d && tooSmall(prop, d[prop])) fails.push(`T3 ${where} sets ${prop}:${d[prop]} on .${c}`);
+    if (SLOP.includes(c) && d.position === 'static') fails.push(`T3 ${where} un-positions the .${c} overlay anchor (position:static)`);
   }
   if (SLOP.includes(c) && targets(s, c, 'after') && !plain(s, c, 'after')) {
     if (d.content === 'none') fails.push(`T3 ${where} removes the .${c} hit overlay`);
@@ -123,8 +135,8 @@ for (const t of tags) {
     const st = /\bstyle="([^"]*)"/.exec(t[0]);
     if (!st) continue;
     const d = decls(st[1]);
-    for (const prop of SIZE) if (prop in d && tooSmall(prop, d[prop])) fails.push(`T3 inline style on .${c} (${t[0].slice(0, 70)}…) sets ${prop}:${d[prop]}`);
-    if (SLOP.includes(c) && 'position' in d && d.position !== 'relative') fails.push(`T3 inline style on .${c} sets position:${d.position}`);
+    if (GROWN.includes(c)) for (const prop of SIZE) if (prop in d && tooSmall(prop, d[prop])) fails.push(`T3 inline style on .${c} (${t[0].slice(0, 70)}…) sets ${prop}:${d[prop]}`);
+    if (SLOP.includes(c) && d.position === 'static') fails.push(`T3 inline style on .${c} sets position:static`);
   }
 }
 

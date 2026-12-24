@@ -486,7 +486,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .set-btn.pr-set{background:var(--amber-dim);border-color:rgba(255,176,32,.4);color:var(--amber);}
 .set-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px;}
 .set-act svg{display:none;}
-.set-act{flex:0 0 auto;padding:9px 14px;min-height:38px;display:inline-flex;align-items:center;background:var(--s2);border:1px solid var(--border2);border-radius:var(--th-pill-radius);
+.set-act{flex:0 0 auto;padding:9px 14px;display:inline-flex;align-items:center;background:var(--s2);border:1px solid var(--border2);border-radius:var(--th-pill-radius);
   color:var(--muted2);font-family:var(--font-body);font-size:13px;font-weight:600;
   cursor:pointer;transition:all .15s;text-align:center;}
 .set-act:hover{border-color:var(--accent);color:var(--accent);}
@@ -765,12 +765,6 @@ body.tabbed .tab-bar{display:grid;}
 .tab-btn:active{transform:scale(.94);}
 .tab-btn.active{color:#fff;}
 .tab-btn.active .tab-ico{color:var(--accent2);filter:drop-shadow(0 0 8px var(--accent-glow));}
-.tab-btn.tab-start{position:relative;top:-18px;width:68px;height:68px;margin:0 auto;padding:0;gap:2px;justify-content:center;
-  border-radius:50%;background:radial-gradient(circle at 30% 25%,var(--accent2),var(--accent) 55%,var(--accent-deep));
-  color:#04130b;font-size:10px;font-weight:900;
-  box-shadow:0 8px 24px var(--accent-glow),0 0 0 6px var(--bg);}
-.tab-btn.tab-start .tab-ico{font-size:26px;}
-.tab-btn.tab-start:active{transform:scale(.94);}
 body.tabbed .view.active{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));}
 body.tabbed .bug-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));}
 /* ── EPIC-58: Log tab — one card per lift, bar-chart detail (Today's-Workout style) ── */
@@ -949,7 +943,11 @@ body.tabbed .bug-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));}
   color:var(--muted2);font-family:var(--font-body);font-size:13px;font-weight:600;letter-spacing:-.005em;
   cursor:pointer;transition:color .15s,background .15s,transform .13s;text-align:center;white-space:nowrap;}
 .bnav-btn:hover{color:var(--text);}
-.bnav-btn.primary{flex:1.5 1 0;background:var(--accent);color:#04130b;font-weight:700;box-shadow:0 4px 14px var(--accent-glow);}
+/* Finish sits in the middle as the raised circle (theme family 8). Three actions sit left of it
+   and two right, so the right pair takes 1.5 shares each: 3 = 2 x 1.5 keeps the circle centred. */
+.bnav-btn.bnav-right{flex:1.5 1 0;}
+/* The circle rises above the bar, so the workout page leaves room for it under the last card. */
+body:has(#view-tracker.active) .page{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px));}
 .bnav-btn:active{transform:scale(.97);}
 
 @media(max-width:420px){
@@ -998,7 +996,7 @@ body.tabbed .bug-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));}
 .profile-pill.active{background:var(--accent);border-color:transparent;color:#04130b;font-weight:700;box-shadow:0 4px 14px var(--accent-glow);}
 .profile-swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;}
 .profile-swatch.active{border-color:#fff;transform:scale(1.15);}
-.profile-swatch-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.profile-swatch-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
 .profile-input-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
 .profile-input-row.three{grid-template-columns:1fr 1fr 1fr;}
 .profile-input-group{display:flex;flex-direction:column;gap:5px;}
@@ -1247,6 +1245,12 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
   --th-pill-radius:99px;
   /* primary action */
   --th-primary-bg:var(--accent);--th-primary-fg:#04130b;--th-primary-shadow:0 4px 14px var(--accent-glow);
+  /* raised centre action (START on the tab bar, Finish on the workout bar) */
+  --th-centre-size:68px;--th-centre-lift:-18px;
+  --th-centre-bg:radial-gradient(circle at 30% 25%,var(--accent2),var(--accent) 55%,var(--accent-deep));
+  --th-centre-shadow:0 8px 24px var(--accent-glow),0 0 0 6px var(--bg);
+  /* tap floor: every control is at least this tall and wide to the finger (Apple HIG 44pt) */
+  --th-tap:44px;
 }
 /* 1 — surface cards */
 .review-item,.day-header,.ex-card,.setup-card,.inline-1rm,.summary-stat,.sum-map,.pct-card,
@@ -1271,7 +1275,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 .you-settings-btn,.ob-back-btn,.auth-skip,.dash-streak-chip,.rest-skip{
   border-radius:var(--th-pill-radius);font-family:var(--font-body);}
 /* 6 — primary actions */
-.ob-next-btn:not(:disabled),.ob-build-btn,.auth-send-btn,.profile-save-btn,.session-timer-start,.sum-cta,.bnav-btn.primary{
+.ob-next-btn:not(:disabled),.ob-build-btn,.auth-send-btn,.profile-save-btn,.session-timer-start,.sum-cta{
   background:var(--th-primary-bg);color:var(--th-primary-fg);border-radius:var(--th-pill-radius);
   box-shadow:var(--th-primary-shadow);border-color:transparent;}
 /* 7 — text & colour roles. These were inline style="" attributes in the markup and JS
@@ -1331,6 +1335,24 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
 :is(#th-inline-rank,.tx-26-lh1){font-size:26px;line-height:1;}
 :is(#th-inline-rank,.tx-28-w600){font-size:28px;font-weight:600;}
 :is(#th-inline-rank,.tx-30-gradient){font-size:30px;background:linear-gradient(135deg,#fff 0%,var(--accent2) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+/* 8 — the raised centre action. START (tab bar) and Finish (workout bar) are the same circle. */
+.tab-btn.tab-start,.bnav-btn.primary{
+  position:relative;top:var(--th-centre-lift);flex:0 0 var(--th-centre-size);
+  width:var(--th-centre-size);height:var(--th-centre-size);margin:0 auto;padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:0;border-radius:50%;background:var(--th-centre-bg);color:var(--th-primary-fg);
+  font-family:var(--font-display);font-size:10px;font-weight:900;box-shadow:var(--th-centre-shadow);}
+:is(.tab-btn.tab-start,.bnav-btn.primary) .tab-ico{display:inline-flex;font-size:26px;line-height:1;}
+:is(.tab-btn.tab-start,.bnav-btn.primary):active{transform:scale(.94);}
+/* 9 — tap floor. GROWN: the control itself is at least --th-tap in both directions.
+   SLOP: small round or inline controls keep their painted size and take taps on a centred,
+   transparent ::after of at least --th-tap. scripts/tap-target-floor-smoke.mjs holds both lists. */
+.set-act,.auth-skip,.clear-btn,.log-more,.eq-btn,.eq-set-btn,.ex-video-btn,.mob-item,.oneoff-saved-row,
+.profile-pill,.setup-toggle,.swap-opt,.you-settings-btn{min-height:var(--th-tap);min-width:var(--th-tap);}
+.swap-opt{display:flex;align-items:center;}
+.wn-btn,.dash-refresh-btn,.profile-swatch,.ex-1rm-tag{position:relative;}
+.wn-btn::after,.dash-refresh-btn::after,.profile-swatch::after,.bug-fab::after,.modal-close::after,.ex-1rm-tag::after{
+  content:'';position:absolute;left:50%;top:50%;width:max(100%,var(--th-tap));height:max(100%,var(--th-tap));transform:translate(-50%,-50%);}
 </style>
 </head>
 <body>
@@ -2862,9 +2884,9 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
   <button class="bnav-btn" onclick="showView('dashboard')">Home</button>
   <button class="bnav-btn" onclick="openModal('plates')">Plates</button>
   <button class="bnav-btn" onclick="openModal('calc')">1RM</button>
-  <button class="bnav-btn" onclick="openModal('history')">Log</button>
-  <button class="bnav-btn" onclick="skipWorkout()">Skip</button>
-  <button class="bnav-btn primary" onclick="finishSession()">Finish</button>
+  <button class="bnav-btn primary" onclick="finishSession()" aria-label="Finish workout"><span class="tab-ico">✓</span>Finish</button>
+  <button class="bnav-btn bnav-right" onclick="openModal('history')">Log</button>
+  <button class="bnav-btn bnav-right" onclick="skipWorkout()">Skip</button>
 </div>
 
 <!-- Wave 1 — tab bar B (top-level views only; see .tab-bar CSS). START opens the
@@ -10214,7 +10236,7 @@ function addJournalRow(prefill) {
     `<input type="number" class="j-reps tx-13-text-bg-s1" min="1" max="100" step="1" placeholder="reps" value="${prefill?.reps ?? ''}" style="${cell}font-family:var(--font-mono);">` +
     `<input type="number" class="j-weight tx-13-text-bg-s1" min="0" step="0.5" placeholder="lbs" value="${prefill?.weight ?? ''}" style="${cell}font-family:var(--font-mono);">` +
     `<select class="j-rpe tx-13-text-bg-s1" aria-label="Rate of perceived exertion" style="${cell}font-family:var(--font-mono);text-align:center;text-align-last:center;cursor:pointer;"><option value="" title="Not rated">RPE</option>${rpeOpts}</select>` +
-    `<button class="modal-close tx-14" style="position:static;width:28px;height:28px;" title="Remove" onclick="this.closest('.journal-row').remove()">✕</button>`;
+    `<button class="modal-close tx-14" style="position:relative;top:auto;right:auto;width:28px;height:28px;" title="Remove" onclick="this.closest('.journal-row').remove()">✕</button>`;
   host.appendChild(row);
 }
 

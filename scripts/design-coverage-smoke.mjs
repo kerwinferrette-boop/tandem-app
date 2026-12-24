@@ -204,6 +204,39 @@ for (const file of ['tandem.html', 'programs.js']) {
   caps.slice(0, 15).forEach(h => console.log(`     ${file}:${h.n}  [${h.runs.join(' | ')}]  ${h.text}`));
 }
 
+// ---------------------------------------------------------------------------
+// [E] the raised centre action (added 2026-12-20, Home-look task). Kerwin, 2026-11-15:
+// the workout bar's Finish is "Circle in the middle", like START on the tab bar; he
+// re-chose it 2026-12-20 ("Circle and bigger buttons"). One rule paints both circles
+// (theme family 8), so a change to START reaches Finish and they cannot drift apart.
+// Env DESIGN_HTML points at a copy for mutation tests.
+// ---------------------------------------------------------------------------
+{
+  const html = readFileSync(process.env.DESIGN_HTML || path.join(root, 'tandem.html'), 'utf8');
+  const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sels: m[1].split(',').map(x => x.replace(/\s+/g, ' ').trim()), body: m[2] }));
+  const CIRCLE = ['.tab-btn.tab-start', '.bnav-btn.primary'];
+  const shared = rules.filter(r => CIRCLE.every(c => r.sels.includes(c)));
+  const painted = shared.find(r => /border-radius:\s*50%/.test(r.body) && /width:\s*var\(--th-centre-size\)/.test(r.body)
+    && /height:\s*var\(--th-centre-size\)/.test(r.body) && /background:\s*var\(--th-centre-bg\)/.test(r.body));
+  check('[E1] START and Finish are painted by ONE shared circle rule (radius 50%, --th-centre-size, --th-centre-bg)', !!painted);
+  const LOOK = /(^|;)\s*(background|border-radius|width|height|box-shadow)\s*:/;
+  const strays = rules.filter(r => r !== painted && r.sels.some(x => CIRCLE.includes(x)) && LOOK.test(r.body));
+  check(`[E2] no other rule repaints either circle (found ${strays.length})`, strays.length === 0);
+  strays.forEach(r => console.log(`     ${r.sels.join(',')}`));
+  const nav = /<div class="bottom-nav" id="bottomNav">([\s\S]*?)<\/div>/.exec(html);
+  const btns = nav ? [...nav[1].matchAll(/<button class="([^"]*)" onclick="([^"]*)"/g)].map(m => ({ cls: m[1].split(/\s+/), on: m[2] })) : [];
+  const ACTIONS = ["showView('dashboard')", "openModal('plates')", "openModal('calc')", 'finishSession()', "openModal('history')", 'skipWorkout()'];
+  check(`[E3] the workout bar keeps all six actions (${btns.length} buttons)`, btns.length === 6 && ACTIONS.every(a => btns.some(b => b.on === a)));
+  const mid = btns.findIndex(b => b.cls.includes('primary'));
+  const right = btns.slice(mid + 1);
+  const rightFlex = rules.find(r => r.sels.includes('.bnav-btn.bnav-right'));
+  const share = rightFlex && /flex:\s*([\d.]+)/.exec(rightFlex.body);
+  check(`[E4] Finish is centred: ${mid} actions left at 1 share each = ${right.length} right at ${share ? share[1] : '?'} shares each`,
+    btns[mid]?.on === 'finishSession()' && right.length > 0 && right.every(b => b.cls.includes('bnav-right'))
+    && btns.slice(0, mid).every(b => !b.cls.includes('bnav-right')) && share && Math.abs(mid * 1 - right.length * Number(share[1])) < 1e-9);
+}
+
 if (failures > 0) {
   console.error(`\n${failures} check(s) FAILED — old design language present. Restyle at the token/class level, or add an allowlist entry IN THIS SCRIPT with a one-line reason (and update the pinned mono total deliberately), never silently.`);
   process.exit(1);
