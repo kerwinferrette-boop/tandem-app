@@ -77,10 +77,12 @@ if (shas.length === 0) usageError('sha list is empty.');
 
 console.log('\n═══ CLAIMS-ON-ORIGIN — does origin/main actually contain this fix? ═══\n');
 
+const MAIN = '+refs/heads/main:refs/remotes/origin/main'; // a bare `main` may only write FETCH_HEAD
+
 // Fresh fetch, not a trust of whatever origin/main happened to be at session start —
 // same SC-01 discipline preflight.mjs already applies.
 try {
-  git('fetch', 'origin', 'main');
+  git('fetch', 'origin', MAIN);
 } catch (e) {
   console.error(`  Could not fetch origin/main: ${e.message}`);
   process.exit(1);
@@ -94,7 +96,7 @@ let stillShallow = isShallow();
 if (stillShallow) {
   const t0 = Date.now();
   try {
-    git('fetch', '--unshallow', 'origin', 'main');
+    git('fetch', '--unshallow', 'origin', MAIN);
   } catch (e) {
     console.log(`  Could not deepen the shallow clone: ${String(e.stderr || e.message).trim().split('\n')[0]}`);
   }

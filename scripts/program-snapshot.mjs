@@ -56,9 +56,9 @@
 // BUG-312 (2026-12-24) enumerated every key on the swept day, block and exercise
 // objects and added the five exercise fields and the block `superset` flag that
 // were missing; none emitted today is left out on purpose. `cardioDesc` is not
-// emitted by any swept combo and is not listed. A field the generator starts
-// emitting later is unwatched until it is added here. On an EXTRA object every
-// field is structural.
+// emitted by any swept combo and is not listed. A day, block or exercise field
+// that is not listed now fails the run by name. On an EXTRA object every field
+// is structural.
 //
 // USAGE
 //   node scripts/program-snapshot.mjs            check against the baseline
@@ -111,15 +111,27 @@ const EX_FIELDS = ['id', 'name', 'badge', 'sets', 'w', 'r', 'compound', 'isCore'
                    'duration', 'rest', 'authoredRest', 'supersetGroup', 'tier'];
 const COPY_FIELDS = ['why', 'cues'];
 
+const DAY_KEYS   = ['key', 'label', 'color', 'rationale', 'blocks'];
+const BLOCK_KEYS = ['label', 'cardio', 'superset', 'exs'];
+// A field nobody listed would be unwatched, so it stops the run (BUG-312).
+function assertWatched(obj, known, level) {
+  for (const k of Object.keys(obj)) {
+    if (!known.includes(k)) throw new Error(`unwatched ${level} field "${k}": add it to program-snapshot.mjs's lists`);
+  }
+}
+
 const val = (v) => Array.isArray(v) ? v.join('|') : String(v);
 
 function serializeDays(days) {
   const struct = [], copy = [];
   for (const day of days) {
+    assertWatched(day, DAY_KEYS, 'day');
     struct.push(`DAY ${day.key} :: ${day.label} :: ${day.color} :: ${day.rationale}`);
     for (const b of (day.blocks || [])) {
+      assertWatched(b, BLOCK_KEYS, 'block');
       struct.push(`  BLOCK ${b.label}${b.cardio ? ' [cardio]' : ''}${b.superset ? ' [superset]' : ''}`);
       for (const ex of (b.exs || [])) {
+        assertWatched(ex, [...EX_FIELDS, ...COPY_FIELDS], 'exercise');
         struct.push('    ' + EX_FIELDS.map(f => `${f}=${val(ex[f])}`).join(' '));
         copy.push(COPY_FIELDS.map(f => `${f}=${val(ex[f])}`).join(' '));
       }
@@ -172,8 +184,8 @@ for (const { combo, args } of combos()) {
   try { bd = buildDynamicProgram(...args); } catch (e) { errors.push(`${combo}: buildDynamicProgram threw ${e}`); continue; }
   if (!Array.isArray(gp)) { errors.push(`${combo}: getProgram returned non-array`); continue; }
 
-  const g = serializeDays(gp);
-  const b = serializeEngine(bd);
+  let g, b;
+  try { g = serializeDays(gp); b = serializeEngine(bd); } catch (e) { errors.push(`${combo}: ${e.message}`); continue; }
   current[combo] = {
     getProgram:          sha(g.struct),
     buildDynamicProgram: sha(b.struct),
@@ -184,7 +196,8 @@ for (const { combo, args } of combos()) {
 
 if (errors.length) {
   console.log('PROGRAM SNAPSHOT — generator errors, cannot snapshot:\n');
-  for (const e of errors) console.log(`  ✗ ${e}`);
+  for (const e of errors.slice(0, 10)) console.log(`  ✗ ${e}`);
+  if (errors.length > 10) console.log(`  … ${errors.length - 10} more`);
   process.exit(1);
 }
 

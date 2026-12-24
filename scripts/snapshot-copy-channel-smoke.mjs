@@ -29,8 +29,10 @@
 //          sweep each, moves the getProgram structural hash on exactly the combos
 //          that emit it
 //
-// DOES NOT COVER: a day-array field the generator starts emitting after 2026-12-24
-// and nobody lists, an array-valued side output (none exists today), or whether any program is correct — see program-snapshot.mjs.
+//   U1-U3  a new, unlisted day, block or exercise field fails the run by name
+//
+// DOES NOT COVER: a new field that only appears on combos outside the sweep, an
+// array-valued side output (none exists today), or whether any program is correct — see program-snapshot.mjs.
 // Run: node scripts/snapshot-copy-channel-smoke.mjs
 // ═══════════════════════════════════════════════════════
 import vm from 'node:vm';
