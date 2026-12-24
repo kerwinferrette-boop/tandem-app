@@ -80,7 +80,7 @@ const ALLOWED_RUNTIME = [
   { marker: 'bar.style.background = ', count: 2, reason: 'muscle-recovery bars: colour-mix by recovery percentage; full bar accent' },
   { marker: 'ring.style.borderColor = color', count: 1, reason: 'onboarding colour-ring preview follows the theme colour the user just picked' },
   { marker: "ring.style.borderColor = '#1B5E38'", count: 1, reason: 'reset puts the preview ring back on the default theme colour, the same #1B5E38 the default swatch carries (a data value, not a look decision)' },
-  { marker: 'dotEl.style.borderColor = i === ', count: 1, reason: 'Home week-dot row: today outline set per dot at render, paired with its borderWidth; a .today class would do it, left as is to keep this pass free of JS rewrites' },
+  { marker: 'dotEl.style.borderColor = key === todayKey', count: 1, reason: 'Home week-dot row: today outline set per dot at render, paired with its borderWidth; a .today class would do it, left as is to keep this pass free of JS rewrites. 0030: the dots follow the home duel\'s 7-day block, so today is matched by date, not by Monday index' },
 ];
 const RUNTIME_TOTAL = 20; // SC-33: the total, so a new assignment cannot hide behind an existing marker
 

@@ -1127,6 +1127,34 @@ body.tabbed .bug-fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));}
 .duel-nudge{display:block;width:100%;margin-top:16px;padding:14px;border:none;border-radius:18px;background:var(--accent);color:#04130b;font-family:var(--font-display);font-weight:800;text-align:center;font-size:15px;box-shadow:0 6px 20px var(--accent-glow);cursor:pointer;}
 .duel-nudge:active{transform:scale(.98);}
 .duel-empty{padding:26px 4px;text-align:center;color:var(--muted2);font-size:14px;line-height:1.6;}
+/* ── Multiple duels (Kerwin 2026-11-15 .. 2026-12-20, migrations/0030) ──
+   Home: the closest race is the big highlighted card; the next two sit under it as rows;
+   "See all" opens the duel list. Long duels show weeks won AND total points. */
+.dash-competition.is-closest{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2) inset,0 8px 28px var(--accent-glow);}
+.dash-duel-more{display:flex;flex-direction:column;gap:8px;margin:-4px 0 12px;}
+.duel-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:14px;text-align:left;cursor:pointer;}
+.duel-row:active{transform:scale(.99);}
+.duel-row b{font-family:var(--font-display);font-weight:800;font-size:16px;white-space:nowrap;}
+.duel-row em{display:block;font-style:normal;font-size:11px;color:var(--muted2);margin-top:2px;}
+.duel-row .win{color:var(--accent2);}
+.duel-seeall{display:block;width:100%;padding:8px 0;background:none;border:none;color:var(--accent2);font-family:var(--font-body);font-size:13px;font-weight:700;text-align:right;cursor:pointer;}
+.duel-weekswon{font-family:var(--font-body);font-size:13px;color:var(--muted2);text-align:center;margin:4px 0 0;}
+.duel-weekswon b{color:var(--text);}
+.duel-week{display:grid;grid-template-columns:1fr 64px 64px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--text);}
+.duel-week span{text-align:right;font-family:var(--font-display);font-weight:700;}
+.duel-week em{display:block;font-style:normal;font-size:11px;color:var(--muted2);margin-top:2px;}
+.duel-week .win{color:var(--accent2);}
+.duel-week:last-child{border-bottom:none;}
+.duel-actions{display:flex;gap:8px;margin-top:10px;}
+.duel-actions .btn-secondary{margin-top:0;}
+.duel-remove{display:block;width:100%;margin-top:12px;padding:12px;background:none;border:1px solid var(--border2);border-radius:999px;color:var(--muted2);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;}
+.duel-remove.armed{border-color:var(--red,#e5484d);color:var(--red,#e5484d);}
+.duel-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;}
+.duel-chip{padding:10px 14px;border-radius:999px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:13px;font-weight:700;cursor:pointer;}
+.duel-chip.on{border-color:var(--accent2);color:var(--accent2);}
+.duel-field{display:block;width:100%;margin:6px 0 4px;padding:11px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-family:var(--font-body);font-size:15px;}
+.duel-link{word-break:break-all;padding:12px;border-radius:12px;background:var(--s2);border:1px solid var(--border2);color:var(--muted2);font-family:var(--font-body);font-size:12px;margin:10px 0 0;}
+.duel-msg{font-size:13px;color:var(--muted2);margin-top:8px;line-height:1.5;}
 
 /* ── You tab (Wave 4, ruling 5 — nutrition · heatmap · profile/settings) ────── */
 .you-wrap{padding:22px 16px 32px;max-width:620px;margin:0 auto;}
@@ -2028,9 +2056,12 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
          this file's idiom (every other handler here is an on* attribute) and calling
          the SAME goTab('duel') the click uses, rather than duplicating navigation.
          preventDefault stops Space from also scrolling the page. -->
-    <div class="dash-panel dash-competition" onclick="goTab('duel')" role="button" tabindex="0"
-         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goTab('duel');}">
-      <div class="dash-label"><span>This week</span><span>tap for details ›</span></div>
+    <!-- Multiple duels (0030): this card is the CLOSEST race, large and highlighted; the next
+         two sit in #dashDuelMore under it, then "See all" (Kerwin 2026-12-14). With no duel the
+         card opens the duel list, where a new duel starts. -->
+    <div class="dash-panel dash-competition" id="dashDuelCard" onclick="openHomeDuel()" role="button" tabindex="0"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHomeDuel();}">
+      <div class="dash-label"><span id="dashDuelLabel">Your duels</span><span>tap for details ›</span></div>
       <div class="dash-duel">
         <div><div class="dash-who" id="dashCompMyName">You</div><div class="dash-comp-pts" id="dashCompMyPts">—</div></div>
         <div class="dash-comp-vs">VS</div>
@@ -2050,6 +2081,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
         <div class="dash-day-dot-col"><span class="dash-day-dot" id="dashDot6"></span><span class="dash-day-label">S</span></div>
       </div>
     </div>
+    <div class="dash-duel-more" id="dashDuelMore"></div>
 
     <!-- 3. MUSCLES THIS WEEK — logged sets vs weekly MEV target (ruling 7's scale;
          crediting lives in programs.js computeMuscleWeeklyVolume — one rule, one
@@ -2571,13 +2603,77 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
         <div class="duel-lead" id="duelLead"></div>
         <div style="text-align:right;"><div class="l" id="duelTheirName">Partner</div><div class="n" id="duelTheirPts">0</div></div>
       </div>
+      <div class="duel-weekswon" id="duelWeeksWon"></div>
       <div class="duel-rowh">Where the points came from · sums to the score</div>
       <div id="duelSources"></div>
+      <div class="duel-rowh" id="duelWeeksHead">Week by week</div>
+      <div id="duelWeeks"></div>
       <div class="duel-rowh">Day by day</div>
       <div class="duel-days" id="duelDays"></div>
       <div class="duel-rowh" id="duelPrHead">This week's PRs</div>
       <div id="duelPRs"></div>
       <button class="duel-nudge" id="duelNudge" onclick="closeModal('duel');openModal('todaychoice')"></button>
+    </div>
+    <button class="duel-remove" id="duelRemove" onclick="removeDuelTapped()">Remove duel</button>
+  </div>
+</div>
+
+<!-- DUEL LIST (0030) — the Duel tab and Home's "See all". Active duels, invites you sent,
+     and the last 60 days of ended duels, all from my_duels(). -->
+<div class="modal-overlay" id="modal-duels" onclick="if(event.target===this)closeModal('duels')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('duels')">✕</button>
+    <div class="duel-title">Your duels</div>
+    <div class="duel-sub" id="duelsSub">Each duel keeps its own score.</div>
+    <button class="duel-nudge" onclick="openNewDuel()">Start a duel →</button>
+    <div id="duelsList"></div>
+  </div>
+</div>
+
+<!-- NEW DUEL (0030) — the pair sets the length; the invite is a link you text. -->
+<div class="modal-overlay" id="modal-duelnew" onclick="if(event.target===this)closeModal('duelnew')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('duelnew')">✕</button>
+    <div class="duel-title">Start a duel</div>
+    <div class="duel-sub">Pick how long it runs. Your friend sees the dates before they accept.</div>
+    <div id="duelNewForm">
+      <div class="duel-rowh">Length</div>
+      <div class="duel-chips" id="duelNewLengths">
+        <button class="duel-chip on" data-len="7" onclick="pickDuelLength(this)">1 week</button>
+        <button class="duel-chip" data-len="14" onclick="pickDuelLength(this)">2 weeks</button>
+        <button class="duel-chip" data-len="28" onclick="pickDuelLength(this)">4 weeks</button>
+        <button class="duel-chip" data-len="weekly" onclick="pickDuelLength(this)">Every week</button>
+        <button class="duel-chip" data-len="custom" onclick="pickDuelLength(this)">Pick an end date</button>
+      </div>
+      <input type="date" class="duel-field" id="duelNewEnd" style="display:none;" aria-label="Last day of the duel">
+      <div class="duel-rowh">Starts</div>
+      <input type="date" class="duel-field" id="duelNewStart" aria-label="First day of the duel">
+      <div class="duel-msg" id="duelNewSummary"></div>
+      <button class="duel-nudge" id="duelNewCreate" onclick="createDuelInvite()">Create invite link →</button>
+    </div>
+    <div id="duelNewDone" style="display:none;">
+      <div class="duel-msg">Text this link to a friend. The duel starts once they accept.</div>
+      <div class="duel-link" id="duelNewLink"></div>
+      <div class="duel-actions">
+        <button class="btn-secondary" onclick="shareDuelLink()">Text it</button>
+        <button class="btn-secondary" onclick="copyDuelLink()">Copy link</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DUEL INVITE (0030) — opened from a texted ?duel= link once the person is signed in. -->
+<div class="modal-overlay" id="modal-duelinvite" onclick="if(event.target===this)closeModal('duelinvite')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('duelinvite')">✕</button>
+    <div class="duel-title" id="duelInviteTitle">Duel invite</div>
+    <div class="duel-sub" id="duelInviteSub"></div>
+    <div class="duel-actions" id="duelInviteActions">
+      <button class="duel-nudge" onclick="answerDuelInvite(true)">Accept</button>
+      <button class="btn-secondary" onclick="answerDuelInvite(false)">Decline</button>
     </div>
   </div>
 </div>
@@ -3033,6 +3129,9 @@ sb.auth.onAuthStateChange((event, session) => {
       }
     }
     syncToCloud(); // background sync on sign-in
+    // 0030: a texted duel link (?duel=) is answered once the person is signed in. setTimeout
+    // keeps the Supabase call out of this auth callback (it would hold the auth lock).
+    setTimeout(() => { try { checkPendingDuelInvite(); } catch (e) { console.warn('duel invite', e); } }, 0);
   } else if (event === 'SIGNED_OUT') {
     currentUser = null;
     setSyncStatus('offline');
@@ -8402,7 +8501,7 @@ function goTab(tab) {
   else if (tab === 'log') showView('log');
   else if (tab === 'start') openModal('todaychoice');
   else if (tab === 'you') showView('you'); // Wave 4: You tab (ruling 5)
-  else if (tab === 'duel') openModal('duel'); // Wave 3: breakdown sheet (ruling 4)
+  else if (tab === 'duel') openModal('duels'); // 0030: every duel; each opens its breakdown sheet
 }
 
 // ── EPIC-58: Log tab ──────────────────────────────────────────────────────────
@@ -8541,6 +8640,7 @@ function openModal(name) {
   if (name === 'history') { buildHistoryModal(); updateSyncUserInfo(); }
   if (name === 'goal')    updateSyncUserInfo();
   if (name === 'duel')    renderDuelSheet();
+  if (name === 'duels')   renderDuelList();
 }
 
 function closeModal(name) { document.getElementById('modal-' + name)?.classList.remove('open'); }
@@ -10912,12 +11012,13 @@ const dashboardData = {
   health: null,        // today's health_snapshots row
   userTargets: null,   // users row for current user (targets + theme_color)
   partnerTargets: null,// users row for partner (theme_color + display_name)
-  leaderboard: [],     // competition_leaderboard rows (up to 2)
-  dailyWins: {},       // { 'YYYY-MM-DD': 'mine' | 'theirs' | 'both' }
+  duels: [],           // 0030: my_duels() rows, mapped by duelView() to me / them
+  duelsError: false,   // my_duels() failed (offline, or the 0030 functions are not live yet)
+  homeBoard: null,     // 0030: duel_scoreboard() of the closest race (the Home card)
+  openBoard: null,     // 0030: duel_scoreboard() of the duel the breakdown sheet shows
   medals: [],
   streak: null,          // EPIC-13 Step 4: own current_streak_days, independent of partner pairing
   weightTrend7d: null,   // EPIC-6: 7-day rolling avg of health_snapshots.weight_lbs, computed on read
-  weekPRs: []            // Wave 3: this week's personal_records rows, both partners (duel sheet)
 };
 
 // EPIC-6 — 7-day rolling weight average, computed ON READ from the raw health_snapshots
@@ -11000,71 +11101,20 @@ async function loadDashboard() {
     dashboardData.streakRows = Object.fromEntries((streakRows || []).map(r => [r.user_id, r]));
     dashboardData.streak = liveStreak(dashboardData.streakRows[uid]);
 
+    // 3. Partner display info. Partner features (shared history, health, couples surfaces)
+    // are unchanged by multiple duels; the partner row is also duelSideColors()' default.
     if (userRow?.partner_id) {
-      const pid = userRow.partner_id;
-
-      // BUG-244 (measured read-only 2026-12-06): the view is NOT broken for theme_color. It
-      // selects COALESCE(u.theme_color, '#1B5E38') from users, security_invoker=on, and on
-      // that date all 4 rows matched users.theme_color. 3b's separate users read is still
-      // load-bearing, so it is not a workaround to delete: partnerTargets decides whether a
-      // partner is shown at all (hasPartner), is the fallback for the partner's name, and
-      // its null colour falls back to '#888888' where the view would give '#1B5E38' — so
-      // swapping it for the view's column would visibly recolour a partner with no colour
-      // set. Changing that is Kerwin's call.
-      // 3a. Leaderboard rows. theme_color comes from users (3b), and the streak from the
-      // streaks rows above through liveStreak() (BUG-265): the view's current_streak is the
-      // raw last-credited value, so it is not selected and nothing can render it stale.
-      // avg_steps added Wave 3: the duel sheet shows the steps component's input; the
-      // steps POINTS themselves are never recomputed client-side (the view owns that rule).
-      const { data: lb } = await sb.from('competition_leaderboard')
-        .select('user_id, name, sessions_completed, prs_earned, avg_steps, total_points')
-        .in('user_id', [uid, pid]);
-      dashboardData.leaderboard = lb || [];
-
-      // 3b. Partner display info (theme_color from users table)
       const { data: partnerRow } = await sb.from('users')
-        .select('name, theme_color').eq('id', pid).maybeSingle();
+        .select('name, theme_color').eq('id', userRow.partner_id).maybeSingle();
       dashboardData.partnerTargets = partnerRow || null;
-
-      // 3c. Weekly sessions for day dots
-      const dayOfWeek = new Date().getDay(); // 0=Sun
-      const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-      const monday = new Date();
-      monday.setDate(new Date().getDate() - mondayOffset);
-      monday.setHours(0, 0, 0, 0);
-      const sunday = new Date(monday);
-      sunday.setDate(monday.getDate() + 6);
-      const { data: sessions } = await sb.from('workout_sessions')
-        .select('user_id, session_date')
-        .in('user_id', [uid, pid])
-        .gte('session_date', localDateStr(monday))
-        .lte('session_date', localDateStr(sunday))
-        .eq('completed', true);
-      dashboardData.dailyWins = {};
-      (sessions || []).forEach(s => {
-        const key = s.session_date;
-        const isMine = s.user_id === uid;
-        const val = isMine ? 'mine' : 'theirs';
-        if (!dashboardData.dailyWins[key]) {
-          dashboardData.dailyWins[key] = val;
-        } else if (dashboardData.dailyWins[key] !== val) {
-          dashboardData.dailyWins[key] = 'both';
-        }
-      });
-      // 3d. Wave 3 (ruling 4): this week's PRs, both partners — same Monday week window
-      // as the leaderboard view (date_trunc('week') = ISO Monday) and the day dots above.
-      const { data: weekPRs } = await sb.from('personal_records')
-        .select('user_id, exercise_name, best_estimated_1rm_lbs, achieved_date')
-        .in('user_id', [uid, pid])
-        .gte('achieved_date', localDateStr(monday))
-        .order('achieved_date', { ascending: false });
-      dashboardData.weekPRs = weekPRs || [];
     } else {
-      dashboardData.leaderboard = [];
       dashboardData.partnerTargets = null;
-      dashboardData.dailyWins = {};
-      dashboardData.weekPRs = [];
     }
+
+    // 3b. Multiple duels (migrations/0030). Every duel, and the closest race's scoreboard
+    // for the Home card, come from the server: one scoring rule (private.duel_points), so
+    // the client never re-scores a duel. Replaces the partner-only weekly leaderboard read.
+    await loadDuels();
 
     // 4. Medals — 3 most recent
     const { data: medals } = await sb.from('medals')
@@ -11077,6 +11127,7 @@ async function loadDashboard() {
     applyOwnerAccent();
     renderDashboard();
     renderYouTab(); // Wave 4: the You tab renders from the same dashboardData state
+    checkPendingDuelInvite(); // 0030: a duel link opened before signing in waits until now
     if (btn) { btn.classList.remove('spinning'); btn.disabled = false; }
   }
 }
@@ -11109,9 +11160,11 @@ async function refreshDashboard() {
 // users.theme_color, and the bar is a two-colour split sized by each side's share.
 // If both partners picked the same colour, the partner side falls back to grey so the
 // split stays readable: two identical colours cannot "battle it out".
-function duelSideColors() {
+// Multiple duels (0030): the opponent is whoever the duel being drawn is against, so the
+// renderers pass that duel's opponent row. With no argument it is still the partner row.
+function duelSideColors(opponent = dashboardData.partnerTargets) {
   const mine = dashboardData.userTargets?.theme_color || '#18C26A';
-  let theirs = dashboardData.partnerTargets?.theme_color || '#888888';
+  let theirs = opponent?.theme_color || '#888888';
   if (String(theirs).toLowerCase() === String(mine).toLowerCase()) theirs = '#888888';
   return { mine, theirs };
 }
@@ -11128,6 +11181,386 @@ function duelBarBackground(myPts, theirPts, colors) {
 // comment), so the duel reads streaks through it, never the view's raw column.
 function duelStreak(userId) {
   return liveStreak(dashboardData.streakRows?.[userId]);
+}
+
+// ── Multiple duels (migrations/0030) ───────────────────────────────────────────────────
+// Kerwin 2026-11-15 .. 2026-12-20: duel several friends at once; a separate score per duel;
+// everyone equal; the pair sets the length; invite by a texted link; Accept / Decline /
+// Remove; long duels show weeks won AND total points, weeks won decides, points break a
+// tie; a late workout counts for 24 hours after the end, then the result is final.
+// The server scores every duel (private.duel_points, the one rule); these helpers only map
+// its challenger/opponent answer to "me" and "them" and pick what Home shows.
+let pendingDuelToken = (() => {
+  try {
+    const t = new URLSearchParams(window.location.search).get('duel');
+    return t && /^[0-9a-f]{32,128}$/i.test(t) ? t : null;
+  } catch { return null; }
+})();
+let duelInviteShownFor = null;
+// Someone who opens a duel link signed out lands on sign-in: say why, once the page settles.
+setTimeout(() => { if (pendingDuelToken && !currentUser) showToast('Sign in or sign up to answer your duel invite'); }, 2500);
+let duelNewToken = null;
+let duelRemoveArmed = null;
+
+function ymdToDate(ymd) {
+  const [y, m, d] = String(ymd || '').split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+function duelDateLabel(ymd, withDay) {
+  return ymdToDate(ymd).toLocaleDateString('en-US', withDay
+    ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' });
+}
+// One duel, from my side. raw is a my_duels() row or a duel_scoreboard() answer.
+function duelView(raw) {
+  const meKey = raw?.you_are === 'opponent' ? 'opponent' : 'challenger';
+  const themKey = meKey === 'challenger' ? 'opponent' : 'challenger';
+  const s = raw?.summary || null;
+  const side = k => ({
+    points: s?.[k]?.points ?? 0, weeksWon: s?.[k]?.weeks_won ?? 0,
+    sessions: s?.[k]?.sessions ?? 0, prs: s?.[k]?.prs ?? 0,
+    stepsPoints: s?.[k]?.steps_points ?? 0, avgSteps: s?.[k]?.avg_steps ?? 0,
+  });
+  const days = (ymdToDate(raw?.end_date) - ymdToDate(raw?.start_date)) / 864e5 + 1;
+  return {
+    id: raw?.id, status: raw?.status, start: raw?.start_date, end: raw?.end_date,
+    repeat: !!raw?.repeat_weekly, token: raw?.invite_token || null,
+    winner: raw?.winner || null, endedByYou: !!raw?.ended_by_you, them: raw?.them || null,
+    totalWeeks: s?.total_weeks ?? Math.max(1, Math.ceil(days / 7)),
+    weeks: (s?.weeks || []).map(w => ({
+      n: w.n, from: w.from, to: w.to, decided: !!w.decided,
+      leader: w.leader == null ? null : (w.leader === meKey ? 'me' : 'them'),
+      mine: w[meKey] || {}, theirs: w[themKey] || {},
+    })),
+    mine: side(meKey), theirs: side(themKey), meKey, themKey,
+  };
+}
+// A duel_scoreboard() answer: duelView() plus both people, this block's days and the PRs.
+function boardView(raw) {
+  const v = duelView(raw);
+  const me = raw?.people?.[v.meKey] || {}, them = raw?.people?.[v.themKey] || {};
+  v.them = { id: them.id, name: them.name || 'Friend', theme_color: them.theme_color };
+  v.people = { me: { id: me.id, name: me.name }, them: v.them };
+  v.week = raw?.week || { from: v.start, to: v.end };
+  v.today = raw?.today || localDateStr();
+  v.dailyWins = {};
+  (raw?.days || []).forEach(d => {
+    const val = d.side === v.meKey ? 'mine' : 'theirs';
+    const was = v.dailyWins[d.date];
+    v.dailyWins[d.date] = !was ? val : (was === val ? val : 'both');
+  });
+  v.prs = (raw?.prs || []).map(p => ({ ...p, mine: p.side === v.meKey }));
+  v.streakRows = {};
+  [me, them].forEach(p => { if (p.id && p.streak) v.streakRows[p.id] = p.streak; });
+  return v;
+}
+// Which block of a duel is "now": its number and whether the duel is still running.
+function duelBlockNumber(v) {
+  const today = v.today || localDateStr();
+  const last = today < v.end ? today : v.end;
+  if (last < v.start) return 1;
+  return Math.floor((ymdToDate(last) - ymdToDate(v.start)) / (7 * 864e5)) + 1;
+}
+// Closest race first (Kerwin 2026-12-14: "Closest should be highlighted and larger, but top
+// 3 should be visible"). A long duel is closest on weeks won first, then points.
+function rankDuels(list) {
+  return (list || []).filter(d => d.status === 'active').sort((a, b) => {
+    const wa = a.totalWeeks > 1 ? Math.abs(a.mine.weeksWon - a.theirs.weeksWon) : 0;
+    const wb = b.totalWeeks > 1 ? Math.abs(b.mine.weeksWon - b.theirs.weeksWon) : 0;
+    if (wa !== wb) return wa - wb;
+    const pa = Math.abs(a.mine.points - a.theirs.points), pb = Math.abs(b.mine.points - b.theirs.points);
+    if (pa !== pb) return pa - pb;
+    return String(a.end).localeCompare(String(b.end));
+  });
+}
+async function loadDuelBoard(id) {
+  const { data, error } = await sb.rpc('duel_scoreboard', { p_id: id });
+  if (error || !data || data.error) { if (error) console.warn('duel_scoreboard', error); return null; }
+  const b = boardView(data);
+  // Both people's streak inputs, keyed by user id, so duelStreak() reads them through liveStreak().
+  dashboardData.streakRows = { ...(dashboardData.streakRows || {}), ...b.streakRows };
+  return b;
+}
+async function loadDuels() {
+  if (!currentUser) { dashboardData.duels = []; dashboardData.homeBoard = null; return; }
+  const { data, error } = await sb.rpc('my_duels');
+  if (error) {
+    console.warn('my_duels', error);
+    dashboardData.duelsError = true; dashboardData.duels = []; dashboardData.homeBoard = null;
+    return;
+  }
+  dashboardData.duelsError = false;
+  dashboardData.duels = (Array.isArray(data) ? data : []).map(duelView);
+  const home = rankDuels(dashboardData.duels)[0];
+  dashboardData.homeBoard = home ? await loadDuelBoard(home.id) : null;
+}
+function openHomeDuel() {
+  if (dashboardData.homeBoard) openDuel(dashboardData.homeBoard.id);
+  else goTab('duel');
+}
+async function openDuel(id) {
+  if (!id) return;
+  const cached = dashboardData.homeBoard?.id === id ? dashboardData.homeBoard : null;
+  dashboardData.openBoard = cached || await loadDuelBoard(id);
+  if (!dashboardData.openBoard) { showToast('Could not load that duel'); return; }
+  duelRemoveArmed = null;
+  openModal('duel');
+}
+// The Home card's two smaller rows and "See all", under the closest race.
+function renderDuelMore() {
+  const wrap = document.getElementById('dashDuelMore');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const ranked = rankDuels(dashboardData.duels);
+  ranked.slice(1, 3).forEach(d => wrap.append(duelRowEl(d)));
+  if ((dashboardData.duels || []).length) {
+    const all = document.createElement('button');
+    all.className = 'duel-seeall';
+    all.textContent = `See all duels (${dashboardData.duels.length}) →`;
+    all.onclick = () => goTab('duel');
+    wrap.append(all);
+  }
+}
+// One duel as a tappable row (Home's next two, and the duel list).
+function duelRowEl(d) {
+  const row = document.createElement('button');
+  row.className = 'duel-row';
+  const left = document.createElement('div');
+  const who = d.them?.name || 'Waiting for a friend';
+  left.append(d.status === 'invited' ? 'Invite sent' : `vs ${who}`);
+  const em = document.createElement('em');
+  const right = document.createElement('b');
+  if (d.status === 'invited') {
+    em.textContent = `${duelDateLabel(d.start)} – ${duelDateLabel(d.end)} · tap to resend the link`;
+    right.textContent = '→';
+    row.onclick = () => showDuelLink(d);
+  } else if (d.status === 'active' || d.status === 'finished') {
+    const weeks = d.totalWeeks > 1 ? ` · weeks ${d.mine.weeksWon}–${d.theirs.weeksWon}` : '';
+    em.textContent = d.status === 'finished'
+      ? (d.winner === 'you' ? 'You won' : d.winner === 'them' ? `${who} won` : 'Draw') + weeks
+      : (d.repeat ? 'Every week' : `Ends ${duelDateLabel(d.end, true)}`) + weeks;
+    right.textContent = `${d.mine.points} – ${d.theirs.points}`;
+    if (d.mine.points > d.theirs.points) right.classList.add('win');
+    row.onclick = () => openDuel(d.id);
+  } else {
+    em.textContent = d.status === 'declined' ? 'Declined' : (d.endedByYou ? 'You ended it' : 'Ended');
+    right.textContent = 'Remove';
+    row.onclick = () => hideEndedDuel(d.id, row, right);
+  }
+  left.append(em);
+  row.append(left, right);
+  return row;
+}
+// The Duel tab: every duel I'm in, active first.
+async function renderDuelList(refresh = true) {
+  const list = document.getElementById('duelsList');
+  const sub = document.getElementById('duelsSub');
+  if (!list) return;
+  const draw = () => {
+    list.innerHTML = '';
+    if (!currentUser) { if (sub) sub.textContent = 'Sign in to duel your friends.'; return; }
+    if (dashboardData.duelsError) { if (sub) sub.textContent = 'Could not load your duels. Try again in a moment.'; return; }
+    const duels = dashboardData.duels || [];
+    if (sub) sub.textContent = duels.length ? 'Each duel keeps its own score.' : 'No duels yet. Start one and text the link to a friend.';
+    const groups = [
+      ['Active', rankDuels(duels)],
+      ['Invites you sent', duels.filter(d => d.status === 'invited')],
+      ['Ended', duels.filter(d => ['finished', 'declined', 'cancelled'].includes(d.status))],
+    ];
+    groups.forEach(([label, rows]) => {
+      if (!rows.length) return;
+      const h = document.createElement('div'); h.className = 'duel-rowh'; h.textContent = label;
+      list.append(h);
+      const box = document.createElement('div'); box.className = 'dash-duel-more';
+      rows.forEach(d => box.append(duelRowEl(d)));
+      list.append(box);
+    });
+  };
+  draw();
+  if (refresh && currentUser) { await loadDuels(); draw(); renderDashboard(); }
+}
+async function hideEndedDuel(id, row, label) {
+  if (row.dataset.armed !== '1') {
+    row.dataset.armed = '1'; label.textContent = 'Tap again';
+    setTimeout(() => { if (row.isConnected) { row.dataset.armed = ''; label.textContent = 'Remove'; } }, 4000);
+    return;
+  }
+  const { data, error } = await sb.rpc('remove_duel', { p_id: id });
+  if (error || data?.error) { showToast('Could not remove that duel'); return; }
+  renderDuelList();
+}
+async function removeDuelTapped() {
+  const b = dashboardData.openBoard;
+  const btn = document.getElementById('duelRemove');
+  if (!b || !btn) return;
+  if (duelRemoveArmed !== b.id) {
+    duelRemoveArmed = b.id;
+    btn.classList.add('armed');
+    btn.textContent = b.status === 'active' ? `Tap again to end this duel for you and ${b.them?.name || 'your friend'}` : 'Tap again to remove it from your list';
+    setTimeout(() => { if (duelRemoveArmed === b.id) { duelRemoveArmed = null; renderDuelSheet(); } }, 5000);
+    return;
+  }
+  duelRemoveArmed = null;
+  const { data, error } = await sb.rpc('remove_duel', { p_id: b.id });
+  if (error || data?.error) { showToast('Could not remove that duel'); return; }
+  closeModal('duel');
+  showToast(b.status === 'active' ? 'Duel ended' : 'Removed');
+  dashboardData.openBoard = null;
+  loadDashboard();
+}
+// ── Start a duel: the pair sets the length; the invite is a link you text ──
+function duelNewDates() {
+  const on = document.querySelector('#duelNewLengths .duel-chip.on');
+  const len = on?.dataset.len || '7';
+  const start = document.getElementById('duelNewStart')?.value || localDateStr();
+  if (len === 'weekly') {
+    const e = ymdToDate(start); e.setDate(e.getDate() + 6);
+    return { start, end: localDateStr(e), repeat: true };
+  }
+  if (len === 'custom') return { start, end: document.getElementById('duelNewEnd')?.value || '', repeat: false };
+  const e = ymdToDate(start); e.setDate(e.getDate() + Number(len) - 1);
+  return { start, end: localDateStr(e), repeat: false };
+}
+function updateDuelNewSummary() {
+  const el = document.getElementById('duelNewSummary');
+  if (!el) return;
+  const { start, end, repeat } = duelNewDates();
+  if (!end || end < start) { el.textContent = 'Pick a last day on or after the first day.'; return; }
+  const weeks = Math.ceil(((ymdToDate(end) - ymdToDate(start)) / 864e5 + 1) / 7);
+  el.textContent = repeat
+    ? `A new one-week duel every week, starting ${duelDateLabel(start, true)}, until one of you ends it.`
+    : `${duelDateLabel(start, true)} – ${duelDateLabel(end, true)}` + (weeks > 1 ? ` · ${weeks} weeks, scored week by week. Most weeks won wins; total points breaks a tie.` : '');
+}
+function pickDuelLength(btn) {
+  document.querySelectorAll('#duelNewLengths .duel-chip').forEach(c => c.classList.toggle('on', c === btn));
+  const endEl = document.getElementById('duelNewEnd');
+  if (endEl) endEl.style.display = btn.dataset.len === 'custom' ? '' : 'none';
+  updateDuelNewSummary();
+}
+function openNewDuel() {
+  if (!currentUser) { showToast('Sign in to start a duel'); return; }
+  const today = localDateStr();
+  const max = ymdToDate(today); max.setDate(max.getDate() + 60);
+  const startEl = document.getElementById('duelNewStart');
+  if (startEl) { startEl.value = today; startEl.min = today; startEl.max = localDateStr(max); startEl.onchange = updateDuelNewSummary; }
+  const endEl = document.getElementById('duelNewEnd');
+  if (endEl) { endEl.value = ''; endEl.min = today; endEl.onchange = updateDuelNewSummary; endEl.style.display = 'none'; }
+  document.querySelectorAll('#duelNewLengths .duel-chip').forEach((c, i) => c.classList.toggle('on', i === 0));
+  document.getElementById('duelNewForm').style.display = '';
+  document.getElementById('duelNewDone').style.display = 'none';
+  const btn = document.getElementById('duelNewCreate'); if (btn) btn.disabled = false;
+  duelNewToken = null;
+  updateDuelNewSummary();
+  openModal('duelnew');
+}
+function duelInviteUrl(token) { return `${window.location.origin}/?duel=${encodeURIComponent(token)}`; }
+async function createDuelInvite() {
+  const { start, end, repeat } = duelNewDates();
+  if (!end || end < start) { showToast('Pick a last day on or after the first day'); return; }
+  const btn = document.getElementById('duelNewCreate');
+  if (btn) btn.disabled = true;
+  let tz = null;
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch { tz = null; }
+  const { data, error } = await sb.rpc('create_duel', { p_start: start, p_end: end, p_repeat_weekly: repeat, p_time_zone: tz });
+  if (btn) btn.disabled = false;
+  if (error || !data || data.error) {
+    const why = { bad_start: 'Pick a start from today up to 60 days out', bad_end: 'Pick a last day on or after the first day',
+      too_many_open_invites: 'You have 20 invites waiting. Cancel one first' }[data?.error];
+    showToast(why || 'Could not create the invite. Try again');
+    return;
+  }
+  showDuelLink({ token: data.token, start: data.start_date, end: data.end_date, repeat });
+  loadDuels().then(() => renderDuelMore());
+}
+// The link view, for a new invite or one still waiting (tap it in the list to resend).
+function showDuelLink(d) {
+  duelNewToken = d.token;
+  const link = document.getElementById('duelNewLink');
+  if (link) link.textContent = duelInviteUrl(d.token);
+  document.getElementById('duelNewForm').style.display = 'none';
+  document.getElementById('duelNewDone').style.display = '';
+  const done = document.getElementById('duelNewDone');
+  let cancel = document.getElementById('duelNewCancel');
+  if (d.id && !cancel && done) {
+    cancel = document.createElement('button');
+    cancel.id = 'duelNewCancel'; cancel.className = 'duel-remove';
+    done.append(cancel);
+  }
+  if (cancel) {
+    cancel.style.display = d.id ? '' : 'none';
+    cancel.textContent = 'Cancel this invite';
+    cancel.onclick = async () => {
+      const { data, error } = await sb.rpc('remove_duel', { p_id: d.id });
+      if (error || data?.error) { showToast('Could not cancel the invite'); return; }
+      closeModal('duelnew'); showToast('Invite cancelled'); renderDuelList();
+    };
+  }
+  duelNewLinkRange = `${duelDateLabel(d.start)} – ${duelDateLabel(d.end)}`;
+  duelNewLinkRepeat = !!d.repeat;
+  openModal('duelnew');
+}
+let duelNewLinkRange = '';
+let duelNewLinkRepeat = false;
+function duelInviteText() {
+  const me = dashboardData.userTargets?.name || 'A friend';
+  const when = duelNewLinkRepeat ? `every week from ${duelNewLinkRange.split(' – ')[0]}` : duelNewLinkRange;
+  return `${me} challenged you to a workout duel on Tandem (${when}). Tap to accept: ${duelInviteUrl(duelNewToken)}`;
+}
+async function shareDuelLink() {
+  if (!duelNewToken) return;
+  const text = duelInviteText();
+  if (navigator.share) {
+    try { await navigator.share({ text }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+  }
+  copyDuelLink();
+}
+async function copyDuelLink() {
+  if (!duelNewToken) return;
+  try { await navigator.clipboard.writeText(duelInviteText()); showToast('Invite copied. Paste it in a text'); }
+  catch { showToast('Copy did not work. Press and hold the link to copy it'); }
+}
+// ── Answering an invite link (?duel=<token>) once signed in ──
+function clearPendingDuel() {
+  pendingDuelToken = null;
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('duel')) { url.searchParams.delete('duel'); history.replaceState(null, '', url.pathname + url.search + url.hash); }
+  } catch { /* the link param is harmless if it stays */ }
+}
+async function checkPendingDuelInvite() {
+  const token = pendingDuelToken;
+  if (!token || !currentUser || duelInviteShownFor === token) return;
+  duelInviteShownFor = token;
+  const { data, error } = await sb.rpc('duel_invite_preview', { p_token: token });
+  const title = document.getElementById('duelInviteTitle');
+  const sub = document.getElementById('duelInviteSub');
+  const actions = document.getElementById('duelInviteActions');
+  if (error || !data) { duelInviteShownFor = null; console.warn('duel_invite_preview', error); return; }
+  const open = data.status === 'invited' && !data.is_own;
+  if (actions) actions.style.display = open ? '' : 'none';
+  if (open) {
+    const range = `${duelDateLabel(data.start_date, true)} – ${duelDateLabel(data.end_date, true)}`;
+    if (title) title.textContent = `${data.challenger_name} challenged you to a duel`;
+    if (sub) sub.textContent = data.repeat_weekly
+      ? `A weekly duel, starting ${duelDateLabel(data.start_date, true)}. It repeats every week until one of you ends it. You'll each see the other's score, sessions and PRs. Health data stays private.`
+      : `${range}. You'll each see the other's score, sessions and PRs. Health data stays private.`;
+  } else {
+    if (title) title.textContent = data.is_own ? 'This is your own invite' : 'This invite is closed';
+    if (sub) sub.textContent = data.is_own
+      ? 'Text the link to a friend. The duel starts once they accept.'
+      : 'It was already answered or cancelled. Ask your friend for a new link.';
+    clearPendingDuel();
+  }
+  openModal('duelinvite');
+}
+async function answerDuelInvite(accept) {
+  const token = pendingDuelToken;
+  if (!token) { closeModal('duelinvite'); return; }
+  const { data, error } = await sb.rpc('respond_to_duel', { p_token: token, p_accept: accept });
+  clearPendingDuel();
+  closeModal('duelinvite');
+  if (error || !data || data.error) { showToast('That invite is no longer open'); return; }
+  showToast(accept ? 'Duel on. Good luck' : 'Invite declined');
+  loadDashboard();
 }
 
 function renderDashboard() {
@@ -11185,19 +11618,20 @@ function renderDashboard() {
     if (valEl) valEl.textContent = r.fmt(r.val);
   });
 
-  // Competition scoreboard
-  const lb = dashboardData.leaderboard;
-  const myLbRow = lb.find(r => r.user_id === currentUser?.id);
-  const theirLbRow = lb.find(r => r.user_id !== currentUser?.id);
-  const myPts = myLbRow?.total_points ?? 0;
-  const theirPts = theirLbRow?.total_points ?? 0;
-  const hasPartner = dashboardData.partnerTargets != null;
+  // Duel scoreboard — the CLOSEST race (0030; Kerwin 2026-12-14). Every number is the
+  // server's duel_scoreboard() for that duel: one scoring rule, no client re-scoring.
+  const hd = dashboardData.homeBoard;
+  const myPts = hd?.mine.points ?? 0;
+  const theirPts = hd?.theirs.points ?? 0;
+  const hasDuel = !!hd;
   const iWin = myPts >= theirPts;
 
-  const duelColors = duelSideColors(); // BUG-265: both sides in their own colour
+  const duelColors = duelSideColors(hd?.them); // BUG-265: both sides in their own colour
   const myColor = duelColors.mine;
   const theirColor = duelColors.theirs;
 
+  const cardEl = document.getElementById('dashDuelCard');
+  const labelEl = document.getElementById('dashDuelLabel');
   const myNameEl = document.getElementById('dashCompMyName');
   const theirNameEl = document.getElementById('dashCompTheirName');
   const myPtsEl = document.getElementById('dashCompMyPts');
@@ -11205,16 +11639,25 @@ function renderDashboard() {
   const barFill = document.getElementById('dashCompBarFill');
   const noteEl = document.getElementById('dashDuelNote');
 
-  const theirName = theirLbRow?.name || dashboardData.partnerTargets?.name || 'Partner';
-  if (myNameEl) myNameEl.textContent = myLbRow?.name || ut?.name || currentUser?.email?.split('@')[0] || 'You';
-  if (theirNameEl) theirNameEl.textContent = theirName;
+  const theirName = hd?.them?.name || 'Friend';
+  if (myNameEl) myNameEl.textContent = hd?.people?.me?.name || ut?.name || currentUser?.email?.split('@')[0] || 'You';
+  if (theirNameEl) theirNameEl.textContent = hasDuel ? theirName : 'Friend';
+  if (cardEl) cardEl.classList.toggle('is-closest', hasDuel && rankDuels(dashboardData.duels).length > 1);
+  if (labelEl) {
+    labelEl.textContent = !hasDuel ? 'Your duels'
+      : hd.totalWeeks > 1 ? `Closest race · week ${duelBlockNumber(hd)} of ${hd.totalWeeks}`
+      : rankDuels(dashboardData.duels).length > 1 ? 'Closest race · this week' : 'This week';
+  }
 
   const setPts = (el, pts) => { if (!el) return; el.innerHTML = ''; el.append(String(pts)); const s = document.createElement('small'); s.textContent = ' pts'; el.append(s); };
-  if (!hasPartner) {
+  if (!hasDuel) {
     if (myPtsEl) { myPtsEl.textContent = '—'; myPtsEl.style.color = ''; }
     if (theirPtsEl) { theirPtsEl.textContent = '—'; theirPtsEl.style.color = ''; }
     if (barFill) { barFill.style.width = '50%'; barFill.style.background = ''; }
-    if (noteEl) noteEl.textContent = 'Pair with your partner to start the weekly duel.';
+    if (noteEl) noteEl.textContent = !currentUser ? 'Sign in to duel your friends.'
+      : dashboardData.duelsError ? 'Could not load your duels right now.'
+      : (dashboardData.duels || []).some(d => d.status === 'invited') ? 'Invite sent. The duel starts once your friend accepts.'
+      : 'Start a duel and text the link to a friend →';
   } else {
     setPts(myPtsEl, myPts);
     setPts(theirPtsEl, theirPts);
@@ -11226,30 +11669,37 @@ function renderDashboard() {
     }
     if (noteEl) {
       noteEl.innerHTML = '';
+      if (hd.totalWeeks > 1) noteEl.append(`Weeks won: you ${hd.mine.weeksWon}, ${theirName} ${hd.theirs.weeksWon}. `);
       if (myPts === theirPts) {
-        noteEl.textContent = 'Dead even — next session takes the lead.';
+        noteEl.append('Dead even on points.');
       } else {
         noteEl.append(iWin ? "You're up " : `${theirName} is up `);
         const b = document.createElement('b');
         b.textContent = Math.abs(myPts - theirPts);
-        noteEl.append(b, ' this week.');
+        noteEl.append(b, hd.totalWeeks > 1 ? ' points.' : ' this week.');
       }
     }
   }
 
-  // Day dots
-  const dayOfWeek = new Date().getDay(); // 0=Sun
-  const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-  const monday = new Date();
-  monday.setDate(new Date().getDate() - mondayOffset);
-  monday.setHours(0, 0, 0, 0);
+  // Day dots — the 7-day block of the home duel that holds today (a Monday block for a
+  // weekly duel, so it reads M..S as before). Labels follow the block's real weekdays.
+  const blockFrom = ymdToDate(hd?.week?.from || localDateStr(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5)));
+  const blockTo = hd?.week?.to ? ymdToDate(hd.week.to) : null;
+  const todayKey = localDateStr();
+  const wins = hd?.dailyWins || {};
   ['dashDot0','dashDot1','dashDot2','dashDot3','dashDot4','dashDot5','dashDot6'].forEach((dotId, i) => {
     const dotEl = document.getElementById(dotId);
     if (!dotEl) return;
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
+    const d = new Date(blockFrom);
+    d.setDate(blockFrom.getDate() + i);
+    const col = dotEl.parentElement;
+    if (col) {
+      col.style.display = blockTo && d > blockTo ? 'none' : '';
+      const lab = col.querySelector('.dash-day-label');
+      if (lab) lab.textContent = 'SMTWTFS'[d.getDay()];
+    }
     const key = localDateStr(d); // BUG-018/027: local day, not UTC
-    const outcome = dashboardData.dailyWins[key];
+    const outcome = wins[key];
     if (outcome === 'mine') {
       dotEl.style.background = myColor;
       dotEl.style.backgroundImage = '';
@@ -11263,10 +11713,11 @@ function renderDashboard() {
       dotEl.style.background = 'transparent';
       dotEl.style.backgroundImage = '';
     }
-    // today marker — accent2 outline on the current cycle day
-    dotEl.style.borderColor = i === (dayOfWeek === 0 ? 6 : dayOfWeek - 1) ? 'var(--accent2)' : '';
-    dotEl.style.borderWidth = i === (dayOfWeek === 0 ? 6 : dayOfWeek - 1) ? '2px' : '';
+    // today marker — accent2 outline on the current day
+    dotEl.style.borderColor = key === todayKey ? 'var(--accent2)' : '';
+    dotEl.style.borderWidth = key === todayKey ? '2px' : '';
   });
+  renderDuelMore();
 
   // Wave 2 sections — hero, muscles-this-week, latest PR (local-data renders)
   renderDashHero();
@@ -11525,60 +11976,68 @@ function renderLatestPR() {
   if (numEl) { numEl.innerHTML = ''; numEl.append(String(best.rm)); const s = document.createElement('small'); s.textContent = 'LBS E1RM'; numEl.append(s); }
 }
 
-// ── Wave 3 (ruling 4): Duel breakdown sheet ───────────────────────────────────
-// Reads the SAME dashboardData the Home scoreboard renders from — no second fetch,
-// no second scoring rule. Sessions and PRs price from POINTS_PER_SESSION /
-// POINTS_PER_PR (the one client home, ruling 6); the steps component is shown as
-// the RESIDUAL (total_points minus those two), because the steps math (avg/8k,
-// cap 15) lives ONLY in the competition_leaderboard view (migrations/0018) and
-// re-implementing it here would be a second home. Residual construction is also
-// what makes the rows sum exactly to the score, which ruling 4 requires.
-// NOTE until Kerwin applies migrations/0018_pr_points_15.sql, the LIVE view still
-// pays 25/PR while the client prices 15/PR — the 10/PR difference will surface in
-// the Steps row's points. That is the two-rules bug 0018 exists to close, kept
-// visible here rather than papered over.
+// ── Wave 3 (ruling 4): Duel breakdown sheet — now for ANY duel (0030) ─────────
+// Reads the duel_scoreboard() answer openDuel() stored — the server's numbers for this
+// duel, no second scoring rule. Sessions and PRs price from POINTS_PER_SESSION /
+// POINTS_PER_PR (the one client home, ruling 6); the steps component is shown as the
+// RESIDUAL (total_points minus those two), because the steps math (avg/8k, cap 15 per
+// week) lives ONLY in private.duel_points (migrations/0030), the one rule the
+// competition_leaderboard view also reads. Residual construction is also what makes the
+// rows sum exactly to the score, which ruling 4 requires. A long duel adds weeks won and
+// a week-by-week card (Kerwin: "Show both"; weeks won decides, points break a tie).
 function renderDuelSheet() {
-  const lb = dashboardData.leaderboard;
-  const myRow = lb.find(r => r.user_id === currentUser?.id);
-  const theirRow = lb.find(r => r.user_id !== currentUser?.id);
-  const hasPartner = dashboardData.partnerTargets != null && myRow && theirRow;
+  const bd = dashboardData.openBoard || dashboardData.homeBoard;
+  const rowOf = (person, side) => ({
+    user_id: person?.id, name: person?.name,
+    sessions_completed: side.sessions, prs_earned: side.prs, avg_steps: side.avgSteps, total_points: side.points,
+  });
+  const lb = bd ? [rowOf(bd.people.me, bd.mine), rowOf(bd.people.them, bd.theirs)] : [];
+  const myRow = lb[0];
+  const theirRow = lb[1];
+  const hasDuel = !!(bd && myRow && theirRow);
 
   const emptyEl = document.getElementById('duelEmpty');
   const bodyEl = document.getElementById('duelBody');
   const subEl = document.getElementById('duelSub');
   const titleEl = document.getElementById('duelTitle');
+  const removeEl = document.getElementById('duelRemove');
 
-  // Week window — same Monday anchor as the day dots and the leaderboard view.
-  const dayOfWeek = new Date().getDay();
-  const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-  const monday = new Date(); monday.setDate(new Date().getDate() - mondayOffset); monday.setHours(0, 0, 0, 0);
-  const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
-  const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  if (subEl) subEl.textContent = (currentWeek ? `Week ${currentWeek} · ` : '') + `Mon ${fmt(monday)} – Sun ${fmt(sunday)}`;
-
-  if (!hasPartner) {
-    if (titleEl) titleEl.textContent = 'This week\'s duel';
+  if (!hasDuel) {
+    if (titleEl) titleEl.textContent = 'Duel';
+    if (subEl) subEl.textContent = '';
     if (bodyEl) bodyEl.style.display = 'none';
+    if (removeEl) removeEl.style.display = 'none';
     if (emptyEl) {
       emptyEl.style.display = '';
       emptyEl.textContent = currentUser
-        ? 'Pair with your partner to start the weekly duel. Your sessions and PRs are already banking points.'
-        : 'Sign in and pair with your partner to start the weekly duel.';
+        ? 'Start a duel from the Duel tab and text the link to a friend. Your sessions and PRs are already banking points.'
+        : 'Sign in to duel your friends.';
     }
     return;
   }
   if (bodyEl) bodyEl.style.display = '';
   if (emptyEl) emptyEl.style.display = 'none';
 
-  const theirName = theirRow.name || dashboardData.partnerTargets?.name || 'Partner';
-  const duelColors = duelSideColors(); // BUG-265: same two colours as the Home card
+  const finished = bd.status === 'finished';
+  const multi = bd.totalWeeks > 1;
+  const theirName = theirRow.name || bd.them?.name || 'Friend';
+  const duelColors = duelSideColors(bd.them); // BUG-265: same two colours as the Home card
   const myColor = duelColors.mine;
   const theirColor = duelColors.theirs;
   const myPts = myRow.total_points ?? 0;
   const theirPts = theirRow.total_points ?? 0;
   const iWin = myPts >= theirPts;
 
-  if (titleEl) titleEl.textContent = `You vs ${theirName}`;
+  const blockNo = duelBlockNumber(bd);
+  if (subEl) {
+    subEl.textContent = `${duelDateLabel(bd.start, true)} – ${duelDateLabel(bd.end, true)}`
+      + (multi ? ` · week ${Math.min(blockNo, bd.totalWeeks)} of ${bd.totalWeeks}` : '')
+      + (finished ? ' · final' : bd.repeat ? ' · repeats weekly' : '');
+  }
+  if (titleEl) {
+    titleEl.textContent = !finished ? `You vs ${theirName}`
+      : bd.winner === 'you' ? `You beat ${theirName}` : bd.winner === 'them' ? `${theirName} won` : `You and ${theirName} drew`;
+  }
   const myNameEl = document.getElementById('duelMyName');
   const theirNameEl = document.getElementById('duelTheirName');
   if (myNameEl) myNameEl.textContent = 'You';
@@ -11591,6 +12050,17 @@ function renderDuelSheet() {
   if (leadEl) {
     leadEl.textContent = myPts === theirPts ? 'Even'
       : iWin ? `You +${myPts - theirPts}` : `${theirName} +${theirPts - myPts}`;
+  }
+  // Weeks won — the deciding number on a long duel (points break a tie).
+  const wwEl = document.getElementById('duelWeeksWon');
+  if (wwEl) {
+    wwEl.innerHTML = '';
+    wwEl.style.display = multi ? '' : 'none';
+    if (multi) {
+      const mine = document.createElement('b'); mine.textContent = bd.mine.weeksWon;
+      const theirs = document.createElement('b'); theirs.textContent = bd.theirs.weeksWon;
+      wwEl.append('Weeks won · you ', mine, ` – ${theirName} `, theirs, ' · most weeks wins, points break a tie');
+    }
   }
 
   // Sources — each side: [value shown, points]; steps points are the residual (see header).
@@ -11612,7 +12082,7 @@ function renderDuelSheet() {
   const srcRows = [
     { label: 'Sessions', sub: `${POINTS_PER_SESSION} pts each`, me: `${mine.sessions} · ${mine.sessionPts}`, them: `${theirs.sessions} · ${theirs.sessionPts}`, meV: mine.sessionPts, themV: theirs.sessionPts },
     { label: 'PRs', sub: `${POINTS_PER_PR} pts each`, me: `${mine.prs} · ${mine.prPts}`, them: `${theirs.prs} · ${theirs.prPts}`, meV: mine.prPts, themV: theirs.prPts },
-    { label: 'Steps', sub: 'avg/day', me: `${kFmt(mine.stepsAvg)} · ${mine.stepsPts}`, them: `${kFmt(theirs.stepsAvg)} · ${theirs.stepsPts}`, meV: mine.stepsPts, themV: theirs.stepsPts },
+    { label: 'Steps', sub: multi ? 'avg/day · up to 15 pts a week' : 'avg/day', me: `${kFmt(mine.stepsAvg)} · ${mine.stepsPts}`, them: `${kFmt(theirs.stepsAvg)} · ${theirs.stepsPts}`, meV: mine.stepsPts, themV: theirs.stepsPts },
     { label: 'Streak', sub: 'not scored · bragging rights', me: `${mine.streak} day${mine.streak === 1 ? '' : 's'}`, them: `${theirs.streak} day${theirs.streak === 1 ? '' : 's'}`, meV: mine.streak, themV: theirs.streak },
   ];
   const srcWrap = document.getElementById('duelSources');
@@ -11631,36 +12101,61 @@ function renderDuelSheet() {
     });
   }
 
-  // Day by day — same dailyWins map as the Home dots.
+  // Week by week (long duels only) — the running scorecard, "6 of 10" style.
+  const weeksWrap = document.getElementById('duelWeeks');
+  const weeksHead = document.getElementById('duelWeeksHead');
+  if (weeksHead) weeksHead.style.display = multi ? '' : 'none';
+  if (weeksWrap) {
+    weeksWrap.innerHTML = '';
+    if (multi) {
+      bd.weeks.forEach(w => {
+        const row = document.createElement('div'); row.className = 'duel-week';
+        const lab = document.createElement('div'); lab.append(`Week ${w.n}`);
+        const em = document.createElement('em');
+        em.textContent = `${duelDateLabel(w.from)} – ${duelDateLabel(w.to)}` + (w.decided ? '' : ' · in progress');
+        lab.append(em);
+        const meS = document.createElement('span'); meS.textContent = w.mine.points ?? 0;
+        const themS = document.createElement('span'); themS.textContent = w.theirs.points ?? 0;
+        if (w.decided && w.leader === 'me') meS.classList.add('win');
+        else if (w.decided && w.leader === 'them') themS.classList.add('win');
+        row.append(lab, meS, themS);
+        weeksWrap.append(row);
+      });
+    }
+  }
+
+  // Day by day — this block's days (the same dailyWins the Home dots draw for this duel).
   const daysWrap = document.getElementById('duelDays');
   if (daysWrap) {
     daysWrap.innerHTML = '';
-    const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    const todayIdx = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-    letters.forEach((L, i) => {
-      const d = new Date(monday); d.setDate(monday.getDate() + i);
-      const outcome = dashboardData.dailyWins[localDateStr(d)];
-      const cell = document.createElement('div'); cell.className = 'duel-d' + (i === todayIdx ? ' today' : '');
-      cell.append(L);
+    const from = ymdToDate(bd.week.from), to = ymdToDate(bd.week.to);
+    const todayKey = localDateStr();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(from); d.setDate(from.getDate() + i);
+      if (d > to) break;
+      const key = localDateStr(d);
+      const outcome = bd.dailyWins[key];
+      const cell = document.createElement('div'); cell.className = 'duel-d' + (key === todayKey ? ' today' : '');
+      cell.append('SMTWTFS'[d.getDay()]);
       const meDot = document.createElement('i');
       if (outcome === 'mine' || outcome === 'both') meDot.style.background = myColor;
       const themDot = document.createElement('i');
       if (outcome === 'theirs' || outcome === 'both') themDot.style.background = theirColor;
       cell.append(meDot, themDot);
       daysWrap.append(cell);
-    });
+    }
   }
 
-  // This week's PRs — gold rows, both partners, capped at 6 (query is date-desc).
+  // PRs inside the duel — gold rows, both people, capped at 6 (server sends date-desc).
   const prWrap = document.getElementById('duelPRs');
   const prHead = document.getElementById('duelPrHead');
   if (prWrap) {
     prWrap.innerHTML = '';
-    const prs = (dashboardData.weekPRs || []).slice(0, 6);
-    if (prHead) prHead.style.display = prs.length ? '' : 'none';
+    const prs = (bd.prs || []).slice(0, 6);
+    if (prHead) { prHead.style.display = prs.length ? '' : 'none'; prHead.textContent = multi ? "This duel's PRs" : "This week's PRs"; }
     prs.forEach(pr => {
       const row = document.createElement('div'); row.className = 'duel-pr';
-      const who = pr.user_id === currentUser?.id ? 'You' : theirName;
+      const who = pr.mine ? 'You' : theirName;
       const span = document.createElement('span'); span.textContent = `${who} · ${exDisplayName(pr.exercise_name)}`;
       const b = document.createElement('b'); b.textContent = Math.round(pr.best_estimated_1rm_lbs ?? 0);
       row.append(span, b);
@@ -11671,11 +12166,18 @@ function renderDuelSheet() {
   // Nudge — always phrased from POINTS_PER_SESSION (ruling 6: never re-inline values).
   const nudgeEl = document.getElementById('duelNudge');
   if (nudgeEl) {
+    nudgeEl.style.display = finished ? 'none' : '';
     const gap = theirPts - myPts;
     nudgeEl.textContent = gap > 0
       ? (gap <= POINTS_PER_SESSION ? 'One session takes the lead →' : `Down ${gap} — every session is ${POINTS_PER_SESSION} pts →`)
       : gap === 0 ? 'Dead even — next session takes the lead →'
       : 'You\'re ahead — one more session locks it in →';
+  }
+  if (removeEl) {
+    removeEl.style.display = '';
+    const armed = duelRemoveArmed === bd.id;
+    removeEl.classList.toggle('armed', armed);
+    if (!armed) removeEl.textContent = finished ? 'Remove from my list' : 'End this duel';
   }
 }
 
@@ -12006,9 +12508,8 @@ async function saveProfileName() {
   if (error || !saved?.length) { showToast('Could not save name'); return; }
   if (dashboardData.userTargets) dashboardData.userTargets.name = name;
   else dashboardData.userTargets = { name };
-  // Home scoreboard reads the cached leaderboard row FIRST — patch that one in-memory row.
-  const myLbRow = (dashboardData.leaderboard || []).find(r => r.user_id === currentUser.id);
-  if (myLbRow) myLbRow.name = name;
+  // The duel boards carry my own name too (from users.name, server-side) — patch them in memory.
+  [dashboardData.homeBoard, dashboardData.openBoard].forEach(b => { if (b?.people?.me) b.people.me.name = name; });
   renderDashboard();
   renderYouTab();
   showToast('Name saved');

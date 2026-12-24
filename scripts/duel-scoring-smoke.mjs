@@ -12,7 +12,7 @@
  *        to grey on the partner side so the split stays readable.
  *   [S2] duelBarBackground(): a two-colour split sized by each side's share (30 v 100 ->
  *        23.1%), 50/50 at 0-0, both colours present.
- *   [S3] both renderers take colours from duelSideColors(), never grey a side's points by
+ *   [S3] both renderers take colours from duelSideColors(<that duel's opponent>) (0030), never grey a side's points by
  *        who is losing, and paint the bar with duelBarBackground() at full width.
  *   [S4] duelStreak() goes through liveStreak(): a streak last credited 10 days ago reads 0,
  *        one credited yesterday keeps its value; the duel's srcOf() uses it.
@@ -44,8 +44,13 @@ vm.runInContext(['localDateStr', 'liveStreak', 'duelSideColors', 'duelBarBackgro
   const a = ctx.duelSideColors();
   ctx.dashboardData = { userTargets: { theme_color: '#E8547A' }, partnerTargets: { theme_color: '#e8547a' } };
   const b = ctx.duelSideColors();
-  check('[S1]', a.mine === '#1B5E38' && a.theirs === '#e8547a' && b.mine === '#E8547A' && b.theirs === '#888888',
-    `own colours per side (${a.mine}/${a.theirs}); same pick -> partner grey (${b.mine}/${b.theirs})`);
+  // 0030: a duel against someone who is NOT the partner wears THAT person's colour.
+  ctx.dashboardData = { userTargets: { theme_color: '#1B5E38' }, partnerTargets: { theme_color: '#e8547a' } };
+  const c = ctx.duelSideColors({ theme_color: '#3366ff' });
+  const d = ctx.duelSideColors({ theme_color: '#1b5e38' });
+  check('[S1]', a.mine === '#1B5E38' && a.theirs === '#e8547a' && b.mine === '#E8547A' && b.theirs === '#888888'
+    && c.mine === '#1B5E38' && c.theirs === '#3366ff' && d.theirs === '#888888',
+    `own colours per side (${a.mine}/${a.theirs}); same pick -> partner grey (${b.mine}/${b.theirs}); non-partner opponent (${c.theirs}), same pick grey (${d.theirs})`);
 }
 { // [S2]
   const c = { mine: '#1B5E38', theirs: '#e8547a' };
@@ -57,7 +62,8 @@ vm.runInContext(['localDateStr', 'liveStreak', 'duelSideColors', 'duelBarBackgro
 { // [S3]
   const ok = ['renderDashboard', 'renderDuelSheet'].map(n => {
     const b = slice(n);
-    return /duelSideColors\(\)/.test(b) && !/iWin \? myColor|!iWin \? theirColor/.test(b)
+    // 0030 (multiple duels): each renderer passes the opponent of the duel it draws.
+    return /duelSideColors\((hd|bd)\??\.them\)/.test(b) && !/iWin \? myColor|!iWin \? theirColor/.test(b)
       && /PtsEl\.style\.color = myColor/.test(b) && /PtsEl\.style\.color = theirColor/.test(b);
   });
   const dash = slice('renderDashboard');

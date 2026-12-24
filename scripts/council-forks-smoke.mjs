@@ -126,11 +126,14 @@ const sliceOf = (name) => code.slice(code.indexOf(`function ${name}(`),
 // BUG-265 moved the two-colour read into ONE helper, duelSideColors(), that both surfaces
 // call; the check follows the read there instead of accepting a renderer that reads neither.
 const readsBoth = (src) => /userTargets\?\.theme_color|ut\?\.theme_color/.test(src) && /partnerTargets\?\.theme_color/.test(src);
+// 0030 (multiple duels): the helper takes the drawn duel's opponent, defaulting to the partner.
+const helperReadsBoth = (src) => /userTargets\?\.theme_color/.test(src)
+  && /function duelSideColors\(opponent = dashboardData\.partnerTargets\)/.test(src) && /opponent\?\.theme_color/.test(src);
 const colorsHelper = sliceOf('duelSideColors');
 for (const fn of ['renderDashboard', 'renderDuelSheet']) {
   const body = sliceOf(fn);
   check(`[259-e] ${fn}() still reads BOTH colours`,
-    readsBoth(body) || (/duelSideColors\(\)/.test(body) && readsBoth(colorsHelper)),
+    readsBoth(body) || (/duelSideColors\((hd|bd)\??\.them\)/.test(body) && helperReadsBoth(colorsHelper)),
     `${fn} no longer renders one of the two colours — "scoped to the duel" means the duel still SHOWS both`);
 }
 

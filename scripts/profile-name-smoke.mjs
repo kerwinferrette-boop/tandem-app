@@ -21,7 +21,9 @@ else {
   if (/from\('users'\)\.upsert\(/.test(f)) fail.push('handler upserts a partial users row (fails users.email NOT NULL)');
   if (!/\.trim\(\)/.test(f) || !/if \(!name\)/.test(f)) fail.push('handler does not reject empty/whitespace');
   if (!/\{ data: saved, error \}/.test(f) || !/if \(error \|\| !saved\?\.length\)/.test(f)) fail.push('handler ignores the write error or a 0-row update');
-  if (!/myLbRow\.name = name/.test(f)) fail.push('cached leaderboard row not patched (Home would show old name)');
+  // 0030 (multiple duels): Home's duel card reads the duel boards, not a leaderboard row; the
+  // boards carry my own name, so both cached boards must be patched.
+  if (!/\[dashboardData\.homeBoard, dashboardData\.openBoard\]\.forEach\(b => \{ if \(b\?\.people\?\.me\) b\.people\.me\.name = name; \}\)/.test(f)) fail.push('cached duel boards not patched (Home would show old name)');
   if (!/renderYouTab\(\)/.test(f) || !/renderDashboard\(\)/.test(f)) fail.push('surfaces not re-rendered');
 }
 if (!/profileNameInput'\)[\s\S]{0,80}userTargets\?\.name/.test(html)) fail.push('openProfileModal does not prefill from userTargets.name');
