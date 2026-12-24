@@ -23,11 +23,14 @@
 //   C4     the reviewer's view of C1: check mode exits 0 and prints the copy note
 //   S1     the side output's own decisions STILL move the structural hash. One sweep,
 //          one field per goal: name, r, w, sets, block label
-//   S2/S3  so do the cardio finisher's duration (a field no day field list names)
-//          and the day rationale
+//   S2/S3  so do the cardio finisher's duration and the day rationale
+//   D1-D6  BUG-312: a change to a day-array field the lists used to miss (cardio
+//          duration, rest, authoredRest, supersetGroup, tier, block superset), one
+//          sweep each, moves the getProgram structural hash on exactly the combos
+//          that emit it
 //
-// DOES NOT COVER: `duration` and `cardioDesc` on day arrays (in neither hash, see
-// program-snapshot.mjs), an array-valued side output (none exists today), or whether any program is correct — see program-snapshot.mjs.
+// DOES NOT COVER: a day-array field the generator starts emitting after 2026-12-24
+// and nobody lists, an array-valued side output (none exists today), or whether any program is correct — see program-snapshot.mjs.
 // Run: node scripts/snapshot-copy-channel-smoke.mjs
 // ═══════════════════════════════════════════════════════
 import vm from 'node:vm';
@@ -72,6 +75,17 @@ getProgram = (function (orig) { return function () {
   sideReason: onSideDay(`function (day) { day.rationale = day.rationale + ' PROBE'; }`),
 };
 
+// BUG-312: one mutation per field, on getProgram()'s day arrays.
+const DAY_FIELDS = [['D1', 'duration'], ['D2', 'rest'], ['D3', 'authoredRest'], ['D4', 'supersetGroup'], ['D5', 'tier']];
+const onDays = (body) => `
+getProgram = (function (orig) { return function () {
+  const out = orig.apply(this, arguments);
+  for (const day of out) for (const b of day.blocks) { ${body} }
+  return out;
+}; })(getProgram);`;
+for (const [, f] of DAY_FIELDS) MUTATIONS[`day_${f}`] = onDays(`for (const ex of b.exs) if (ex.${f} !== undefined) ex.${f} = ex.${f} + 'x';`);
+MUTATIONS.day_blockSuperset = onDays('if (b.superset) b.superset = false;');
+
 const work = mkdtempSync(join(tmpdir(), 'snapshot-copy-'));
 let failures = 0;
 const check = (id, ok, msg) => { console.log(`${ok ? 'PASS' : 'FAIL'}  [${id}] ${msg}`); if (!ok) failures++; };
@@ -106,8 +120,14 @@ try {
   const probeName = api.EXERCISE_BANK[BANK_KEY].name;
   const has = (days) => (days || []).some(d => (d.blocks || []).some(b => (b.exs || []).some(e => e.name === probeName)));
   const emits = new Set(), withSide = new Set(); let sideOnly = 0;
+  const carries = Object.fromEntries([...DAY_FIELDS.map(([, f]) => f), 'blockSuperset'].map(f => [f, new Set()]));
   for (const { combo, args } of combos()) {
-    const inDays = has(api.getProgram(...args));
+    const gp = api.getProgram(...args);
+    for (const day of gp) for (const b of day.blocks) {
+      if (b.superset) carries.blockSuperset.add(combo);
+      for (const ex of b.exs) for (const [, f] of DAY_FIELDS) if (ex[f] !== undefined) carries[f].add(combo);
+    }
+    const inDays = has(gp);
     const engine = api.buildDynamicProgram(...args) || [];
     const inEngine = has(engine), inSide = has([engine.shouldersArmsDay || {}]);
     if (engine.shouldersArmsDay) withSide.add(combo);
@@ -140,6 +160,11 @@ try {
   for (const [id, name] of [['S1', 'sideFields'], ['S2', 'sideDur'], ['S3', 'sideReason']]) {
     const n = moved(name, 'buildDynamicProgram').length;
     check(id, n === withSide.size, `${name}: buildDynamicProgram structural hash moved on ${n} (want ${withSide.size})`);
+  }
+  for (const [id, f] of [...DAY_FIELDS, ['D6', 'blockSuperset']]) {
+    const m = moved(`day_${f}`, 'getProgram');
+    check(id, carries[f].size > 0 && m.length === carries[f].size && m.every(c => carries[f].has(c)),
+      `${f}: getProgram structural hash moved on ${m.length} (want the ${carries[f].size} combos that emit it)`);
   }
 } catch (e) {
   check('RUN', false, e.message);
