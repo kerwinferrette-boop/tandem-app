@@ -3068,3 +3068,18 @@ for "what ships".
 > push lands on.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-103 — SC-78 again: I fixed the shallow-clone gate and tested one clone shape (2026-12-24)
+
+BUG-311. I built `--depth 1` of `main` as the only shallow fixture, saw it go green, and committed
+"a shallow clone no longer reads as a missing fix". A single-branch clone of another branch has no
+`origin/main`; `git fetch origin main` there writes only `FETCH_HEAD`, so the gate still said a
+commit on main did not exist. The pre-ship review and the verifier reproduced it before the push.
+
+**Rule:** when a fix is about a kind of repository, device or input, list the ways that kind is made
+(here: depth, which branch was cloned, single-branch or not) and build one fixture per way before
+claiming the kind. A git fetch whose result a later command reads by ref name uses an explicit
+refspec.
+
+**Enforced by:** `scripts/claims-on-origin-shallow-smoke.mjs` [B1] for this shape. Choosing the
+shapes is judgment — not mechanically checkable.
