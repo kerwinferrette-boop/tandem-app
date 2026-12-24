@@ -4,7 +4,7 @@
 //
 // THE DEFECT. programs.js has MORE THAN ONE inventory of exercises and, before this gate,
 // nothing reconciled them. EXERCISE_BANK is what the generator selects from and what
-// bankIndexByName() (tandem.html) / bankEntryByName() (programs.js) resolve by EXACT name (D20
+// bankIndexByName() (tandem.html) / bankEntryByName() (programs.js) resolve by EXACT name, plus the cardio links in CARDIO_MACHINES (D20
 // recovery, D27 continuity, D31 variety, per-exercise set counts, muscle tags). The app ALSO
 // prescribes from these hard-coded inventories, all covered here:
 //   programs          getProgram()-local static library (male)
@@ -187,7 +187,7 @@ code = code.replace('const activePrograms = isFemale ? femalePrograms : programs
 }
 const __inv = {};
 const ctx = vm.runInNewContext(
-  `(function() { ${code}; return { getProgram, buildDynamicProgram, EXERCISE_BANK }; })()`, { console, __inv });
+  `(function() { ${code}; return { getProgram, buildDynamicProgram, EXERCISE_BANK, bankEntryByName }; })()`, { console, __inv });
 // One call captures every library: all four are unconditional literals (no early return precedes
 // them, verified 2026-11-21); only the activePrograms SELECTION depends on sex.
 try { ctx.getProgram('build_muscle', 4, 12, 'male', 'full_gym', 'balanced', [], null, { week: 1, phase: 0 }); }
@@ -249,7 +249,7 @@ const otherNameKeys = keyCount(SRC) - keyCount(literalText(SRC, 'const EXERCISE_
 
 const setA = {};   // name -> {inventory: hits}
 for (const k of INV) for (const [n, c] of scanned[k].names)
-  if (!bankNames.has(n)) (setA[n] ||= {})[k] = c;
+  if (!ctx.bankEntryByName(n)) (setA[n] ||= {})[k] = c;
 const male = scanned.programs.names, female = scanned.femalePrograms.names;
 const setD = {
   programs_only: [...male.keys()].filter(n => !female.has(n)).sort(),

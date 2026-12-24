@@ -374,7 +374,7 @@ async function boot(page) {
         renderTracker();   // the render seam — a DOM-only swap dies right here
         return {
           shown: document.getElementById('en-' + id)?.textContent?.trim(),
-          stored: (LS.get('tandem_swaps') || {})[window.__swap.orig]?.to || null,
+          stored: LS.get('tandem_swaps_today')?.map?.[window.__swap.orig] || null,
         };
       });
       check('[5b] the chosen substitute SURVIVES a full re-render (resolveUserSwap seam)',
@@ -416,11 +416,12 @@ async function boot(page) {
         if (!card) return { err: 'swapped card not found after reload' };
         const id = card.id.slice(3);
         if (!card.classList.contains('open')) card.click();   // the note lives in the card body
-        const undo = document.querySelector(`#swapnote-${id} span[onclick*="clearExSwap"]`);
+        const undo = [...document.querySelectorAll(`#swapnote-${id} .swap-link`)].find(b => b.textContent === 'Undo');
         if (!undo) return { err: 'no Undo control on the swapped card' };
         // VISIBLE means visible: offsetParent is null for the element or any
         // display:none ancestor. Mutation M4 (swap-note forced hidden) stayed
         // green against a bare querySelector — a hidden Undo is a dead one.
+        undo.closest('.wk-block')?.classList.add('open'); // its block may be closed after a reload
         if (undo.offsetParent === null) return { err: 'Undo exists but is not visible' };
         undo.click();
         renderTracker();
@@ -428,7 +429,7 @@ async function boot(page) {
           cur: card.dataset.curName || null,
           shown: document.getElementById('en-' + id)?.textContent?.trim(),
           wantShown: typeof exDisplayName === 'function' ? exDisplayName(orig) : orig,
-          stored: (LS.get('tandem_swaps') || {})[orig] ?? null,
+          stored: LS.get('tandem_swaps_today')?.map?.[orig] ?? null,
         };
       });
       check('[5d] Undo is VISIBLE on the swapped card and restores the original (store entry deleted)',

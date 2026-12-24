@@ -49,6 +49,7 @@ function ctxFor(startDate, days = 5) {
     cfg: { days, weeks: 12, startDate }, currentWeek: 1, currentDay: 'day1', currentUser: { id: 'any-user' },
     getPhase: () => null, document: { getElementById: () => null },
     LS: { get: k => store[k] ?? null, set: (k, v) => { store[k] = v; } },
+    workoutDraft: () => null, WORKOUT_IDLE_MS: 2 * 60 * 60 * 1000, // nothing logged on this phone
     LSraw: { get: k => raw.has(k) ? raw.get(k) : null, set: (k, v) => raw.set(k, v), del: k => raw.delete(k) },
   };
   vm.createContext(ctx); vm.runInContext(src, ctx);

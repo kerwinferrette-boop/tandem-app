@@ -21,33 +21,6 @@
       }
     },
     {
-      "name": "Bike — Easy Zone 2",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1
-      }
-    },
-    {
-      "name": "Bike — Sprint Intervals",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1
-      }
-    },
-    {
-      "name": "Elliptical or Rower",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1
-      }
-    },
-    {
       "name": "Incline Push-Up",
       "row": "BUG-130",
       "reason": "SUBSTITUTIONS backfill pool entry (not the injury path); bank entry research-gated",
@@ -56,66 +29,11 @@
       }
     },
     {
-      "name": "Incline Treadmill Walk",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1
-      }
-    },
-    {
-      "name": "Incline Treadmill — Intervals",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1
-      }
-    },
-    {
-      "name": "Incline Treadmill — Zone 2",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1
-      }
-    },
-    {
-      "name": "KB Swing — Intervals",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1
-      }
-    },
-    {
       "name": "Landmine Row",
       "row": "BUG-279",
       "reason": "SUBSTITUTIONS backfill pool entry; found by this gate 2026-11-21; bank entry or re-point is research-gated",
       "hits": {
         "SUBSTITUTIONS": 1
-      }
-    },
-    {
-      "name": "Rower — Intervals",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1
-      }
-    },
-    {
-      "name": "Stationary Bike — Zone 2",
-      "row": "BUG-281",
-      "reason": "cardio protocol name, a suffixed variant of a bank base name; resolves to no bank entry; whether cardio must resolve is research-gated",
-      "hits": {
-        "programs": 1,
-        "femalePrograms": 1,
-        "build5_fallback": 1
       }
     }
   ],

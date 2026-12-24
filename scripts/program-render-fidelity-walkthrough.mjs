@@ -179,8 +179,8 @@ async function seedWorkingRMs(page, rm) {
 
 // Scrape the rendered tracker. Every day renders simultaneously as a .workout-view
 // (renderProgramViews :3138-3150) — only one carries .active — so one pass captures the
-// whole week without tab-switching. Block association is positional: .block-label is a
-// SIBLING preceding its .ex-card set (:3218), not a parent, so we walk children in order.
+// whole week without tab-switching. Each block is a .wk-block card holding its .block-label
+// and then its cards, so one walk in document order associates them.
 async function scrapeWeek(page) {
   return page.evaluate(() => {
     const out = { week: currentWeek, days: [] };
@@ -192,7 +192,7 @@ async function scrapeWeek(page) {
         blocks: [],
       };
       let cur = null;
-      for (const node of view.children) {
+      for (const node of view.querySelectorAll('.block-label,.cardio-block,.ex-card')) {
         if (node.classList.contains('block-label')) {
           cur = { label: node.textContent.trim(), exercises: [] };
           day.blocks.push(cur);

@@ -112,11 +112,12 @@ if (sosSrc) {
     LSraw: { get: (k) => rawStore[k], set: (k, v) => { rawStore[k] = v; }, del: (k) => { delete rawStore[k]; } },
     currentUser: { id: 'u1' },
     document: { getElementById: (id) => (id === 'sessionNotesInput' ? el : null) },
-    sb: { from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ eq: () => ({
-      maybeSingle: () => Promise.resolve({ data: { id: 'sess-1', notes: 'felt strong, shoulder ok' } }) }) }) }) }) }) },
+    // Any chain of filters, so adding or dropping one in the app does not break this fixture.
+    sb: { from: () => { const q = { select: () => q, eq: () => q, maybeSingle: () => Promise.resolve({ data: { id: 'sess-1', notes: 'felt strong, shoulder ok' } }) }; return q; } },
     localDateStr: () => '2026-10-05',
     getPhase: () => ({ name: 'Base' }),
     cfg: { goal: 'build', weeks: 8 }, currentWeek: 1, currentDay: 'push',
+    workoutDraft: () => null, // nothing logged on this phone
     __el: el,
   };
   vm.createContext(ctx);

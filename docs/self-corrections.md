@@ -3083,3 +3083,40 @@ refspec.
 
 **Enforced by:** `scripts/claims-on-origin-shallow-smoke.mjs` [B1] for this shape. Choosing the
 shapes is judgment — not mechanically checkable.
+
+## SC-104 — I saved a new store on reload and never asked who else writes the state it copies (2026-12-24)
+
+BUG-229/303. I kept the unfinished workout on the phone, tested leave, reload and pick up, and saw it pass. An
+independent check then found it saved sets twice: Skip never cleared the live sets, so the saved copy carried
+them into the next day's workout, and a look at next week hid ticks that were still held. Memory had been hiding
+both, because a reload used to wipe it. Crediting maxes by slot was the same shape: a swap changes the lift, and
+the slot's old owner got the max.
+
+**Rule:** before making in-memory state durable, list every path that ends, skips, moves or re-labels it (here:
+Finish, Skip, week and day change, swap, un-tick, account change, a refused save) and write one scenario for each.
+A value keyed by position must carry the name it was written under.
+
+**Enforced by:** `scripts/unfinished-workout-smoke.mjs` [F1]-[F8] for these paths. Listing them for the next store
+is judgment, not mechanically checkable.
+
+## SC-105 — a decision card asked two questions and could hold one answer (2026-12-24)
+
+Card BUG-201 covered both the greyed-out settings and starting estimates in the library sign-up. The page stores
+one option per card, so the ruling answered the first and the second had to be asked again.
+
+**Rule:** one card, one question. If a card's text needs "also" or "both fixes", split it before publishing.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-106 — my test cloud enforced an index production does not have (2026-12-24)
+
+The in-memory cloud (`scripts/lib/app-cloud.mjs`) rejected a second `sets` row for the same session, lift and
+number, because migrations/0017 defines that index. I built the re-tick fix on that rejection and two independent
+checks passed it. A `pg_indexes` query before the push showed 0017 was never applied: in production the re-tick
+would have added a second row and counted the set twice.
+
+**Rule:** a migration file is not the database. Before a fake enforces a constraint, or a fix relies on one, read it
+from the live database (`pg_indexes`, `pg_constraint`). If a constraint may or may not be there, test both ways.
+
+**Enforced by:** `unfinished-workout-smoke` [F6b] [F6c] [G1] run with and without the index. Checking the live
+database before writing a fake is judgment, not mechanically checkable.

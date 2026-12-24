@@ -238,6 +238,15 @@ function canonicalSex(sex) {
 // display name (tandem.html's getWeekTarget) needs the entry to read equipment
 // and oneRmFactor off it, and a second hand-maintained name table is exactly what
 // this whole block exists to delete.
+// Cardio blocks name the machine and the protocol together ("Rower — Intervals"), so each such name is
+// linked to its machine here (BUG-281, Kerwin 2026-12-24, option B). A link carries the machine's
+// details only, NEVER a weight: every load path checks that the entry's own name was asked for.
+const CARDIO_MACHINES = {
+  'Incline Treadmill — Zone 2': 'incline-treadmill', 'Incline Treadmill — Intervals': 'incline-treadmill',
+  'Incline Treadmill Walk': 'incline-treadmill', 'Stationary Bike — Zone 2': 'stationary-bike',
+  'Bike — Easy Zone 2': 'stationary-bike', 'Bike — Sprint Intervals': 'stationary-bike',
+  'Rower — Intervals': 'rower', 'KB Swing — Intervals': 'kb-swing', 'Elliptical or Rower': 'elliptical',
+};
 const _seedBankByName = {};
 function bankEntryByName(name) {
   if (!name) return null;
@@ -245,7 +254,7 @@ function bankEntryByName(name) {
     for (const e of Object.values(EXERCISE_BANK)) if (e && e.name) _seedBankByName[e.name] = e;
     Object.defineProperty(_seedBankByName, '__built', { value: true });
   }
-  return _seedBankByName[name] || null;
+  return _seedBankByName[name] || EXERCISE_BANK[CARDIO_MACHINES[name]] || null;
 }
 
 
@@ -2193,15 +2202,18 @@ const MOVEMENT_FAMILIES = {
 //   prune catches statically-injected days (e.g. build5's shoulder block)
 //   that bypass the bank filter.
 // ═══════════════════════════════════════════════════════
+// true when at least one injury family below recognises the text. The onboarding field uses it to say so
+// honestly instead of promising a filter that does nothing (BUG-199, Kerwin 2026-12-24).
+function injuryTextUnderstood(text) { return INJURY_RULES.some(r => r.kw.test(String(text || ''))); }
+const INJURY_RULES = [
+  { kw:/knee/i,                                                ban:/lunge|bulgarian|step-up|hack squat|leg extension|sissy/i },
+  { kw:/(lower ?back|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
+  { kw:/(shoulder|impinge|rotator|labrum|ac ?joint)/i,        ban:/overhead press|arnold|push press|z-press|upright row|behind|military|shoulder press|landmine press/i },
+  { kw:/(elbow|tennis|golfer)/i,                              ban:/skull ?crusher|overhead extension|close-grip/i },
+  { kw:/wrist/i,                                              ban:/barbell curl|skull ?crusher|upright row/i },
+  { kw:/(hip|groin)/i,                                        ban:/sumo|bulgarian|deep squat/i },
+];
 function makeInjuryBlocked(injuries) {
-  const INJURY_RULES = [
-    { kw:/knee/i,                                                ban:/lunge|bulgarian|step-up|hack squat|leg extension|sissy/i },
-    { kw:/(lower ?back|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
-    { kw:/(shoulder|impinge|rotator|labrum|ac ?joint)/i,        ban:/overhead press|arnold|push press|z-press|upright row|behind|military|shoulder press|landmine press/i },
-    { kw:/(elbow|tennis|golfer)/i,                              ban:/skull ?crusher|overhead extension|close-grip/i },
-    { kw:/wrist/i,                                              ban:/barbell curl|skull ?crusher|upright row/i },
-    { kw:/(hip|groin)/i,                                        ban:/sumo|bulgarian|deep squat/i },
-  ];
   const injStr = String(injuries || '');
   const injuryBans = INJURY_RULES.filter(r => r.kw.test(injStr)).map(r => r.ban);
   return (name) => injuryBans.some(re => re.test(name || ''));
@@ -2570,14 +2582,100 @@ const patternClash = (e, usedPatterns) => {
   return (p && usedPatterns.has(p)) ? 1 : 0;
 };
 
+// ── ONE-OFF PLACE FILTER (Kerwin, 2026-12-24: "need a prompt for gym, hotel, or at home") ──
+// The three bank tiers cannot say "squat rack and dumbbells, no cables": a barbell is full_gym,
+// and so is every cable and machine. opts.gear lists what the room HAS. It only ever NARROWS the
+// tier-legal pool, so D9's tier law holds by construction; absent means no filter. This is about
+// what equipment exists, not training science, so there is no citation to give.
+// A home list also excludes stations a rack and dumbbells do not include. A flat/adjustable
+// bench is ASSUMED, not asked.
+const GEAR_PULLUP_BAR_RX = /\b(Pull-Up|Chin-Up|Hanging|Toes-to-Bar)\b/;
+const GEAR_GYM_STATION_RX = /\b(Landmine|Decline|Trap Bar|EZ-Bar|Dips)\b/;
+function gearAllows(e, gear) {
+  if (!Array.isArray(gear)) return true;
+  if (!e || GEAR_GYM_STATION_RX.test(e.name)) return false;
+  if (GEAR_PULLUP_BAR_RX.test(e.name) && !gear.includes('pullup_bar')) return false;
+  return e.equipment === 'bodyweight' || gear.includes(e.equipment);
+}
+
+// ── ONE-OFF TIME FIT (Kerwin, 2026-12-24: "how much time do you have?") ──
+// SHOULD: short on time, multi-joint lifts stay and isolation goes first — D3, D28 (NSCA), and
+// Iversen et al. 2021, Sports Med 51:2079-2095, PMC8449772 (read as abstract and key points, not
+// in full). Time comes from estimateSessionMinutes(), the one home for that.
+// DID: of every version of this day that fits, keep the one with the most compounds, then full
+// compound sets, then the Zone 2 finisher (part of what makes Fat Burn itself), then accessories,
+// then core. Accessories that train no major muscle group go first (D28). A compound never drops
+// below 3 sets. The order after "compounds first" is an ENGINEERING DEFAULT, not cited.
+// If nothing fits, the shortest version is returned and the day card shows its real estimate.
+const ONEOFF_MIN_COMPOUND_SETS = 3; // UNSOURCED engineering default
+function fitDayToMinutes(day, opts) {
+  if (!day) return day;
+  const plain = (e) => { const { supersetGroup, rest, authoredRest, ...x } = e; return x; };
+  const comp = [], core = [], acc = [], cardio = [];
+  for (const b of day.blocks) {
+    if (b.cardio) cardio.push(b);
+    else for (const e of b.exs) (e.isCore ? core : e.compound ? comp : acc).push(plain(e));
+  }
+  const bankByName = Object.fromEntries(Object.values(EXERCISE_BANK).map(e => [e.name, e]));
+  const isMajor = (e) => ((bankByName[e.name] || {}).muscleGroups?.primary || [])
+    .some(g => MAJOR_MUSCLE_GROUP_TOKENS.some(t => g === t || g.startsWith(t + '_')));
+  const accByWorth = [...acc].sort((a, b) => (isMajor(b) ? 1 : 0) - (isMajor(a) ? 1 : 0)); // stable: slot order within
+  const fullSets = Math.max(0, ...comp.map(e => e.sets));
+  const setSteps = comp.length ? [...new Set([fullSets, ONEOFF_MIN_COMPOUND_SETS])] : [0];
+  let shortest = null;
+  for (let nc = comp.length; nc >= Math.min(1, comp.length); nc--)
+    for (const sets of setSteps)
+      for (let cd = cardio.length; cd >= 0; cd--)
+        for (let na = acc.length; na >= (comp.length ? 0 : 1); na--)
+          for (let nk = core.length; nk >= 0; nk--) {
+            const keep = new Set(accByWorth.slice(0, na));
+            const cand = { ...day, blocks: oneOffBlocks(
+              comp.slice(0, nc).map(e => ({ ...e, sets: Math.min(e.sets, sets) })),
+              acc.filter(e => keep.has(e)), core.slice(0, nk), opts).concat(cardio.slice(0, cd)) };
+            const min = estimateSessionMinutes(cand, opts.goal, opts.phase);
+            if (min <= opts.maxMinutes) return cand;
+            if (!shortest || min < shortest.min) shortest = { min, cand };
+          }
+  return shortest.cand;
+}
+// The lifting blocks of a one-off, in order. One home, read by getSingleDay and the time fit.
+function oneOffBlocks(comp, acc, core, opts) {
+  const blocks = [];
+  if (comp.length) blocks.push({ label: 'Compound Block', exs: comp });
+  if (acc.length) {
+    // Supersets are a great fit for a one-off (time-crunched, no progression to
+    // protect). Opt-in via opts.supersets — pairs accessories, never the compounds.
+    //
+    // Rest and eligibility BOTH come from SUPERSET_CFG — the same table the weekly
+    // path reads in applySupersets(). This used to be a hardcoded 45, which meant
+    // "how long do you rest between superset pairs" had two different answers
+    // depending on which path built the day, and the goal-specific values below
+    // (fat_burn 30s for the EPOC effect, transform 60s) were silently unreachable
+    // from the one-off. A goal with no SUPERSET_CFG entry — build_muscle — gets no
+    // supersets here for the same reason it gets none weekly, rather than getting
+    // them at some third arbitrary rest value.
+    const ssRest = SUPERSET_CFG[opts.goal]?.rest;
+    if (opts.supersets && ssRest != null && acc.length >= 2) blocks.push(...pairIntoSupersets(acc, ssRest));
+    else blocks.push({ label: 'Accessory Block', exs: acc });
+  }
+  // Label names no rest number. A block heading that asserts a window the render
+  // layer then overrides is a lie printed directly above the truth — this one read
+  // "Rest 30 sec" over lines rendering 45/60/75s. Rest is stated once, on the
+  // exercise line, by whoever actually owns it.
+  if (core.length) blocks.push({ label: 'Core Block', exs: core });
+  return blocks;
+}
+
 function getSingleDay(focus, opts = {}) {
+  if (Number.isFinite(opts.maxMinutes) && opts.maxMinutes > 0)
+    return fitDayToMinutes(getSingleDay(focus, { ...opts, maxMinutes: null }), opts);
   const key = String(focus || '').toLowerCase().replace(/[\s-]+/g, '_');
   const slots = FOCUS_SLOTS[key];
   if (!slots) return null;
   const tierOrder = ['home', 'hotel_gym', 'full_gym'];
   const reqIdx = tierOrder.indexOf(opts.tier || 'full_gym');
   const injuryBlocked = makeInjuryBlocked(opts.injuries);
-  const tierOk = (e) => tierOrder.indexOf(e.tier) <= (reqIdx < 0 ? 2 : reqIdx);
+  const tierOk = (e) => tierOrder.indexOf(e.tier) <= (reqIdx < 0 ? 2 : reqIdx) && gearAllows(e, opts.gear);
   // groupsMatch — identical prefix rule to buildDynamicProgram's
   // BUG-87 (2026-08-18): the trailing `|| a.startsWith(g)` bare-prefix fallback let a
   // slot's group name collide with an unrelated muscle tag that merely shares a leading
@@ -2914,36 +3012,14 @@ function getSingleDay(focus, opts = {}) {
     // the goal's accessory window like every other non-compound movement.
     core.push(mk(c, `k${i}`, { sets: 3 }));
   }
-  const blocks = [];
-  if (comp.length) blocks.push({ label: 'Compound Block', exs: comp });
-  if (acc.length) {
-    // Supersets are a great fit for a one-off (time-crunched, no progression to
-    // protect). Opt-in via opts.supersets — pairs accessories, never the compounds.
-    //
-    // Rest and eligibility BOTH come from SUPERSET_CFG — the same table the weekly
-    // path reads in applySupersets(). This used to be a hardcoded 45, which meant
-    // "how long do you rest between superset pairs" had two different answers
-    // depending on which path built the day, and the goal-specific values below
-    // (fat_burn 30s for the EPOC effect, transform 60s) were silently unreachable
-    // from the one-off. A goal with no SUPERSET_CFG entry — build_muscle — gets no
-    // supersets here for the same reason it gets none weekly, rather than getting
-    // them at some third arbitrary rest value.
-    const ssRest = SUPERSET_CFG[opts.goal]?.rest;
-    if (opts.supersets && ssRest != null && acc.length >= 2) blocks.push(...pairIntoSupersets(acc, ssRest));
-    else blocks.push({ label: 'Accessory Block', exs: acc });
-  }
-  // Label names no rest number. A block heading that asserts a window the render
-  // layer then overrides is a lie printed directly above the truth — this one read
-  // "Rest 30 sec" over lines rendering 45/60/75s. Rest is stated once, on the
-  // exercise line, by whoever actually owns it.
-  if (core.length) blocks.push({ label: 'Core Block', exs: core });
+  const blocks = oneOffBlocks(comp, acc, core, opts);
   if (opts.cardio) {
     const cardio = select(ONEOFF_CARDIO_GROUPS, 'cardio', used) || Object.values(EXERCISE_BANK).find(e => e.category === 'cardio' && tierOk(e));
     if (cardio) blocks.push({ label: 'Zone 2 · 20 min', cardio: true, exs: [mk(cardio, 'card', { sets: 1, duration: 20, cardioOnly: true, unit: 'sec', r: 1 })] });
   }
   const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
   const day = { key: 'oneoff', oneOff: true, focus: key, label: `${label} Day`, color: 'var(--accent)',
-    rationale: `One-off ${label} session — compound-first, ${opts.tier || 'full_gym'} tier. Not part of a periodized program.`, blocks };
+    rationale: `One-off ${label} session — compound-first, ${opts.placeLabel || `${opts.tier || 'full_gym'} tier`}. Not part of a periodized program.`, blocks };
   if (!steeringActive) return day;
 
   // ── D20's "soft, never hard-excludes" — the LAST mile ────────────────────────
@@ -5808,7 +5884,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
   // silent 0 lb for an unknown entry.
   const withSeedW = (ex) => {
     const e = bankEntryByName(ex.name);
-    if (!e) throw new Error(`femalePrograms: '${ex.name}' is not an EXERCISE_BANK name, so it has no starting load`);
+    if (e?.name !== ex.name) throw new Error(`femalePrograms: '${ex.name}' is not an EXERCISE_BANK name, so it has no starting load`);
     return { ...ex, w: seedWeight(e, { sex: 'F' }) };
   };
   const femalePrograms = {

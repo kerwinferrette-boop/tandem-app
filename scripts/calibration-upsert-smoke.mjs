@@ -80,8 +80,8 @@ const EXISTING_LIFT = {
   'Barbell Back Squat': { achieved_weight_lbs: 335, achieved_reps: 6,  achieved_date: '2026-06-01' },
 };
 
-function makeCtx() {
-  const captured = { upserts: [], userUpdates: [] };
+function makeCtx(ctxOpts = {}) {
+  const captured = { upserts: [], userUpdates: [], toasts: [] };
   const sb = {
     from(table) {
       const api = {
@@ -96,6 +96,7 @@ function makeCtx() {
         upsert(rows, opts) { captured.upserts.push({ table: this._t, rows, opts }); return Promise.resolve({ data: rows }); },
         update(patch) { captured.userUpdates.push({ table: this._t, patch }); return this; },
         then(res) {
+          if (this._t === 'users') return Promise.resolve({ data: ctxOpts.usersWriteLost ? [] : [{ id: USER }], error: null }).then(res);
           if (this._t === 'sets') return Promise.resolve({ data: SESSION_SETS }).then(res);
           if (this._t === 'personal_records') {
             return Promise.resolve({
@@ -112,6 +113,7 @@ function makeCtx() {
     sb, console,
     cfg: { goal: 'build_muscle', weeks: 8 },
     localDateStr: () => '2026-11-15',
+    showToast: (m) => captured.toasts.push(m),
     Math, Object, Promise, Number, parseFloat, parseInt,
   };
   vm.createContext(ctx);
@@ -144,6 +146,12 @@ check('BUG-263: every row carries every NOT NULL personal_records column (an ups
 check('BUG-263: a kept historical best keeps the lift that earned it (335 x 6 on 2026-06-01), not this session\'s',
       !!byName['Barbell Back Squat'] && byName['Barbell Back Squat'].achieved_weight_lbs === 335
       && byName['Barbell Back Squat'].achieved_reps === 6 && byName['Barbell Back Squat'].achieved_date === '2026-06-01');
+check('a calibration flag that saved shows no warning', captured.toasts.length === 0);
+{
+  const lost = makeCtx({ usersWriteLost: true });
+  await lost.ctx.computeCalibration1RMs(SESSION, USER);
+  check('a calibration flag that did not save says so (Kerwin 2026-12-24)', lost.captured.toasts.some(t => /Could not save calibration/.test(t)));
+}
 check('users.calibration_complete is still marked', captured.userUpdates.some(u => u.patch?.calibration_complete === true));
 
 console.log(failures === 0 ? '\nALL PASS' : `\n${failures} FAILURE(S)`);
