@@ -21,7 +21,9 @@
  *
  * KNOWN LIMITS: a tally is recognised by shape ("8/8", "ALL 45 CHECKS PASS", "45 of 45
  * passed"); other phrasings are missed. Words with no number ("all checks pass") are not
- * counted. A date or ratio written as N/M with N <= M and M >= 4 reads as a tally. FALSE
+ * counted. "ALL 94 PASS" not directly after "verify" is missed, "10 of 97 failed" is read as a
+ * pass count (so it is never marked FALSE, only NOT RE-RUN), and a lone all-pass claim quoted
+ * from another commit is judged against this one. A date or ratio written as N/M with N <= M and M >= 4 reads as a tally. FALSE
  * means the suite failed HERE against an all-pass claim: read the failed check names before
  * blaming the commit, since a machine without Chromium fails the browser checks.
  */
