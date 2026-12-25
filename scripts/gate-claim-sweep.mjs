@@ -19,9 +19,11 @@
  * NOT part of `npm run verify` (its guard is): a history-reading check would turn CI red on a
  * message nobody can amend, and CI's clone is shallow (SC-53).
  *
- * KNOWN LIMITS: a tally is recognised by shape ("8/8", "ALL 45 CHECKS PASS", "45 checks
- * passed"). Words ("all checks pass") and "both gates green" are not counted. A date or ratio
- * written as N/M with N <= M and M >= 4 reads as a tally.
+ * KNOWN LIMITS: a tally is recognised by shape ("8/8", "ALL 45 CHECKS PASS", "45 of 45
+ * passed"); other phrasings are missed. Words with no number ("all checks pass") are not
+ * counted. A date or ratio written as N/M with N <= M and M >= 4 reads as a tally. FALSE
+ * means the suite failed HERE against an all-pass claim: read the failed check names before
+ * blaming the commit, since a machine without Chromium fails the browser checks.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -40,34 +42,58 @@ const range = args.find((a, i) => !a.startsWith('--') && (sinceAt < 0 || i !== s
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).trim();
 const cannot = why => { console.log(`GATE CLAIM SWEEP — could not look: ${why}`); process.exit(2); };
 
-/** The tally a message claims: { bucket, claims: [text], suite: {passed,total}|null } */
+/** The tally a message claims: { bucket, claims: [text], suites: [{passed,total}] } */
 export function classify(message) {
   // A claim can wrap across lines, so match on one normalised line.
   const text = message.replace(/\s+/g, ' ').replace(/`/g, '');
   const claims = [];
-  let suite = null;
+  const suites = [];
   // Full suite, most specific first. Each match is blanked so it is not counted again as B.
   let rest = text;
   const take = (re, read) => {
     rest = rest.replace(re, (m, ...g) => {
       claims.push(m.trim());
-      suite ??= read(g.map(Number));
+      suites.push(read(g.map(Number)));
       return ' | ';
     });
   };
-  take(/\bALL (\d+) (?:REGISTERED )?CHECKS PASS(?:ED)?\b/gi, ([n]) => ({ passed: n, total: n }));
-  take(/\b(\d+)\/(\d+) CHECK\(S\) FAILED\b/gi, ([x, n]) => ({ passed: n - x, total: n }));
-  // "verify 45/45", "verify = 44/44", "npm run verify → 37/38", "npm run verify: 39/40".
-  take(/\b(?:npm run )?verify\b(?!:)[ :=]*(?:(?:->|→|=>|[-–—])\s*)?(\d+)\/(\d+)(?!\d)(?: (?:checks )?(?:PASS(?:ED)?|green))?/gi,
-    ([a, b]) => ({ passed: a, total: b }));
-  take(/\b(?:npm run )?verify:\s*(\d+)\/(\d+)(?!\d)/gi, ([a, b]) => ({ passed: a, total: b }));
+  const all = ([n]) => ({ passed: n, total: n });
+  const of = ([a, b]) => ({ passed: a, total: b });
+  const red = ([x, n]) => ({ passed: n - x, total: n });
+  const V = String.raw`\b(?:npm run )?verify\b(?!:\w)(?: green)?[ :=(]*(?:(?:->|→|=>|[-–—])\s*)?`;
+  take(/\bALL (\d+) (?:REGISTERED )?CHECKS PASS(?:ED)?\b/gi, all);
+  take(/\b(\d+)\/(\d+) CHECK\(S\) FAILED\b/gi, red);
+  take(new RegExp(V + String.raw`(\d+)\/(\d+) (?:checks )?(?:FAIL(?:ED)?|RED)\b`, 'gi'), red);
+  take(new RegExp(V + String.raw`ALL (\d+) (?:checks )?(?:PASS(?:ED)?|green)`, 'gi'), all);
+  // "verify 45/45", "verify = 44/44", "npm run verify → 37/38", "verify 97 of 97", "verify green (97/97)".
+  take(new RegExp(V + String.raw`(\d+)(?:\/| of )(\d+)(?!\d)\)?(?: (?:checks )?(?:PASS(?:ED)?|green))?`, 'gi'), of);
   const full = claims.length;
+  const word = String.raw`(?:PASS(?:ED)?|FAIL(?:ED)?|RED|green)`;
+  const other = [
+    new RegExp(String.raw`(?<![\w./-])\d+\/\d+ ${word}\b`, 'gi'),
+    /\b\d+ of \d+ (?:checks )?(?:pass(?:ed)?|green)\b/gi,
+    /\b\d+ (?:registered )?checks,? (?:all )?(?:pass(?:ed)?|green)\b/gi,
+    /\b\d+ passed,? \d+ failed\b/gi,
+  ];
+  for (const re of other) rest = rest.replace(re, m => { claims.push(m); return ' | '; });
   for (const m of rest.matchAll(/(?<![\w./-])(\d+)\/(\d+)(?![\d/]|\.\d|-\d)/g)) {
     const [, a, b] = m.map(Number);
     if (a <= b && b >= 4) claims.push(m[0]);
   }
-  for (const m of rest.matchAll(/\b(\d+) (?:registered )?checks (?:all )?pass(?:ed)?\b/gi)) claims.push(m[0]);
-  return { bucket: full ? 'A' : claims.length ? 'B' : 'C', claims, suite };
+  return { bucket: full ? 'A' : claims.length ? 'B' : 'C', claims, suites };
+}
+
+/**
+ * FALSE is only said of an all-pass claim. A red tally in a message is often a quote of an
+ * earlier state ("at base 3/97 failed"), so a mismatch there proves nothing about this commit,
+ * and two different suite tallies cannot both describe it.
+ */
+function judge(suites, m) {
+  const distinct = [...new Set(suites.map(x => `${x.passed}/${x.total}`))];
+  if (distinct.length !== 1) return 'NOT RE-RUN';
+  const c = suites[0];
+  if (m.passed === c.passed && m.total === c.total) return 'TRUE';
+  return c.passed === c.total ? 'FALSE' : 'NOT RE-RUN';
 }
 
 /** Run the whole suite at a commit in a throwaway worktree. */
@@ -84,7 +110,9 @@ function measure(sha) {
     const pass = out.match(/^ALL (\d+) CHECKS PASS/m);
     const fail = out.match(/^(\d+)\/(\d+) CHECK\(S\) FAILED/m);
     if (pass && run.status === 0) return { passed: +pass[1], total: +pass[1], exit: 0 };
-    if (fail) return { passed: fail[2] - fail[1], total: +fail[2], exit: run.status };
+    // Name what failed here: a red run can be this machine's fault (no browser), not the claim's.
+    const failing = [...out.matchAll(/^\s+FAIL\s{2}(.{1,60})/gm)].map(x => x[1].trim()).slice(0, 5);
+    if (fail) return { passed: fail[2] - fail[1], total: +fail[2], exit: run.status, failing };
     return { why: `no summary line (exit ${run.status})` };
   } catch (e) {
     return { why: String(e.message).split('\n')[0] };
@@ -118,13 +146,14 @@ for (const c of commits) {
   count[r.bucket]++;
   if (r.bucket === 'C') continue;
   let measured = '-', verdict = 'NOT RE-RUN';
-  if (rerun && r.suite) {
+  if (rerun && r.suites.length) {
     const m = measure(c.sha);
     if (m.why) measured = m.why;
     else {
       measured = `${m.passed}/${m.total}`;
-      verdict = m.passed === r.suite.passed && m.total === r.suite.total ? 'TRUE' : 'FALSE';
+      verdict = judge(r.suites, m);
       if (verdict === 'FALSE') falseClaims++;
+      if (m.failing?.length) measured += ` (failed here: ${m.failing.join('; ')})`;
     }
   }
   rows.push(`  ${c.sha.slice(0, 7)}  ${c.date}  ${r.bucket}  claimed: ${r.claims.join(', ')}  measured: ${measured}  ${verdict}`);
