@@ -3120,3 +3120,15 @@ from the live database (`pg_indexes`, `pg_constraint`). If a constraint may or m
 
 **Enforced by:** `unfinished-workout-smoke` [F6b] [F6c] [G1] run with and without the index. Checking the live
 database before writing a fake is judgment, not mechanically checkable.
+
+## SC-107 — a gate result in a commit message is a claim nothing checks (BUG-227, 2026-12-25)
+
+Commit messages here kept carrying gate tallies after Kerwin ruled them out on 2026-10-05, including
+ones written by this loop. A reader cannot tell a true tally from a false one by looking.
+
+**Rule:** a commit message carries no tally of any kind, sub-script scores included. Point at the
+captured output or the CI job. To find out whether an old claim was true, re-run it at that commit.
+
+**Enforced by:** `scripts/gate-claim-sweep.mjs` (run by hand or by a routine; it is not part of
+`npm run verify`, because a message cannot be amended without a force push). Its guard,
+`gate-claim-sweep-smoke.mjs`, is in verify. Nothing runs the sweep itself automatically.
