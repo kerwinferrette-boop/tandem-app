@@ -11257,6 +11257,24 @@ function muscleGroupFromLabel(label) {
   return 'full';
 }
 
+// BUG-164 (Kerwin's rulings 2026-12-24 and 12-25): on 2- and 3-day weeks a day is judged by what
+// its big lifts mainly train, not by its name. It counts for every area (push, pull, legs) that a
+// compound lift's primary muscles fall in, and two days sharing an area get the goal's same-group
+// gap. "Push + Pull" read as 'full', which skipped the gap. 4+ day weeks keep the label buckets.
+// This is Kerwin's product rule, not a cited recovery finding: the gap hours stay RECOVERY_PARAMS.
+function dayTrainingAreas(day) {
+  const areas = new Set();
+  for (const b of day?.blocks || []) for (const ex of b.exs || []) {
+    if (!ex.compound) continue;
+    for (const m of bankEntryByName(ex.name)?.muscleGroups?.primary || []) {
+      if (/^(pec_|anterior_delt|lateral_delt|tricep)/.test(m)) areas.add('push');
+      else if (/^(lat_dorsi|rhomboid|lower_trap|middle_trap|upper_trap|posterior_delt|bicep|brachi)/.test(m)) areas.add('pull');
+      else if (/^(quad|glute|hamstring|adductor|gastrocnemius|calf|soleus|erector)/.test(m)) areas.add('legs');
+    }
+  }
+  return [...areas];
+}
+
 // Returns false if placing dayIdx at slotIdx violates:
 //   - sameGroupMinGap: too few slots between same-muscle-group sessions (recovery science)
 //   - maxConsecutive: too many back-to-back training days without rest (fatigue accumulation)
@@ -11270,12 +11288,11 @@ function canPlaceDay(placed, groups, dayIdx, slotIdx, sameGroupMinGap, maxConsec
   for (let s = slotIdx - 1; s > slotIdx - 7 && has(s); s--) run++;
   for (let s = slotIdx + 1; s < slotIdx + 7 && has(s); s++) run++;
   if (Math.min(run, 7) > maxConsecutive) return false;
-  const myGroup = groups[dayIdx];
-  if (myGroup !== 'full') {
-    for (const p of placed) {
-      const d = Math.abs(slotIdx - p.slot);
-      if (groups[p.dayIdx] === myGroup && Math.min(d, 7 - d) < sameGroupMinGap) return false;
-    }
+  // A day's group is one label bucket, or (2-3 day weeks) the list of areas it trains.
+  const mine = [].concat(groups[dayIdx]).filter(g => g !== 'full');
+  for (const p of placed) {
+    const d = Math.abs(slotIdx - p.slot);
+    if (Math.min(d, 7 - d) < sameGroupMinGap && [].concat(groups[p.dayIdx]).some(g => mine.includes(g))) return false;
   }
   return true;
 }
@@ -11298,7 +11315,11 @@ function computeWeekCadence(numDays, goal, dayObjects) {
   // Recovery comes from the split design (PPL×2 spaces each muscle ~72h), not interspersed
   // rest, so the relaxed cap is the FIRST choice there, keeping Day 7 = Rest.
   const primaryCap  = numDays >= 6 ? feasibleCap : rec.maxConsecutive;
-  const groups = dayObjects.map(d => muscleGroupFromLabel(d.label));
+  // A day with no big lift the bank knows falls back to its label bucket.
+  const groups = dayObjects.map(d => {
+    const areas = numDays <= 3 ? dayTrainingAreas(d) : [];
+    return areas.length ? areas : muscleGroupFromLabel(d.label);
+  });
   const slots  = Array(7).fill('rest');
   const placed = [];
   let cursor = 0;

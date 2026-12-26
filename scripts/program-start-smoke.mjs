@@ -115,6 +115,7 @@ const localDateStrSrc = grab('localDateStr', /function localDateStr\([\s\S]*?\n\
 const cdbSrc = grab('calendarDaysBetween', /function calendarDaysBetween\([\s\S]*?\n\}/);
 const recovSrc = grab('RECOVERY_PARAMS', /const RECOVERY_PARAMS = \{[\s\S]*?\};/);
 const mgflSrc = grab('muscleGroupFromLabel', /function muscleGroupFromLabel\(label\) \{[\s\S]*?\n\}/);
+const dtaSrc = grab('dayTrainingAreas', /function dayTrainingAreas\(day\) \{[\s\S]*?\n\}/);
 const cpdSrc = grab('canPlaceDay', /function canPlaceDay\([\s\S]*?\n\}/);
 const cwcSrc = grab('computeWeekCadence', /function computeWeekCadence\([\s\S]*?\n\}/);
 const gwsSrc = grab('getWeekSchedule', /function getWeekSchedule\(\) \{[\s\S]*?\n\}/);
@@ -144,7 +145,7 @@ function buildContext() {
   vm.createContext(ctx);
   vm.runInContext(fixedDateSrc, ctx);
   vm.runInContext(
-    [oneoffSrc, recovSrc, mgflSrc, cpdSrc, cwcSrc, localDateStrSrc, cdbSrc, ibpsSrc, iphrSrc, cscSrc, pqpSrc, npdkSrc, gwsSrc, odSrc,
+    [oneoffSrc, recovSrc, mgflSrc, dtaSrc, cpdSrc, cwcSrc, localDateStrSrc, cdbSrc, ibpsSrc, iphrSrc, cscSrc, pqpSrc, npdkSrc, gwsSrc, odSrc,
      'this.Date = FixedDate;', // every extracted function below must see the fixed "now"
      'this.ONEOFF_SESSION_TYPE = ONEOFF_SESSION_TYPE;',
      'this.getOverdueDays = getOverdueDays; this.nextProgramDayKey = nextProgramDayKey;',
