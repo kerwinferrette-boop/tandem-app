@@ -1727,7 +1727,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
             placeholder="e.g. bad knees, lower back, shoulder impingement"
             style="width:100%;box-sizing:border-box;">
           <div class="tx-11-w300-muted" style="margin-top:6px;">
-            <span class="injury-hint">Knee, lower back, shoulder, elbow, wrist, hip and groin: lifts that commonly aggravate them are left out. Other areas are not filtered yet.</span>
+            <span class="injury-hint">Knee, lower back, neck, shoulder, elbow, wrist, hip, groin and hamstring: lifts that commonly aggravate them are left out. Other areas are not filtered yet.</span>
           </div>
         </div>
 
@@ -1941,7 +1941,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
               placeholder="e.g. bad knees, lower back, shoulder impingement"
               style="width:100%;box-sizing:border-box;">
             <div class="tx-11-w300-muted" style="margin-top:6px;">
-              <span class="injury-hint">Knee, lower back, shoulder, elbow, wrist, hip and groin: lifts that commonly aggravate them are left out. Other areas are not filtered yet.</span>
+              <span class="injury-hint">Knee, lower back, neck, shoulder, elbow, wrist, hip, groin and hamstring: lifts that commonly aggravate them are left out. Other areas are not filtered yet.</span>
             </div>
           </div>
         </div>
@@ -3948,7 +3948,7 @@ function paintInjuryHint(input) {
   const none = /^(none|no|nothing|n\/?a)\.?$/i.test(text);
   hint.classList.toggle('tx-amber', !!text && !none && !injuryTextUnderstood(text));
   hint.textContent = !text || none || injuryTextUnderstood(text)
-    ? 'Knee, lower back, shoulder, elbow, wrist, hip and groin: lifts that commonly aggravate them are left out. Other areas are not filtered yet.'
+    ? 'Knee, lower back, neck, shoulder, elbow, wrist, hip, groin and hamstring: lifts that commonly aggravate them are left out. Other areas are not filtered yet.'
     : 'We can\'t filter lifts for that area yet, so nothing will be left out for it. Skip or swap anything that hurts.';
 }
 

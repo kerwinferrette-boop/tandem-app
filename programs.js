@@ -1449,7 +1449,7 @@ const EXERCISE_BANK = {
     name:'Trap Bar Deadlift', videoId:null,
     muscleGroups:{primary:['quad_vastus_lateralis','glute_max'],secondary:['hamstring','erector_spinae','lat_dorsi']},
     emphasis:['quads','glutes','lower_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The deadlift pattern\'s own answer for lifters whose lower back limits a conventional pull. A systematic review synthesizing two cross-over EMG studies (Martín-Fuentes, Oliva-Lozano & Muyor, 2020) found the hex/trap bar produces comparable-to-greater quad activation than the straight-bar deadlift while measurably reducing erector spinae and biceps femoris activation — the reviewers\' own language frames it as an appropriate variant specifically for lifters with lower-back issues. Choose this over the conventional barbell-deadlift when back-sparing, quad-dominant mechanics are the priority; choose the straight bar when maximum posterior-chain (hamstring/erector) loading is the goal, since that is what the straight bar trades back for.',
+    why:'The deadlift pattern\'s own answer for lifters whose lower back limits a conventional pull. A systematic review synthesizing two cross-over EMG studies (Martín-Fuentes, Oliva-Lozano & Muyor, 2020) found the hex/trap bar produces comparable-to-greater quad activation than the straight-bar deadlift while measurably reducing erector spinae and biceps femoris activation. Choose this over the conventional barbell-deadlift when back-sparing, quad-dominant mechanics are the priority; choose the straight bar when maximum posterior-chain (hamstring/erector) loading is the goal, since that is what the straight bar trades back for.',
     cues:['Step inside the hex bar, feet hip-width, handles at your sides','Hinge to grip the handles — shins vertical, chest up, neutral spine','Push the floor away through mid-foot as you stand; bar path stays vertical','Lock out by extending the hips — do not lean back at the top']},
   'romanian-deadlift':{
     name:'Romanian Deadlift', videoId:'JCXUYuzwNrM',
@@ -2206,12 +2206,19 @@ const MOVEMENT_FAMILIES = {
 // honestly instead of promising a filter that does nothing (BUG-199, Kerwin 2026-12-24).
 function injuryTextUnderstood(text) { return INJURY_RULES.some(r => r.kw.test(String(text || ''))); }
 const INJURY_RULES = [
-  { kw:/knee/i,                                                ban:/lunge|bulgarian|step-up|hack squat|leg extension|sissy/i },
-  { kw:/(lower ?back|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
+  { kw:/(knee|\bacl\b|menisc)/i,                               ban:/lunge|bulgarian|step-up|hack squat|leg extension|sissy/i },
+  { kw:/(low(er)?[ -]?back|(?<!(upper|middle|mid)[ -])back pain|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
   { kw:/(shoulder|impinge|rotator|labrum|ac ?joint)/i,        ban:/overhead press|arnold|push press|z-press|upright row|behind|military|shoulder press|landmine press/i },
   { kw:/(elbow|tennis|golfer)/i,                              ban:/skull ?crusher|overhead extension|close-grip/i },
   { kw:/wrist/i,                                              ban:/barbell curl|skull ?crusher|upright row/i },
   { kw:/(hip|groin)/i,                                        ban:/sumo|bulgarian|deep squat/i },
+  // BUG-199 (Kerwin 2026-12-25, card bug-199-areas, option A): neck loses overhead pressing,
+  // hamstring loses deadlift-type lifts and Nordic curls. Good Morning counts as
+  // deadlift-type: its own cue says "same pattern as RDL", and without this it replaced the banned
+  // deadlifts (30 -> 50 slots across the weekly matrix). Matching an injury to lift names is
+  // judgment, not a cited list. Ankle and Achilles are held until home has a replacement.
+  { kw:/(\bneck\b|cervical)/i,                                  ban:/overhead press|arnold|push press|z-press|military|shoulder press|behind/i },
+  { kw:/(hamstring|\bhammy\b)/i,                                 ban:/deadlift|romanian|\brdl\b|good morning|nordic curl/i },
 ];
 function makeInjuryBlocked(injuries) {
   const injStr = String(injuries || '');
