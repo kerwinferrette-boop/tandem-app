@@ -3132,3 +3132,19 @@ captured output or the CI job. To find out whether an old claim was true, re-run
 **Enforced by:** `scripts/gate-claim-sweep.mjs` (run by hand or by a routine; it is not part of
 `npm run verify`, because a message cannot be amended without a force push). Its guard,
 `gate-claim-sweep-smoke.mjs`, is in verify. Nothing runs the sweep itself automatically.
+
+## SC-108 — I widened a keyword pattern and tested only the words it should catch (2026-12-26)
+
+**What happened.** BUG-199 added "back pain" and "low back" to the injury patterns with no word boundary,
+so "slow back" and "below back" triggered the lower-back ban. In the same change I removed ONE clause
+of the Trap Bar Deadlift text that the new pattern flagged, and left two more in the same string that
+said the same thing in words no check matches. Independent reviewers found both.
+
+**Mechanism.** I took the guard's output as the list of defects. It only reports what its own words match.
+
+**Rule.** A new or widened text pattern ships with strings that CONTAIN the keyword inside another word
+and must not match. When a check flags one sentence of a string, reread the whole string for the same
+claim before calling it fixed.
+
+**Enforced by:** `scripts/injury-vocabulary-smoke.mjs` (the inside-a-word cases) for this pattern. The
+reread half is judgment, not mechanically checkable.
