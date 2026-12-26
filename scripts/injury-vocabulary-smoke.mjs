@@ -38,6 +38,9 @@ for (const [words, lifts] of CASES) for (const w of words) {
 // lifts that must survive: the rules are narrow
 for (const [w, n] of [['neck', 'Flat Barbell Press'], ['neck', 'Landmine Press'], ['hamstring', 'Reverse Nordic'], ['hamstring', 'Slider Leg Curl'], ['upper back pain', 'Barbell Deadlift']])
   if (P.makeInjuryBlocked(w)(n)) fails.push(`"${w}" wrongly blocks ${n}`);
+// the words match as words, not inside others
+for (const w of ['slow back', 'below back', 'shallow back pain', 'yellow background', 'upperback pain'])
+  if (P.makeInjuryBlocked(w)('Barbell Deadlift')) fails.push(`"${w}" wrongly reads as a back injury`);
 // held by the ruling
 for (const w of ['ankle', 'achilles']) {
   if (P.injuryTextUnderstood(w)) fails.push(`"${w}" reads as understood, but no rule was approved for it`);

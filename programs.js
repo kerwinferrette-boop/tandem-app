@@ -2207,7 +2207,7 @@ const MOVEMENT_FAMILIES = {
 function injuryTextUnderstood(text) { return INJURY_RULES.some(r => r.kw.test(String(text || ''))); }
 const INJURY_RULES = [
   { kw:/(knee|\bacl\b|menisc)/i,                               ban:/lunge|bulgarian|step-up|hack squat|leg extension|sissy/i },
-  { kw:/(low(er)?[ -]?back|(?<!(upper|middle|mid)[ -])back pain|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
+  { kw:/(\blow(er)?[ -]?back|(?<!(upper|middle|mid)[ -])\bback pain|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
   { kw:/(shoulder|impinge|rotator|labrum|ac ?joint)/i,        ban:/overhead press|arnold|push press|z-press|upright row|behind|military|shoulder press|landmine press/i },
   { kw:/(elbow|tennis|golfer)/i,                              ban:/skull ?crusher|overhead extension|close-grip/i },
   { kw:/wrist/i,                                              ban:/barbell curl|skull ?crusher|upright row/i },
