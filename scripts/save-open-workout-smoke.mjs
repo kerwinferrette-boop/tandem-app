@@ -53,6 +53,28 @@ try {
   cloud.fail = { method: 'POST', table: 'sets', left: 1 };
   const f = await scenario({ pointer: true, sets: two });
   check(f.toasts.some(t => /Sync error/.test(t)) && f.sets.length === 0, 'a refused save still says so', f);
+  // Save shares the queue ticks use, so a slower tick, an un-tick, a second tap or Finish cannot cross it.
+  const race = (what) => page.evaluate(async (what) => {
+    LSraw.set('tandem_active_session_id', 'open'); window.__toasts = []; currentDay = 'day1';
+    for (const k of Object.keys(sessionSetsMap)) delete sessionSetsMap[k];
+    sessionSetsMap['bm-x'] = [1, 2].map(n => ({ w: '100', r: '5', set: n, name: 'Bench Press' }));
+    const key = setIdentityKey('Bench Press', 2);
+    let release; const slow = pendingSetInserts[key] = new Promise(r => { release = r; });
+    slow.then(() => { if (pendingSetInserts[key] === slow) delete pendingSetInserts[key]; });
+    const saves = [saveExerciseToCloud('bm-x')];
+    if (what === 'double') saves.push(saveExerciseToCloud('bm-x'));
+    if (what === 'untick') { sessionSetsMap['bm-x'].pop(); deleteCloudSetRow('bm-x', 1); }
+    if (what === 'finish') { finishSession(); }
+    release(); await Promise.all(saves); await awaitPendingSetInserts();
+    await new Promise(r => setTimeout(r, 1500));
+    return { pointer: LSraw.get('tandem_active_session_id'), toasts: window.__toasts };
+  }, what);
+  const fresh = () => { cloud.fail = null; cloud.db.workout_sessions = [{ id: 'open', user_id: 'u1', session_date: today, day_type: 'day1', week_number: 1, completed: false, session_type: 'strength' }]; cloud.db.sets = []; };
+  const nums = () => cloud.db.sets.map(x => x.set_number).sort().join();
+  fresh(); let q = await race('untick'); check(nums() === '1', 'a set un-ticked while Save waits stays out of the cloud', { sets: cloud.db.sets, q });
+  fresh(); q = await race('double'); check(nums() === '1,2', 'two taps on Save send each set once', { sets: cloud.db.sets, q });
+  fresh(); q = await race('finish'); check(nums() === '1,2' && !q.pointer && cloud.db.workout_sessions.length === 1 && cloud.db.workout_sessions[0].completed === true,
+    'Finish during a waiting Save: one finished workout, and the phone lets go of it', { sets: cloud.db.sets, rows: cloud.db.workout_sessions, q });
 } catch (e) { check(false, e.message.split('\n')[0]); }
 finally { await browser.close(); cloud.close(); }
 process.exit(failures ? 1 : 0);
