@@ -3148,3 +3148,19 @@ claim before calling it fixed.
 
 **Enforced by:** `scripts/injury-vocabulary-smoke.mjs` (the inside-a-word cases) for this pattern. The
 reread half is judgment, not mechanically checkable.
+
+## SC-109 — SC-104 again: I moved a button onto the shared workout and never listed who else writes it meanwhile (2026-12-27)
+
+**What happened (BUG-319).** Save built its own session row. I pointed it at `startOrResumeSession()`, wrote a
+guard for a quiet page, and it passed. The independent check then crossed Save with an un-tick, a second tap
+and Finish, and wrote wrong sets. My second attempt queued Save behind ticks but read the ticked sets after
+waiting while queuing only the sets present at the tap, so a set ticked during a Save was written twice. Neither
+attempt reached main. Also: the first red run of my Finish case failed for the wrong reason, because the test
+set ticks without the workout draft a real tick stores.
+
+**Rule:** before changing a path that writes shared workout state, write one case for each other writer arriving
+while it waits (tick, un-tick, re-tick, second tap, Finish, swap, a request that never answers), with network
+delay, BEFORE the first fix. What a queued task reads must be the same set it was queued for. A test that fills
+state by hand must use the app's own save call for that state.
+
+**Enforced by:** judgment, not mechanically checkable.
