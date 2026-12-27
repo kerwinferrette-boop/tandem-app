@@ -62,7 +62,7 @@ async function run(id) {
     currentCloudSessionId: 'PROGRAM-SESSION', localDateStr: () => '2026-10-05',
     currentSessionNotes: () => null,
     // BUG-319: the program session comes from its one owner; a one-off must never ask for it.
-    awaitPendingSetInserts: async () => 0,
+    savingExercise: new Set(), pendingSetInserts: {},
     startOrResumeSession: async () => { writes.push({ table: 'workout_sessions', op: 'open' }); return 'PROGRAM-SESSION'; },
     calcRM: (w, r) => w * (1 + r / 30),
     showToast: () => {}, console, Math, Set, parseFloat, parseInt,
