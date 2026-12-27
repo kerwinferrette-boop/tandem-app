@@ -6377,6 +6377,7 @@ const sessionPrCache = {}; // exerciseName → best est1rm seen this session; pr
 //     leave it behind — see deleteCloudSetRow() below.
 const cloudSetRowIds = {};
 const pendingSetInserts = {};
+const savingExercise = new Set(); // exercises whose Save is still running
 // Identities the cloud may hold in an old version: un-ticked, or saved, without its confirmation. On disk under its own key, because the
 // workout's own copy goes away with its last set and this must not.
 let unsentSetDeletes = new Set();
@@ -7119,10 +7120,22 @@ async function saveExerciseToCloud(id) {
     showToast('One-off sets are saved when you tap Finish');
     return;
   }
-  const sets = sessionSetsMap[id];
-  if (!sets?.length) return;
+  if (!sessionSetsMap[id]?.length || savingExercise.has(id)) return; // a second tap adds nothing
+  savingExercise.add(id);
   if (!sessionStartTime) sessionStartTime = Date.now();
+  // BUG-319: Save waits in the same queue as ticks. An un-tick or Finish that follows waits for this
+  // save, and this save writes only what is still ticked once the ticks ahead of it have landed.
+  const ahead = Object.values(pendingSetInserts);
+  const keys = sessionSetsMap[id].map(s => setIdentityKey(s.name || id, s.set || 1));
+  const run = (async () => {
   try {
+    await Promise.allSettled(ahead);
+    if (!sessionSetsMap[id]?.length) return; // finished or un-ticked meanwhile
+    // The open workout has one owner, startOrResumeSession(). Building a row here instead hit the
+    // one-workout-a-day index whenever a set had not reached the cloud yet, and showed "Sync error".
+    const sessionUUID = await startOrResumeSession();
+    currentCloudSessionId = sessionUUID;
+    const sets = sessionSetsMap[id] || []; // read now: the wait may have changed what is ticked
     const setRows = sets
       .map(s => {
         const w = parseFloat(s.w) || 0, r = parseInt(s.r) || 0;
@@ -7153,15 +7166,11 @@ async function saveExerciseToCloud(id) {
       .filter(s => s.reps > 0); // weight 0 is a bodyweight or timed set, and it is sent too (as at Finish)
     if (!setRows.length) return;
 
-    // BUG-319: the open workout has one owner, startOrResumeSession(). Building a row here instead hit the
-    // one-workout-a-day index whenever a set had not reached the cloud yet, and showed "Sync error".
-    await awaitPendingSetInserts(); // a tick still on its way is not missing
-    currentCloudSessionId = await startOrResumeSession();
-    setRows.forEach(r => { r.session_id = currentCloudSessionId; });
+    setRows.forEach(r => { r.session_id = sessionUUID; });
     const notes = currentSessionNotes(); // an empty box never erases saved notes; Finish owns that
     if (notes) {
       const { error: notesError } = await sb.from('workout_sessions').update({ notes })
-        .eq('id', currentCloudSessionId).eq('user_id', currentUser.id);
+        .eq('id', sessionUUID).eq('user_id', currentUser.id);
       if (notesError) throw notesError;
     }
 
@@ -7182,7 +7191,7 @@ async function saveExerciseToCloud(id) {
     const syncedNames = [...new Set(setRows.map(r => r.exercise_name))];
     const { data: alreadyInCloud, error: readErr } = await sb.from('sets')
       .select('exercise_name, set_number')
-      .eq('session_id', currentCloudSessionId)
+      .eq('session_id', sessionUUID)
       .in('exercise_name', syncedNames);
     // A failed read must not become a blind insert — that would trade a missing set
     // for a duplicated one. Surface it instead; the sets are still safe locally.
@@ -7200,7 +7209,13 @@ async function saveExerciseToCloud(id) {
   } catch(e) {
     console.warn('Exercise sync error:', e);
     showToast('Sync error — saved locally');
+  } finally {
+    savingExercise.delete(id);
   }
+  })();
+  keys.forEach(k => { pendingSetInserts[k] = run; });
+  await run;
+  keys.forEach(k => { if (pendingSetInserts[k] === run) delete pendingSetInserts[k]; });
 }
 
 async function manualSaveExercise(id) {

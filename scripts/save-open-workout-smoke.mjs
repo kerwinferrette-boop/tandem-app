@@ -56,8 +56,10 @@ try {
   // Save shares the queue ticks use, so a slower tick, an un-tick, a second tap or Finish cannot cross it.
   const race = (what) => page.evaluate(async (what) => {
     LSraw.set('tandem_active_session_id', 'open'); window.__toasts = []; currentDay = 'day1';
+    ensureWorkoutLoaded(); // load first: the first load clears what is in memory
     for (const k of Object.keys(sessionSetsMap)) delete sessionSetsMap[k];
     sessionSetsMap['bm-x'] = [1, 2].map(n => ({ w: '100', r: '5', set: n, name: 'Bench Press' }));
+    saveWorkoutDraft(); // a real tick stores the draft; Finish reads it
     const key = setIdentityKey('Bench Press', 2);
     let release; const slow = pendingSetInserts[key] = new Promise(r => { release = r; });
     slow.then(() => { if (pendingSetInserts[key] === slow) delete pendingSetInserts[key]; });
