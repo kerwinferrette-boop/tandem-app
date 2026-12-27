@@ -47,6 +47,7 @@ async function run(id) {
   const chain = (table) => {
     const q = {
       upsert: (p) => { writes.push({ table, op: 'upsert', p }); return q; },
+      update: (p) => { writes.push({ table, op: 'update', p }); return q; },
       insert: (p) => { writes.push({ table, op: 'insert', p }); return Promise.resolve({ error: null }); },
       select: () => q, eq: () => q,
       in: () => Promise.resolve({ data: [], error: null }),
@@ -59,7 +60,11 @@ async function run(id) {
     sessionSetsMap: { [id]: [{ w: '100', r: '5', set: 1, name: 'Bench Press' }] },
     sessionStartTime: 1, currentWeek: 1, currentDay: 'push', cfg: { goal: 'strength' },
     currentCloudSessionId: 'PROGRAM-SESSION', localDateStr: () => '2026-10-05',
-    currentSessionNotes: () => null, calcRM: (w, r) => w * (1 + r / 30),
+    currentSessionNotes: () => null,
+    // BUG-319: the program session comes from its one owner; a one-off must never ask for it.
+    awaitPendingSetInserts: async () => 0,
+    startOrResumeSession: async () => { writes.push({ table: 'workout_sessions', op: 'open' }); return 'PROGRAM-SESSION'; },
+    calcRM: (w, r) => w * (1 + r / 30),
     showToast: () => {}, console, Math, Set, parseFloat, parseInt,
   };
   vm.createContext(ctx);
@@ -72,8 +77,8 @@ const one = await run('oneoff-strength-0');
 check('one-off id: no workout_sessions/sets write at all', one.writes.length === 0);
 check('one-off id: program currentCloudSessionId left untouched', one.sessionId === 'PROGRAM-SESSION');
 const reg = await run('bm-bench');
-check('program id: still upserts the program session', reg.writes.some(w => w.table === 'workout_sessions' && w.op === 'upsert'));
-check('program id: still inserts its sets', reg.writes.some(w => w.table === 'sets' && w.op === 'insert'));
+check('program id: asks for the open program session', reg.writes.some(w => w.table === 'workout_sessions' && w.op === 'open'));
+check('program id: still inserts its sets into it', reg.writes.some(w => w.table === 'sets' && w.op === 'insert' && w.p.every(r => r.session_id === 'PROGRAM-SESSION')));
 
 // BUG-170 follow-up: the per-card Save control must not be rendered for oneoff- cards (a
 // toast-only button is the reorderWeek() shape). SOURCE-level: the render template line that

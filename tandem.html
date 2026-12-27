@@ -7123,29 +7123,10 @@ async function saveExerciseToCloud(id) {
   if (!sets?.length) return;
   if (!sessionStartTime) sessionStartTime = Date.now();
   try {
-    const sessionPayload = {
-      user_id: currentUser.id,
-      session_date: localDateStr(), // BUG-018/027: local day, not UTC timestamp
-      week_number: currentWeek,
-      day_type: currentDay,
-      program_goal: cfg.goal,
-      completed: false,
-      notes: currentSessionNotes() || null
-    };
-    if (currentCloudSessionId) sessionPayload.id = currentCloudSessionId;
-    const { data: sessionData, error: sessionError } = await sb
-      .from('workout_sessions')
-      .upsert(sessionPayload, { onConflict: 'id' })
-      .select('id')
-      .single();
-    if (sessionError) throw sessionError;
-    currentCloudSessionId = sessionData.id;
-
     const setRows = sets
       .map(s => {
         const w = parseFloat(s.w) || 0, r = parseInt(s.r) || 0;
         return {
-          session_id: currentCloudSessionId,
           user_id: currentUser.id,
           // BUG-49: `id` is the bank SLOT id (bm-bench, tr-row, oneoff-<key>-<i>), not a
           // movement name. Everything downstream is name-keyed — getRecommendation's
@@ -7169,8 +7150,20 @@ async function saveExerciseToCloud(id) {
           estimated_1rm_lbs: w > 0 && r > 0 ? Math.round(calcRM(w, r)) : null
         };
       })
-      .filter(s => s.weight_lbs > 0 && s.reps > 0);
+      .filter(s => s.reps > 0); // weight 0 is a bodyweight or timed set, and it is sent too (as at Finish)
     if (!setRows.length) return;
+
+    // BUG-319: the open workout has one owner, startOrResumeSession(). Building a row here instead hit the
+    // one-workout-a-day index whenever a set had not reached the cloud yet, and showed "Sync error".
+    await awaitPendingSetInserts(); // a tick still on its way is not missing
+    currentCloudSessionId = await startOrResumeSession();
+    setRows.forEach(r => { r.session_id = currentCloudSessionId; });
+    const notes = currentSessionNotes(); // an empty box never erases saved notes; Finish owns that
+    if (notes) {
+      const { error: notesError } = await sb.from('workout_sessions').update({ notes })
+        .eq('id', currentCloudSessionId).eq('user_id', currentUser.id);
+      if (notesError) throw notesError;
+    }
 
     // BUG-49 follow-on: Save is a REPAIR, not a second write.
     // logSet() already inserts every set as it is logged, keyed by the SAME
