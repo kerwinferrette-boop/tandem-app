@@ -155,6 +155,7 @@ const CHECKS = [
   { name: 'BUG-310 recovery banner muscle names (vm — the one-off recovery banner, rendered for every bank exercise under every goal, lists only names from a pinned vocabulary, once each, inside that goal\'s own window; the rendered muscle-week card takes its labels from the same map; each assertion proven red by its own mutation)', run: () => execFileSync('node', [join(scriptsDir, 'recency-banner-names-smoke.mjs')], { stdio: 'inherit' }) },
   { name: 'BUG-227 gate-claim sweep (throwaway repo — a full-suite tally in a commit message is re-run at its own commit and measured TRUE or FALSE; every other tally is listed as a violation; a range git cannot read exits non-zero)', run: () => execFileSync('node', [join(scriptsDir, 'gate-claim-sweep-smoke.mjs')], { stdio: 'inherit' }) },
   { name: 'BUG-321 program days per week (Playwright: adopting a program of another length takes its count and the weekly schedule never throws; going back to the generated plan restores the old count)', run: () => execFileSync('node', [join(scriptsDir, 'library-days-smoke.mjs')], { stdio: 'inherit' }) },
+  { name: 'BUG-319 Save joins the open workout (Playwright + real supabase-js on an in-memory cloud: a set that missed the cloud goes into the open workout, no second row, bodyweight sets too, a refused save still says so)', run: () => execFileSync('node', [join(scriptsDir, 'save-open-workout-smoke.mjs')], { stdio: 'inherit' }) },
 ];
 
 // ── BUG-246: the suite may not silently shrink ───────────────────────────
