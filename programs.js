@@ -195,6 +195,7 @@ const SEED_WEIGHTS = {
     'Lat Pulldown': 40,
     'Arnold Press': 15,
     'Cable Lateral Raise': 7.5,
+    'Single-Arm Cable Lateral Raise': 7.5,
     'Lying Leg Curl': 30, 'Seated Leg Curl': 30,
     'Cable Kickback': 15,
     'Leg Extension': 30
@@ -210,6 +211,7 @@ const SEED_WEIGHTS = {
     'Lat Pulldown': 80,
     'Barbell Overhead Press': 75,
     'Cable Lateral Raise': 15,
+    'Single-Arm Cable Lateral Raise': 15,
     'Lying Leg Curl': 60, 'Seated Leg Curl': 60,
     'Leg Extension': 70
   }
