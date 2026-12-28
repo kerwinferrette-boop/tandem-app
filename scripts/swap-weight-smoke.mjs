@@ -90,6 +90,36 @@ const check = (label, cond, detail) => {
         LS.del('tandem_swaps_today');
         return { n, bad, undoBad, reloadBad, raise, aside };
       }, sex);
+      // a card with a deleted row, and "+ Set" after the swap (found by the independent verifier)
+      const g = await page.evaluate((sex) => {
+        LS.del('tandem_swaps_today'); renderTracker();
+        const card = [...document.querySelectorAll('.ex-card')].find(c => c.dataset.curName === 'Barbell Overhead Press');
+        if (!card) return { missing: true };
+        const id = card.id.slice(3), rows = () => [...card.querySelectorAll('input')].filter(i => /-w\d+$/.test(i.id)).map(i => i.value);
+        const out = {};
+        for (const gap of [0, 1]) {
+          LS.del('tandem_swaps_today'); renderTracker();
+          const c = document.getElementById('ec-' + id);
+          const del = document.getElementById(`sr-${id}-${gap}`).querySelector('.set-del'); deleteSet(id, gap, del);
+          applySwap(id, 'Arnold Press');
+          out['gap' + gap] = [...c.querySelectorAll('input')].filter(i => /-w\d+$/.test(i.id)).map(i => i.value);
+        }
+        for (const [key, to] of [['add', 'Arnold Press'], ['addBw', 'Band Overhead Press']]) {
+          LS.del('tandem_swaps_today'); renderTracker();
+          const c = document.getElementById('ec-' + id);
+          document.getElementById(`${id}-r0`).value = '7'; // typed, not ticked
+          applySwap(id, to);
+          c.querySelector('[onclick^="addSet("]').click();
+          out[key] = [...c.querySelectorAll('input')].filter(i => /-w\d+$/.test(i.id)).map(i => i.value);
+          out[key + 'Reps'] = document.getElementById(`${id}-r0`).value;
+        }
+        LS.del('tandem_swaps_today');
+        out.own = String(seedWeight(bankEntryByName('Arnold Press'), { sex }));
+        return out;
+      }, sex);
+      check(`[S5] ${sex}: a card with a deleted set row gets the new weight on every row left`, !g.missing && [g.gap0, g.gap1].every(a => a.length > 1 && a.every(v => v === g.own)), JSON.stringify(g));
+      check(`[S6] ${sex}: "+ Set" after a swap adds the new lift's weight`, !g.missing && g.add.every(v => v === g.own) && g.addBw.every(v => v === ''), JSON.stringify(g));
+      check(`[S7] ${sex}: reps typed before the swap are kept`, !g.missing && g.addReps === '7', JSON.stringify(g));
       check(`[S0] ${sex}: fixture offers unscalable swaps`, r.n > 5, `${r.n}`);
       check(`[S1] ${sex}: ${r.n} swaps show the new lift's own starting weight`, !r.bad.length, `${r.bad.length}: ${r.bad.slice(0, 4).join(' | ')}`);
       check(`[S2] ${sex}: the same numbers after a re-render (${r.aside} swaps the render sets aside)`, !r.reloadBad.length, r.reloadBad.slice(0, 4).join(' | '));
