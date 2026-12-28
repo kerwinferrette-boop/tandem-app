@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
+import { buildNotionPage, RAW_MARKER } from "./notion-payload.js"
 
 // BUG-90: the browser sends a CORS preflight (OPTIONS) before the real POST.
 // Without these headers and an explicit OPTIONS branch, the preflight itself
@@ -41,89 +42,19 @@ Deno.serve(async (req: Request) => {
       return new Response(JSON.stringify({ error: 'Report not found' }), { status: 404, headers: corsHeaders })
     }
 
-    // Resolve reporter name from known UUIDs
-    const isDani = report.user_id === '3a6e34b7-d197-47b4-bedb-de49bbe552fb'
-    const isKerwin = report.user_id === 'e636007d-194f-4440-a2cc-9bc514957c64'
-    const reportedByLabel = isDani ? 'Dani' : isKerwin ? 'Kerwin' : 'Unknown'
-    const notionReportedBy = isDani ? 'Dani' : 'Kerwin'
-
-    // Step 2: Expand with Claude API
-    const claudeRes = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': Deno.env.get('ANTHROPIC_API_KEY')!,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 700,
-        system: `You are a QA engineer for Tandem, a couples fitness competition web app. Expand the user bug report into a structured report. Output EXACTLY in this format with each label on its own line:\n\nSUMMARY: [one sentence]\nSTEPS_TO_REPRODUCE: [numbered steps inferred from description]\nEXPECTED_BEHAVIOR: [what should have happened]\nACTUAL_BEHAVIOR: [what actually happened]\nSEVERITY: [one of exactly: P0 Blocks Workout / P1 Wrong Data / P2 Visual UX]\nERROR_MESSAGE: [any error message mentioned, or None reported]\n\nKeep it under 300 words total. Be specific and actionable.`,
-        messages: [{
-          role: 'user',
-          content: `Reported by: ${reportedByLabel}\nDescription: "${report.description}"\nScreenshot attached: ${report.screenshot_url ? 'Yes' : 'No'}`
-        }]
-      })
-    })
-
-    const claudeData = await claudeRes.json()
-    if (!claudeRes.ok) {
-      throw new Error(`Claude API ${claudeRes.status}: ${JSON.stringify(claudeData).slice(0, 500)}`)
-    }
-    const expanded: string = claudeData.content?.[0]?.text ?? report.description
-
-    // Parse structured fields from Claude output
-    const extract = (label: string): string => {
-      const match = expanded.match(new RegExp(`${label}:\\s*([\\s\\S]+?)(?=\\n[A-Z_]+:|$)`))
-      return match ? match[1].trim() : ''
+    // Already logged (a retry, a double tap, or a backfill that got here
+    // first): hand back the existing page rather than filing a duplicate.
+    if (report.notion_page_url) {
+      return new Response(
+        JSON.stringify({ ok: true, notion_url: report.notion_page_url, already_logged: true }),
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      )
     }
 
-    const summary = extract('SUMMARY') || report.description.slice(0, 100)
-    const steps = extract('STEPS_TO_REPRODUCE')
-    const expected = extract('EXPECTED_BEHAVIOR')
-    const actual = extract('ACTUAL_BEHAVIOR')
-    const severityRaw = extract('SEVERITY').toLowerCase()
-    const errorMsg = extract('ERROR_MESSAGE')
-
-    const severityMap: Record<string, string> = {
-      'p0': 'P0 Blocks Workout',
-      'p1': 'P1 Wrong Data',
-      'p2': 'P2 Visual UX'
-    }
-    const severityKey = Object.keys(severityMap).find(k => severityRaw.startsWith(k))
-    const severity = severityKey ? severityMap[severityKey] : 'P2 Visual UX'
-
-    // Step 3: Create Notion page in Bug & QA Log
-    const notionProperties: Record<string, unknown> = {
-      'Bug Title': { title: [{ text: { content: summary } }] },
-      'Status': { select: { name: 'New' } },
-      'Reported By': { select: { name: notionReportedBy } },
-      'Severity': { select: { name: severity } }
-    }
-
-    if (steps) notionProperties['Steps to Reproduce'] = { rich_text: [{ text: { content: steps } }] }
-    if (expected) notionProperties['Expected Behavior'] = { rich_text: [{ text: { content: expected } }] }
-    if (actual) notionProperties['Actual Behavior'] = { rich_text: [{ text: { content: actual } }] }
-    if (errorMsg && errorMsg.toLowerCase() !== 'none reported') {
-      notionProperties['Error Message'] = { rich_text: [{ text: { content: errorMsg } }] }
-    }
-
-    const notionChildren: unknown[] = [
-      {
-        object: 'block',
-        type: 'paragraph',
-        paragraph: { rich_text: [{ text: { content: expanded } }] }
-      }
-    ]
-
-    if (report.screenshot_url) {
-      notionChildren.push({
-        object: 'block',
-        type: 'image',
-        image: { type: 'external', external: { url: report.screenshot_url } }
-      })
-    }
-
+    // Step 2: Create the Notion page in the Bug & QA Log straight from the
+    // report. No language-model call on this path, so nothing here can fail
+    // for lack of API credit (2026-12-14, see notion-payload.js).
+    //
     // caaf2179-c4e4-4ce1-9a32-eb46ffdbd6a0 is the Bug & QA Log's DATA SOURCE id
     // (collection://...), not the database page's own id (56397626-...). The
     // old 2022-06-28 API's `database_id` parent predates Notion's data-source
@@ -138,11 +69,7 @@ Deno.serve(async (req: Request) => {
         'Content-Type': 'application/json',
         'Notion-Version': '2025-09-03'
       },
-      body: JSON.stringify({
-        parent: { data_source_id: 'caaf2179-c4e4-4ce1-9a32-eb46ffdbd6a0' },
-        properties: notionProperties,
-        children: notionChildren
-      })
+      body: JSON.stringify(buildNotionPage(report))
     })
 
     const notionData = await notionRes.json()
@@ -151,18 +78,24 @@ Deno.serve(async (req: Request) => {
     }
     const notionUrl: string | null = notionData.url ?? null
 
-    // Step 4: Update user_bug_reports with expanded data
-    await supabase
+    // Step 3: Point the report at its page and mark it raw, so triage can
+    // find it (expanded_description = RAW_MARKER) and the QA badge stops
+    // counting it. If this write fails the page already exists: the error
+    // names its URL so whoever retries links it instead of filing it again.
+    const { error: updateError } = await supabase
       .from('user_bug_reports')
       .update({
-        expanded_description: expanded,
+        expanded_description: RAW_MARKER,
         notion_page_url: notionUrl,
         status: 'logged_to_notion'
       })
       .eq('id', report_id)
+    if (updateError) {
+      throw new Error(`Notion page created (${notionUrl}) but the report row was not updated: ${updateError.message}`)
+    }
 
     return new Response(
-      JSON.stringify({ ok: true, notion_url: notionUrl, severity }),
+      JSON.stringify({ ok: true, notion_url: notionUrl }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (err) {
