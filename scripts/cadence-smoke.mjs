@@ -31,13 +31,15 @@ const programsSrc = readFileSync(join(root, 'programs.js'), 'utf8');
 const grab = (name, re) => { const m = html.match(re); if (!m) throw new Error(`could not locate ${name} in tandem.html`); return m[0]; };
 const recov = grab('RECOVERY_PARAMS', /const RECOVERY_PARAMS = \{[\s\S]*?\};/);
 const mgfl = grab('muscleGroupFromLabel', /function muscleGroupFromLabel\(label\) \{[\s\S]*?\n\}/);
+// optional here so a missing reader fails the BUG-164 assertions below instead of crashing
+const dta = (html.match(/function dayTrainingAreas\(day\) \{[\s\S]*?\n\}/) || [''])[0];
 const cpd = grab('canPlaceDay', /function canPlaceDay\([\s\S]*?\n\}/);
 const cwc = grab('computeWeekCadence', /function computeWeekCadence\([\s\S]*?\n\}/);
 
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(programsSrc, ctx);
-vm.runInContext(`${recov}\n${mgfl}\n${cpd}\n${cwc}\nthis.computeWeekCadence = computeWeekCadence; this.RECOVERY_PARAMS = RECOVERY_PARAMS; this.muscleGroupFromLabel = muscleGroupFromLabel;`, ctx);
+vm.runInContext(`${recov}\n${mgfl}\n${dta}\n${cpd}\n${cwc}\nthis.computeWeekCadence = computeWeekCadence; this.RECOVERY_PARAMS = RECOVERY_PARAMS; this.muscleGroupFromLabel = muscleGroupFromLabel;`, ctx);
 const { getProgram, computeWeekCadence, RECOVERY_PARAMS, muscleGroupFromLabel } = ctx;
 
 // All 5 first-class goals (strength + maintenance added 2026-09-24, D8 promotion) — the
@@ -184,9 +186,35 @@ const CADENCE_PIN = {   // goal: [sameGroupHours, measured same-group gap in day
   inertLine = `  [C-inert] ${goals.length} goals pinned (hours -> measured gap); different-hours/same-gap pairs: ${collapses.join(', ') || 'none'}`;
 }
 
+// BUG-164 — 2-3 day weeks are judged by what the big lifts train, not by the day's name.
+// Expected strings are written out here, not derived from the app's own area reader.
+let areaLine = '';
+{
+  const day = (key, label, ...exs) => ({ key, label, blocks: [{ exs: exs.map(([name, compound]) => ({ name, compound })) }] });
+  const week = (goal, a, b) => computeWeekCadence(2, goal, [a, b]).map(x => x === 'rest' ? '-' : x).join('');
+  const C = n => [n, true], I = n => [n, false];
+  const expect = (what, got, want) => { if (got !== want) failures.push(`BUG-164 ${what}: cadence ${got}, expected ${want}`); };
+  const APART = 'a-b----', TOGETHER = 'ab-----';
+  // one fixture per area, on two labels that both read 'full' (the exempt bucket)
+  for (const [area, lift] of [['push', 'Flat Barbell Press'], ['pull', 'Barbell Row'], ['legs', 'Barbell Back Squat']])
+    expect(`two days sharing a ${area} lift`, week('build_muscle', day('a', 'Push + Pull', C(lift)), day('b', 'Pull + Push', C(lift))), APART);
+  expect('two same-named days with no shared area', week('build_muscle', day('a', 'Full Body', C('Flat Barbell Press')), day('b', 'Full Body', C('Barbell Back Squat'))), TOGETHER);
+  expect('a shared ISOLATION lift does not count', week('build_muscle', day('a', 'Full Body', C('Flat Barbell Press'), I('Leg Extension')), day('b', 'Full Body', C('Barbell Back Squat'), I('Cable Lateral Raise'))), TOGETHER);
+  expect('a day with no big lift keeps its label bucket', week('build_muscle', day('a', 'Upper', I('Cable Lateral Raise')), day('b', 'Upper', I('Cable Lateral Raise'))), APART);
+  // the live generator, per goal: 48/36h goals spread the two full-body days, 24h goals do not
+  for (const [goal, want] of [['build_muscle', 'day1-day2----'], ['transform', 'day1-day2----'], ['strength', 'day1-day2----'], ['fat_burn', 'day1day2-----'], ['maintenance', 'day1day2-----']])
+    for (const sex of ['male', 'female']) for (const tier of ['full_gym', 'hotel_gym', 'home'])
+      expect(`generated ${goal}/2d/${sex}/${tier}`, computeWeekCadence(2, goal, getProgram(goal, 2, 12, sex, tier, 'balanced', null, null, { week: 1, phase: 0 })).map(x => x === 'rest' ? '-' : x).join(''), want);
+  // 4+ days are unchanged: two 'full' hybrid days may still sit next to each other
+  const four = [1, 2, 3, 4].map(n => day('d' + n, 'Push + Pull', C('Flat Barbell Press')));
+  expect('a 4-day week keeps the label buckets', computeWeekCadence(4, 'build_muscle', four).map(x => x === 'rest' ? '-' : x).join(''), 'd1d2-d3d4--');
+  areaLine = '  [BUG-164] 2-3 day weeks: areas from big lifts (push/pull/legs fixtures, 30 generated 2-day weeks, 4-day unchanged)';
+}
+
 console.log('CADENCE REGRESSION GUARD — BUG-30 weekday spread stays fixed\n');
 console.log(`  ${checked} goal×day-count cadences checked (2-6 day, all hard — 6-day fixed 2026-07-23)`);
 console.log(inertLine);
+console.log(areaLine);
 if (failures.length) {
   console.log(`\n${failures.length} CADENCE REGRESSION(S) — BUG-30 cadence guarantees or the BUG-162 [C-inert] pin:`);
   for (const f of failures) console.log(`  ✗ ${f}`);

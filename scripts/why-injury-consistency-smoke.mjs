@@ -46,9 +46,6 @@ const offending = (entry) => sentences(entry.why)
 // this list cannot go stale. Remove an entry in the commit that fixes it.
 const KNOWN = {
   'db-shoulder-press': ['critical for lifters with shoulder asymmetries or impingement history.'],
-  // The filter bans every "deadlift" for a lower-back injury; this entry cites a review for the
-  // trap bar unloading the lower back. Which side is right is a SAFETY-tier call for Kerwin.
-  'trap-bar-deadlift': ["The deadlift pattern's own answer for lifters whose lower back limits a conventional pull."],
 };
 
 const fails = [];

@@ -3120,3 +3120,47 @@ from the live database (`pg_indexes`, `pg_constraint`). If a constraint may or m
 
 **Enforced by:** `unfinished-workout-smoke` [F6b] [F6c] [G1] run with and without the index. Checking the live
 database before writing a fake is judgment, not mechanically checkable.
+
+## SC-107 — a gate result in a commit message is a claim nothing checks (BUG-227, 2026-12-25)
+
+Commit messages here kept carrying gate tallies after Kerwin ruled them out on 2026-10-05, including
+ones written by this loop. A reader cannot tell a true tally from a false one by looking.
+
+**Rule:** a commit message carries no tally of any kind, sub-script scores included. Point at the
+captured output or the CI job. To find out whether an old claim was true, re-run it at that commit.
+
+**Enforced by:** `scripts/gate-claim-sweep.mjs` (run by hand or by a routine; it is not part of
+`npm run verify`, because a message cannot be amended without a force push). Its guard,
+`gate-claim-sweep-smoke.mjs`, is in verify. Nothing runs the sweep itself automatically.
+
+## SC-108 — I widened a keyword pattern and tested only the words it should catch (2026-12-26)
+
+**What happened.** BUG-199 added "back pain" and "low back" to the injury patterns with no word boundary,
+so "slow back" and "below back" triggered the lower-back ban. In the same change I removed ONE clause
+of the Trap Bar Deadlift text that the new pattern flagged, and left two more in the same string that
+said the same thing in words no check matches. Independent reviewers found both.
+
+**Mechanism.** I took the guard's output as the list of defects. It only reports what its own words match.
+
+**Rule.** A new or widened text pattern ships with strings that CONTAIN the keyword inside another word
+and must not match. When a check flags one sentence of a string, reread the whole string for the same
+claim before calling it fixed.
+
+**Enforced by:** `scripts/injury-vocabulary-smoke.mjs` (the inside-a-word cases) for this pattern. The
+reread half is judgment, not mechanically checkable.
+
+## SC-109 — SC-104 again: I moved a button onto the shared workout and never listed who else writes it meanwhile (2026-12-27)
+
+**What happened (BUG-319).** Save built its own session row. I pointed it at `startOrResumeSession()`, wrote a
+guard for a quiet page, and it passed. The independent check then crossed Save with an un-tick, a second tap
+and Finish, and wrote wrong sets. My second attempt queued Save behind ticks but read the ticked sets after
+waiting while queuing only the sets present at the tap, so a set ticked during a Save was written twice. Neither
+attempt reached main. Also: the first red run of my Finish case failed for the wrong reason, because the test
+set ticks without the workout draft a real tick stores.
+
+**Rule:** before changing a path that writes shared workout state, write one case for each other writer arriving
+while it waits (tick, un-tick, re-tick, second tap, Finish, swap, a request that never answers), with network
+delay, BEFORE the first fix. What a queued task reads must be the same set it was queued for. A test that fills
+state by hand must use the app's own save call for that state.
+
+**Enforced by:** judgment, not mechanically checkable.

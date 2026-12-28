@@ -195,6 +195,7 @@ const SEED_WEIGHTS = {
     'Lat Pulldown': 40,
     'Arnold Press': 15,
     'Cable Lateral Raise': 7.5,
+    'Single-Arm Cable Lateral Raise': 7.5,
     'Lying Leg Curl': 30, 'Seated Leg Curl': 30,
     'Cable Kickback': 15,
     'Leg Extension': 30
@@ -210,6 +211,7 @@ const SEED_WEIGHTS = {
     'Lat Pulldown': 80,
     'Barbell Overhead Press': 75,
     'Cable Lateral Raise': 15,
+    'Single-Arm Cable Lateral Raise': 15,
     'Lying Leg Curl': 60, 'Seated Leg Curl': 60,
     'Leg Extension': 70
   }
@@ -513,7 +515,7 @@ const EXERCISE_BANK = {
     name:'Close-Grip Barbell Press', videoId:null,
     muscleGroups:{primary:['tricep'],secondary:['pec_major_sternal','anterior_delt']},
     emphasis:['triceps','chest','push','upper_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:0.85,
-    why:'Shoulder-width grip shifts load away from pec onto triceps — specifically the long head. A compound tricep builder that lets the triceps work against heavy loads, complementing isolation work for size.',
+    why:'Shoulder-width grip shifts load away from pec onto triceps. A compound tricep builder that lets the triceps work against heavy loads, complementing isolation work for size.',
     cues:['Hands shoulder-width — not too narrow (wrist stress)','Elbows stay tucked close to torso','Lower to lower chest/upper abdomen','Lock out at the top through the triceps']},
   'dips':{
     name:'Dips', videoId:null,
@@ -1218,13 +1220,13 @@ const EXERCISE_BANK = {
     name:'Tricep Rope Pushdown', videoId:'2-LAMcpzODU',
     muscleGroups:{primary:['tricep_lateral','tricep_medial'],secondary:['anconeus']},
     emphasis:['triceps','push','upper_body'], equipment:'cable', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'Lateral and medial tricep head isolation. The rope allows wrists to flare outward at lockout, adding a final squeeze that straight-bar pushdowns prevent. These two heads are most visible from behind and make the arm look bigger in shirts.',
+    why:'An arm-at-side triceps extension, which takes heavier loads than overhead work. In a 12-week trial in untrained adults doing single-arm cable extensions, the arm-overhead version, at the same sets, reps and relative load, grew the long head and the lateral and medial heads more (Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279).',
     cues:['Elbows pinned to sides — forearms are the only moving part','Flare the rope ends outward at lockout for peak contraction','Control the return — do not let the rope pull elbows forward','Slight forward lean is fine; do not bend at the hips']},
   'tricep-overhead-extension':{
     name:'Tricep Overhead Extension', videoId:'nRiJVZDpdL0',
     muscleGroups:{primary:['tricep_long_head'],secondary:['anconeus']},
     emphasis:['triceps','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'isolation', oneRmFactor:null,
-    why:'The long head is the largest tricep head and the only one that crosses the shoulder, so it is lengthened and loaded hardest in overhead position. Most programs do only pushdowns, leaving the biggest head undertrained.',
+    why:'The long head is the only triceps head that crosses the shoulder, so lifting the arm overhead trains it at a long length. In a 12-week trial in 21 untrained adults, overhead cable elbow extensions grew the whole triceps about 1.4 times as much as arm-at-side extensions at the same sets, reps and relative load, lateral and medial heads included, with lighter weights (Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279).',
     cues:['Hold one dumbbell with both hands overhead (diamond grip)','Elbows point to the ceiling — do not flare','Lower behind the head until forearms are parallel','Press back up through the elbows — do not swing']},
   'skull-crusher':{
     name:'Skull Crusher', videoId:null,
@@ -1236,7 +1238,7 @@ const EXERCISE_BANK = {
     name:'Cable Overhead Extension', videoId:null,
     muscleGroups:{primary:['tricep_long_head'],secondary:['anconeus']},
     emphasis:['triceps','upper_body'], equipment:'cable', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'Constant cable tension through the full overhead range — the peak stretch position has full load, unlike dumbbells. Best performed facing away from the cable stack.',
+    why:'Overhead cable elbow extension: in a 12-week trial in 21 untrained adults, single-arm cable extension with the arm overhead grew the triceps about 1.4 times as much as with the arm at the side at the same sets, reps and relative load, the long head and the lateral and medial heads included, with lighter weights (Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279). Best performed facing away from the cable stack.',
     cues:['Face away from cable, rope at head height','Lean forward slightly; elbows beside the head','Extend to full lockout overhead','Lower slowly until maximum stretch — do not rush the negative']},
   'db-kickback':{
     name:'DB Kickback', videoId:null,
@@ -1248,7 +1250,7 @@ const EXERCISE_BANK = {
     name:'Straight-Bar Pushdown', videoId:null,
     muscleGroups:{primary:['tricep_lateral','tricep_medial'],secondary:['anconeus']},
     emphasis:['triceps','push','upper_body'], equipment:'cable', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'The fixed straight bar keeps the forearms pronated and lets a lifter push heavier than the rope, driving the lateral and medial heads with more absolute load. The heavy-loading complement to the rope pushdown for tricep thickness.',
+    why:'The straight-bar version of the arm-at-side pushdown, with the forearms pronated. In a 12-week trial in untrained adults doing single-arm cable extensions, the arm at the side grew the triceps less than the arm overhead at the same sets, reps and relative load (Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279).',
     cues:['Straight or slightly-bent bar at upper-chest height','Elbows pinned to the sides — only the forearms move','Extend to a full lockout and squeeze the triceps','Control the return; do not let the elbows drift up']},
   'bench-dip':{
     name:'Bench Dip', videoId:null,
@@ -1449,7 +1451,7 @@ const EXERCISE_BANK = {
     name:'Trap Bar Deadlift', videoId:null,
     muscleGroups:{primary:['quad_vastus_lateralis','glute_max'],secondary:['hamstring','erector_spinae','lat_dorsi']},
     emphasis:['quads','glutes','lower_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:null,
-    why:'The deadlift pattern\'s own answer for lifters whose lower back limits a conventional pull. A systematic review synthesizing two cross-over EMG studies (Martín-Fuentes, Oliva-Lozano & Muyor, 2020) found the hex/trap bar produces comparable-to-greater quad activation than the straight-bar deadlift while measurably reducing erector spinae and biceps femoris activation — the reviewers\' own language frames it as an appropriate variant specifically for lifters with lower-back issues. Choose this over the conventional barbell-deadlift when back-sparing, quad-dominant mechanics are the priority; choose the straight bar when maximum posterior-chain (hamstring/erector) loading is the goal, since that is what the straight bar trades back for.',
+    why:'The deadlift variation that leans on the quads. A systematic review synthesizing two cross-over EMG studies (Martín-Fuentes, Oliva-Lozano & Muyor, 2020) found the hex/trap bar produces comparable-to-greater quad activation than the straight-bar deadlift while measurably reducing erector spinae and biceps femoris activation. Choose this over the conventional barbell-deadlift when quad-dominant mechanics are the priority; choose the straight bar when maximum posterior-chain (hamstring/erector) loading is the goal, since that is what the straight bar trades back for.',
     cues:['Step inside the hex bar, feet hip-width, handles at your sides','Hinge to grip the handles — shins vertical, chest up, neutral spine','Push the floor away through mid-foot as you stand; bar path stays vertical','Lock out by extending the hips — do not lean back at the top']},
   'romanian-deadlift':{
     name:'Romanian Deadlift', videoId:'JCXUYuzwNrM',
@@ -2206,12 +2208,19 @@ const MOVEMENT_FAMILIES = {
 // honestly instead of promising a filter that does nothing (BUG-199, Kerwin 2026-12-24).
 function injuryTextUnderstood(text) { return INJURY_RULES.some(r => r.kw.test(String(text || ''))); }
 const INJURY_RULES = [
-  { kw:/knee/i,                                                ban:/lunge|bulgarian|step-up|hack squat|leg extension|sissy/i },
-  { kw:/(lower ?back|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
+  { kw:/(knee|\bacl\b|menisc)/i,                               ban:/lunge|bulgarian|step-up|hack squat|leg extension|sissy/i },
+  { kw:/(\blow(er)?[ -]?back|(?<!(upper|middle|mid)[ -])\bback pain|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
   { kw:/(shoulder|impinge|rotator|labrum|ac ?joint)/i,        ban:/overhead press|arnold|push press|z-press|upright row|behind|military|shoulder press|landmine press/i },
   { kw:/(elbow|tennis|golfer)/i,                              ban:/skull ?crusher|overhead extension|close-grip/i },
   { kw:/wrist/i,                                              ban:/barbell curl|skull ?crusher|upright row/i },
   { kw:/(hip|groin)/i,                                        ban:/sumo|bulgarian|deep squat/i },
+  // BUG-199 (Kerwin 2026-12-25, card bug-199-areas, option A): neck loses overhead pressing,
+  // hamstring loses deadlift-type lifts and Nordic curls. Good Morning counts as
+  // deadlift-type: its own cue says "same pattern as RDL", and without this it replaced the banned
+  // deadlifts (30 -> 50 slots across the weekly matrix). Matching an injury to lift names is
+  // judgment, not a cited list. Ankle and Achilles are held until home has a replacement.
+  { kw:/(\bneck\b|cervical)/i,                                  ban:/overhead press|arnold|push press|z-press|military|shoulder press|behind/i },
+  { kw:/(hamstring|\bhammy\b)/i,                                 ban:/deadlift|romanian|\brdl\b|good morning|nordic curl/i },
 ];
 function makeInjuryBlocked(injuries) {
   const injStr = String(injuries || '');
@@ -4938,10 +4947,10 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Lateral delt is the V-taper muscle. At 6\'3" building this makes body composition changes visible even at higher bodyweight.',
                cues:['Cable at ankle. Arm crosses body at start.','Lead with elbow — pinky slightly higher than thumb.','Stop at shoulder height. 4-sec negative.']},
               {id:'bm-ohe',  name:'Tricep Overhead Extension', badge:'isolation', sets:3, w:65, r:12, rest:75, compound:false,
-               why:'The long head is the largest tricep head and the only one that crosses the shoulder — loaded hardest in overhead position. Most programs only do pushdowns and leave it undertrained.',
+               why:'The long head is the only triceps head that crosses the shoulder, so lifting the arm overhead trains it at a long length. In a 12-week trial in 21 untrained adults, overhead cable elbow extensions grew the whole triceps about 1.4 times as much as arm-at-side extensions at the same sets, reps and relative load, lateral and medial heads included, with lighter weights (Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279).',
                cues:['Elbows narrow, pointed forward, stay there throughout.','Only forearm moves. Upper arm stays pinned overhead.','Full stretch before driving up.']},
               {id:'bm-push', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:80, r:12, rest:75, compound:false,
-               why:'Lateral and medial head isolation after overhead ext has burned out the long head. Final set: drop 30%, continue to failure.',
+               why:'Arm-at-side triceps volume after the overhead work; overhead extension grew the long head and the lateral and medial heads more in a 12-week trial in untrained adults (Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279). Final set: drop 30%, continue to failure.',
                cues:['15° forward hinge.','Full extension, hard squeeze.','Drop set final set only.']},
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
@@ -5177,7 +5186,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Stretch-position bicep loading. The incline puts the long head under stretch at the start of every rep.',
                cues:['Arms hang straight. Shoulder stays back.','Supinate through curl — pinky up.','3-sec slow negative.']},
               {id:'tr-pushd', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:55, r:12, rest:45, compound:false,
-               why:'Lateral and medial head isolation. Short rest at 12 reps keeps the metabolic cost high. Drop set on the final set — continue to failure.',
+               why:'Arm-at-side triceps volume (overhead work grew the long head and the lateral and medial heads more in untrained adults: Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279). Short rest at 12 reps keeps the metabolic cost high. Drop set on the final set — continue to failure.',
                cues:['15° forward hinge.','Full extension, hard squeeze at bottom.','Drop 30% on last set, continue to failure.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[
@@ -5775,10 +5784,10 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
         ]},
         { label:'Arms Block · Rest 75 sec', exs:[
           {id:'s5-ohe',name:'Tricep Overhead Extension', badge:'isolation', sets:3, w:65, r:12, rest:75, compound:false,
-           why:'Long head — largest tricep head, crosses the shoulder. Loaded hardest in overhead position.',
+           why:'The long head is the only triceps head that crosses the shoulder, so lifting the arm overhead trains it at a long length. In a 12-week trial in 21 untrained adults, overhead cable elbow extensions grew the whole triceps about 1.4 times as much as arm-at-side extensions at the same sets, reps and relative load, lateral and medial heads included, with lighter weights (Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279).',
            cues:['Elbows narrow and forward. Forearm only moves.']},
           {id:'s5-pd', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:80, r:12, rest:75, compound:false,
-           why:'Lateral and medial head finisher.',
+           why:'Arm-at-side triceps finisher (overhead work grew the long head and the lateral and medial heads more in untrained adults: Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279).',
            cues:['15° lean. Full extension. Drop set on last set.']},
           {id:'s5-ic', name:'Incline DB Curl', badge:'isolation', sets:3, w:27, r:12, rest:75, compound:false,
            why:'Stretch position bicep loading — the long head works at long length.',
@@ -6051,10 +6060,10 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Lateral delt builds shoulder-to-waist ratio.',
                cues:['Lead with elbow. Stop at shoulder height.','4-sec negative.']},
               withSeedW({id:'bmf-ohe', name:'Tricep Overhead Extension', badge:'isolation', sets:3, r:15, rest:75, compound:false,
-               why:'The long head is the largest tricep head and the only one that crosses the shoulder, so it is lengthened and loaded hardest in overhead position. Most programs do only pushdowns, leaving the biggest head undertrained.',
+               why:'The long head is the only triceps head that crosses the shoulder, so lifting the arm overhead trains it at a long length. In a 12-week trial in 21 untrained adults, overhead cable elbow extensions grew the whole triceps about 1.4 times as much as arm-at-side extensions at the same sets, reps and relative load, lateral and medial heads included, with lighter weights (Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279).',
                cues:['Hold one dumbbell with both hands overhead (diamond grip)','Elbows point to the ceiling — do not flare','Lower behind the head until forearms are parallel','Press back up through the elbows — do not swing']}),
               {id:'bmf-push', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:20, r:15, rest:75, compound:false,
-               why:'Lateral and medial head finisher.',
+               why:'Arm-at-side triceps finisher (overhead work grew the long head and the lateral and medial heads more in untrained adults: Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279).',
                cues:['15° lean. Full extension. Drop set on last set.']},
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
@@ -6289,7 +6298,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Stretch position bicep loading — the long head works at long length.',
                cues:['Arms hang straight. Supinate through curl. 3-sec negative.']},
               {id:'trf-pushd', name:'Tricep Rope Pushdown', badge:'isolation', sets:3, w:20, r:15, rest:45, compound:false,
-               why:'Lateral and medial head isolation. Short rest keeps metabolic cost high.',
+               why:'Arm-at-side triceps volume (overhead work grew the long head and the lateral and medial heads more in untrained adults: Maeo et al. 2023, DOI 10.1080/17461391.2022.2100279). Short rest keeps metabolic cost high.',
                cues:['15° lean. Full extension. Drop 30% on last set.']},
             ]},
             {label:'Core Block · Rest 30 sec', exs:[

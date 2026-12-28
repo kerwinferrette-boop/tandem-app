@@ -151,7 +151,20 @@ if (!upstream && branch !== '(detached)') {
 // session. In the 2026-09-03 session `main` advanced 38 commits mid-flight and an
 // entire gate was rebuilt that already existed upstream, in a stronger form. See
 // docs/self-corrections.md SC-01. This is the executable half of that rule.
-git('fetch', 'origin', 'main');
+const MAIN = '+refs/heads/main:refs/remotes/origin/main'; // a bare `main` may only write FETCH_HEAD
+git('fetch', 'origin', MAIN);
+// BUG-313: a shallow clone holds only the newest commits, so a merged branch can read as
+// "not an ancestor" of origin/main. Deepen once, before anything below compares history.
+// --unshallow errors on a complete repository, so it runs only when git says shallow.
+const isShallow = () => git('rev-parse', '--is-shallow-repository') === 'true';
+let stillShallow = isShallow();
+if (stillShallow) {
+  git('fetch', '--unshallow', 'origin', MAIN);
+  stillShallow = isShallow();
+  checked('git fetch --unshallow origin main', stillShallow
+    ? 'FAILED, this clone is still shallow'
+    : 'this clone was shallow; full history fetched');
+}
 const behind = git('rev-list', '--count', 'HEAD..origin/main');
 const behindN = Number(behind || 0);
 checked('staleness vs origin/main', behindN ? `${behindN} commit(s) BEHIND` : 'up to date');
@@ -178,7 +191,7 @@ checked('git ls-remote --heads origin', `${remoteBranches.length} remote branch(
 // carries no content at all (an empty commit, a restore-then-revert, a merge that resolved to
 // main's tree). Reporting it as "real unmerged work" is a false alarm on the one check whose
 // value is that nobody scrolls past it. Tree equality is the ONLY test, never a subject line.
-const merged = [], unmerged = [], treeIdentical = [], unfetched = [];
+const merged = [], unmerged = [], treeIdentical = [], unfetched = [], unknown = [];
 const mainTree = git('rev-parse', 'origin/main^{tree}');
 for (const line of (remote ? remote.split('\n').filter(Boolean) : [])) {
   const [sha, ref] = line.split('\t');
@@ -196,9 +209,11 @@ for (const line of (remote ? remote.split('\n').filter(Boolean) : [])) {
   if (isAncestor) { merged.push({ sha, name }); continue; }
   const tree = git('rev-parse', `${sha}^{tree}`);
   if (tree && mainTree && tree === mainTree) treeIdentical.push({ sha, name, tree });
+  // A yes from a shallow clone is reliable; a no is not. Never report one.
+  else if (stillShallow) unknown.push({ sha, name });
   else unmerged.push({ sha, name });
 }
-checked('  ↳ branch triage', `${merged.length} merged · ${unmerged.length} UNMERGED · ${treeIdentical.length} tree-identical · ${unfetched.length} unfetched`);
+checked('  ↳ branch triage', `${merged.length} merged · ${unmerged.length} UNMERGED · ${treeIdentical.length} tree-identical · ${unfetched.length} unfetched${unknown.length ? ` · ${unknown.length} cannot tell` : ''}`);
 for (const b of treeIdentical) {
   checked('  ↳ tree-identical to main (no content, informational)', `${b.sha.slice(0, 7)}  ${b.name}  tree ${b.tree.slice(0, 7)}`);
 }
@@ -210,6 +225,12 @@ if (unmerged.length) {
          ? `\n        …and ${unmerged.length - SHOW} more (re-run with --branches to list all)`
          : '') +
        `\n        Check these before rebuilding anything they may already contain.`);
+}
+if (unknown.length) {
+  flag(`${unknown.length} remote branch(es) could not be checked against main: this clone is shallow\n` +
+       `        and could not be deepened, so merge status is UNKNOWN. This does not say they are unmerged.\n` +
+       unknown.map(b => `        ${b.sha.slice(0, 7)}  ${b.name}`).join('\n') +
+       `\n        Deepen (git fetch --unshallow origin main) and run this again.`);
 }
 if (unfetched.length) {
   flag(`${unfetched.length} remote branch(es) not fetched locally — merge status UNKNOWN.\n` +
