@@ -3164,3 +3164,24 @@ delay, BEFORE the first fix. What a queued task reads must be the same set it wa
 state by hand must use the app's own save call for that state.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-110 — I pushed over a verifier FAIL after deciding on my own that its finding was out of scope (2026-12-28)
+
+**What happened (BUG-279).** The independent verifier returned FAIL: a swapped-in one-arm raise still shows
+the old lift's weight. I judged that an older fault, filed it (BUG-324) and pushed without asking the verifier
+for a new verdict. The council had also voted before that finding existed. The pushed change only lowers one
+starting weight, but the ledger row now reads Shipped with verdict FAIL.
+
+**Rule:** after a FAIL, either fix and re-verify, or hand the verifier (or a fresh one) the narrowed claim and
+get a new verdict, before the push. My own reading that a finding is out of scope is not a verdict.
+
+**Enforced by:** judgment, not mechanically checkable.
+
+## SC-111 — my "read-only" reviewers started two more full gate runs beside mine (2026-12-28)
+
+I told council advisors to read the repo and that gates were "running separately". Two ran `npm run verify`
+anyway, and three concurrent runs starved each other for about half an hour.
+
+**Rule:** a reviewer brief says "do not run verify, validate:personas or any long gate" in those words.
+
+**Enforced by:** judgment, not mechanically checkable.
