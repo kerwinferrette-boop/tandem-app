@@ -7475,11 +7475,66 @@ function swapTargetFor(origName, oneOff) {
   const legal = getExerciseSubstitutes(origName, oneOff ? oneOffKit().tier : resolveEquipmentTier(), cfg.injuries, 50);
   return legal.find(s => s.name === to) || null;
 }
+// Both lifts carry a oneRmFactor, so applySwap can rescale one's number into the other's.
+function swapCanScale(a, b) {
+  return !!(bankEntryByName(a)?.oneRmFactor && bankEntryByName(b)?.oneRmFactor);
+}
+// After a swap that cannot scale, the card's weights are read from the same render a reload
+// uses, so what shows at the tap is what shows afterwards (BUG-324). The card is built in an
+// inert <template>; only weight and rep fields are copied onto the live card.
+function syncSwapWeights(id, entry) {
+  const oneOff = isOneOffId(id), goalKey = oneOff ? oneOffGoalKey() : cfg.goal;
+  const days = oneOff ? [oneOffState.day] : (getActiveProgram() || []);
+  const tmp = document.createElement('template');
+  let fresh = null;
+  for (const day of days) {
+    if (!day) continue;
+    tmp.innerHTML = buildDayHTML(day, getPhase(currentWeek, goalKey, cfg.weeks), goalKey);
+    if ((fresh = tmp.content.querySelector(`[id="ec-${id}"]`))) break;
+  }
+  const card = document.getElementById('ec-' + id);
+  if (!fresh || !card) return;
+  if (fresh.dataset.curName !== entry.name) {
+    // The render sets a swap aside when the day already has that lift, so it has no card for
+    // it. The tapped card still shows the new name, so it shows that lift's own start.
+    const own = seedWeight(entry, { sex: cfg.sex, dbCap: oneOff ? oneOffKit().maxDb : resolveMaxDb() });
+    let i = 0, el;
+    while ((el = document.getElementById(`${id}-w${i}`))) {
+      const rEl = document.getElementById(`${id}-r${i}`);
+      if (rEl && card.dataset.fullR) rEl.value = card.dataset.fullR; // was held at the dumbbell cap
+      el.value = own || ''; onSetInput(id, i); i++;
+    }
+    delete card.dataset.fullW; delete card.dataset.fullR;
+    refreshDbCapNote(id);
+    return;
+  }
+  const heldReps = card.dataset.fullR; // a row held at the dumbbell cap carries raised reps
+  for (const k of ['fullW', 'fullR']) {
+    if (fresh.dataset[k]) card.dataset[k] = fresh.dataset[k]; else delete card.dataset[k];
+  }
+  let i = 0, el, lastW = '', lastR = '';
+  while ((el = document.getElementById(`${id}-w${i}`))) {
+    const w = fresh.querySelector(`[id="${id}-w${i}"]`), r = fresh.querySelector(`[id="${id}-r${i}"]`);
+    if (w) lastW = w.getAttribute('value') || ''; // rows added with "+ Set" repeat the last one
+    if (r) lastR = r.getAttribute('value') || '';
+    el.value = lastW;
+    const rEl = document.getElementById(`${id}-r${i}`);
+    if (rEl && (lastR !== '' || heldReps)) rEl.value = lastR !== '' ? lastR : heldReps;
+    onSetInput(id, i);
+    i++;
+  }
+  refreshDbCapNote(id);
+}
 function resolveUserSwap(ex, oneOff) {
   if (!ex || !ex.name) return ex;
   const target = swapTargetFor(ex.name, oneOff);
   if (!target) return ex;   // identity: zero-diff for every non-swapped card
-  return { ...ex,
+  // BUG-324 (Kerwin, 2026-12-28): when the two lifts cannot be scaled into each other, the
+  // swapped-in one starts at its own starting weight, never at the number of the lift it replaced.
+  // History and a calibrated or derived 1RM still override this at render, as for any card.
+  const own = swapCanScale(ex.name, target.name) ? {} : { w: seedWeight(bankEntryByName(target.name),
+    { sex: cfg.sex, dbCap: oneOff ? oneOffKit().maxDb : (typeof resolveMaxDb === 'function' ? resolveMaxDb() : undefined) }) };
+  return { ...ex, ...own,
     name: target.name,
     compound: target.category === 'compound',
     badge: target.category === 'compound' ? 'compound' : 'isolation',
@@ -7587,7 +7642,7 @@ function applySwap(id, newName) {
   const oldEntry = Object.values(EXERCISE_BANK).find(e => e.name === cardStorageName(id)) || null;
   const ratio = (oldEntry?.oneRmFactor && entry.oneRmFactor) ? (entry.oneRmFactor / oldEntry.oneRmFactor) : null;
   // A row held at the dumbbell cap is rewritten even with no ratio: its number is the gym's limit, not a target.
-  if (ratio != null || document.getElementById('ec-' + id)?.dataset.fullW) {
+  if (ratio != null) {
     let i = 0, wInput;
     while ((wInput = document.getElementById(`${id}-w${i}`))) {
       const w = parseFloat(wInput.value);
@@ -7635,6 +7690,7 @@ function applySwap(id, newName) {
   const card = document.getElementById('ec-' + id);
   const orig = card?.dataset?.origName || null;
   if (orig) { saveTodaySwap(orig, entry.name, isOneOffId(id)); paintSwapNote(id, orig, entry.name); }
+  if (ratio == null) syncSwapWeights(id, entry); // after the save: the render reads today's swap
   if (card) { // the ticks on screen belong to the lift that just left
     card.querySelectorAll('.logged,.pr-set,.done,.pr').forEach(el => el.classList.remove('logged', 'pr-set', 'done', 'pr'));
     redrawLoggedSets(card.parentElement, draftKind(id));

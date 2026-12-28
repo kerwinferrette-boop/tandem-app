@@ -65,7 +65,7 @@ const check = (label, cond, detail) => {
         showView('tracker'); renderTracker();
         const inputs = (id) => [...document.querySelectorAll(`#ec-${id} input`)].filter(i => /-w\d+$/.test(i.id)).map(i => i.value);
         const cards = [...document.querySelectorAll('.ex-card')].map(c => ({ id: c.id.slice(3), name: c.dataset.curName }));
-        const bad = [], undoBad = [], reloadBad = []; let n = 0, raise = null;
+        const bad = [], undoBad = [], reloadBad = []; let n = 0, raise = null, aside = 0;
         for (const c of cards) {
           const from = bankEntryByName(c.name);
           if (!from) continue;
@@ -80,17 +80,20 @@ const check = (label, cond, detail) => {
             if (got.some(v => v !== want)) bad.push(`${c.name} -> ${s.name}: ${got} want ${want}`);
             if (s.name === 'Single-Arm Cable Lateral Raise') raise = got[0];
             renderTracker();
-            if (inputs(c.id).join() !== got.join()) reloadBad.push(`${c.name} -> ${s.name}: ${inputs(c.id)} after render, ${got} at tap`);
+            // the render sets a swap aside when the day already has that lift: nothing to compare then
+            if (document.getElementById('ec-' + c.id).dataset.curName !== s.name) aside++;
+            else if (inputs(c.id).join() !== got.join()) reloadBad.push(`${c.name} -> ${s.name}: ${inputs(c.id)} after render, ${got} at tap`);
             applySwap(c.id, c.name);
             if (inputs(c.id).join() !== before.join()) undoBad.push(`${c.name} -> ${s.name} -> back: ${inputs(c.id)} was ${before}`);
           }
         }
         LS.del('tandem_swaps_today');
-        return { n, bad, undoBad, reloadBad, raise };
+        return { n, bad, undoBad, reloadBad, raise, aside };
       }, sex);
       check(`[S0] ${sex}: fixture offers unscalable swaps`, r.n > 5, `${r.n}`);
       check(`[S1] ${sex}: ${r.n} swaps show the new lift's own starting weight`, !r.bad.length, `${r.bad.length}: ${r.bad.slice(0, 4).join(' | ')}`);
-      check(`[S2] ${sex}: the same numbers after a re-render`, !r.reloadBad.length, r.reloadBad.slice(0, 4).join(' | '));
+      check(`[S2] ${sex}: the same numbers after a re-render (${r.aside} swaps the render sets aside)`, !r.reloadBad.length, r.reloadBad.slice(0, 4).join(' | '));
+      check(`[S4] ${sex}: the one-arm cable raise starts at its own weight after a swap`, r.raise === (sex === 'M' ? '15' : '7.5'), `${r.raise}`);
       check(`[S3] ${sex}: swapping back restores the original numbers`, !r.undoBad.length, r.undoBad.slice(0, 4).join(' | '));
     }
   } finally {
