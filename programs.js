@@ -527,7 +527,7 @@ const EXERCISE_BANK = {
     name:'Push-Up', videoId:'IODxDxX7oi4',
     muscleGroups:{primary:['pec_major_sternal'],secondary:['tricep','anterior_delt','serratus_anterior']},
     emphasis:['chest','push','upper_body'], equipment:'bodyweight', tier:'home', category:'compound', oneRmFactor:0.60,
-    why:'Push-ups leave the shoulder blades free to move around the rib cage, so the serratus anterior works to control them. Serratus anchors the scapula against the rib cage — essential for shoulder health and overhead performance. Rings or a ball add instability for advanced overload.',
+    why:'Push-ups leave the shoulder blades free to move around the rib cage, so the serratus anterior works to control them. Serratus anchors the scapula against the rib cage. Rings or a ball add instability for advanced overload.',
     cues:['Straight body from heels to head — no hip sag','Hands just outside shoulder-width','Elbows at 45°, not flared to 90°','Full lockout; protract scapula at top (push the floor away)']},
   'cable-low-to-high-fly':{
     name:'Cable Low-to-High Fly', videoId:'pYcpY20QaE8',
@@ -551,13 +551,13 @@ const EXERCISE_BANK = {
     name:'Machine Chest Press', videoId:null,
     muscleGroups:{primary:['pec_major_sternal'],secondary:['anterior_delt','tricep']},
     emphasis:['chest','push','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:0.90,
-    why:'The fixed path lets a lifter push chest to failure safely without a spotter — the machine catches the load, so it is the ideal way to train the sternal pec close to failure late in a session. Converging handles add a squeeze at lockout a barbell cannot.',
+    why:'The fixed path lets a lifter take chest to failure without a spotter — the machine holds the load if a rep fails, so it is the ideal way to train the sternal pec close to failure late in a session. Converging handles add a squeeze at lockout a barbell cannot.',
     cues:['Set the seat so the handles line up with mid-chest','Retract and depress the shoulder blades against the pad','Press to full extension without shrugging','Control the return — do not let the stack pull the arms back fast']},
   'pec-deck':{
     name:'Pec Deck', videoId:null,
     muscleGroups:{primary:['pec_major_sternal'],secondary:['anterior_delt']},
     emphasis:['chest','push','upper_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'Pure pec isolation on a fixed arc — the machine removes all stabiliser demand so the sternal fibres take the entire load through a constant-tension horizontal adduction. Easier to load progressively and safer at failure than a dumbbell fly.',
+    why:'Pure pec isolation on a fixed arc — the machine removes all stabiliser demand so the sternal fibres take the entire load through a constant-tension horizontal adduction. Easier to load progressively than a dumbbell fly, and a failed rep stays on the machine.',
     cues:['Elbows on the pads (or hands on the handles) at chest height','Drive the pads together by squeezing the chest — not the arms','Pause one count when the pads meet','Open slowly to a full stretch without letting the plates touch down']},
   'high-to-low-cable-fly':{
     name:'High-to-Low Cable Fly', videoId:null,
@@ -620,7 +620,7 @@ const EXERCISE_BANK = {
     // is separating load-scaling from selection-priority into two fields; flagged as
     // a future refactor, not done here.
     emphasis:['chest','push','upper_body'], equipment:'machine', tier:'full_gym', category:'compound', oneRmFactor:0.92,
-    why:'The fixed vertical bar path removes the balance demand, letting a lifter push chest close to failure safely and even without a spotter — ideal for overloading the sternal pec late in a session or for newer lifters still grooving the press pattern. Ranked below the free-weight barbell presses: a guided machine press is an assistance movement, not a primary prescription over free weights.',
+    why:'The fixed vertical bar path removes the balance demand, letting a lifter push chest close to failure even without a spotter — ideal for overloading the sternal pec late in a session or for newer lifters still grooving the press pattern. Ranked below the free-weight barbell presses: a guided machine press is an assistance movement, not a primary prescription over free weights.',
     cues:['Set the bench so the bar lines up with the lower chest','Retract and depress the shoulder blades into the bench','Lower to a light touch on the chest; press to full lockout','Rotate the wrists to unrack/rerack the safety hooks between sets']},
 
   // ── SHOULDERS — comprehensive ─────────────────────────
@@ -640,7 +640,7 @@ const EXERCISE_BANK = {
     name:'DB Shoulder Press', videoId:null,
     muscleGroups:{primary:['anterior_delt','lateral_delt'],secondary:['tricep']},
     emphasis:['shoulders','push','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'compound', oneRmFactor:null,
-    why:'Dumbbell overhead pressing allows each shoulder to move in its natural arc rather than locked in a barbell path — critical for lifters with shoulder asymmetries or impingement history. Unilateral DB press identifies side-to-side deficits.',
+    why:'Dumbbell overhead pressing allows each shoulder to move in its own arc rather than locked in a barbell path. Unilateral DB press identifies side-to-side deficits.',
     cues:['Neutral or pronated grip — pronated is standard','Slight forward lean from hip','Press up to full extension without shrugging','Lower to 90° at elbows — do not go below parallel']},
   'band-overhead-press':{
     // BUG-236 (2026-12-02, exercise-science-research pass, Kerwin ruling bug236_home_shoulder =
@@ -744,18 +744,18 @@ const EXERCISE_BANK = {
     muscleGroups:{primary:['posterior_delt','rhomboid','external_rotator'],secondary:['middle_trap','lower_trap']},
     emphasis:['shoulders','back','pull','upper_body'], equipment:'cable', tier:'full_gym', category:'isolation', oneRmFactor:null,
     why:'Face pulls train the posterior delt and external rotation together — both commonly undertrained in push-dominant programs. Pair them with pressing sessions to keep the shoulder balanced.',
-    cues:['Cable at eye height or above with rope attachment','Pull to forehead level — elbows stay high, not dropping','Externally rotate hard at peak (hands point to ceiling)','Light weight, high rep — this is shoulder health, not ego work']},
+    cues:['Cable at eye height or above with rope attachment','Pull to forehead level — elbows stay high, not dropping','Externally rotate hard at peak (hands point to ceiling)','Light weight, high rep — control over load']},
   'rear-delt-fly':{
     name:'Rear Delt Fly', videoId:null,
     muscleGroups:{primary:['posterior_delt','rhomboid'],secondary:['middle_trap','lower_trap']},
     emphasis:['shoulders','back','pull','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'isolation', oneRmFactor:null,
-    why:'Posterior delt is the most undertrained muscle in lifters. Weak posterior delts drive forward shoulder posture, rotator cuff injuries, and limit pressing performance.',
+    why:'Posterior delt is the most undertrained muscle in lifters.',
     cues:['Hinge at hips 45°, chest toward floor','Lead with the elbow, not the hand','Stop at shoulder height — slight elbow bend is fine','Squeeze for one count at peak; lower with control']},
   'prone-y-raise':{
     name:'Prone Y-Raise', videoId:null,
     muscleGroups:{primary:['lower_trap','posterior_delt'],secondary:['rhomboid','supraspinatus']},
     emphasis:['shoulders','back','upper_body'], equipment:'bodyweight', tier:'home', category:'isolation', oneRmFactor:null,
-    why:'The Y-raise on a prone position trains the lower trapezius — one of the most critical muscles for scapular upward rotation and long-term shoulder health. Deficient lower trap is implicated in impingement syndrome and rotator cuff injuries.',
+    why:'The Y-raise on a prone position trains the lower trapezius — one of the most critical muscles for scapular upward rotation.',
     cues:['Lie face down on floor or incline bench','Arms in a Y shape above head (palms down)','Lift arms by squeezing shoulder blades together AND down','Hold 2 seconds at peak; slow lower — use very light or no weight']},
   'prone-t-raise':{
     name:'Prone T-Raise', videoId:null,
@@ -774,7 +774,7 @@ const EXERCISE_BANK = {
     muscleGroups:{primary:['lateral_delt','upper_trap'],secondary:['bicep_brachii']},
     emphasis:['shoulders','upper_body'], equipment:'cable', tier:'full_gym', category:'compound', oneRmFactor:null,
     why:'Cable version of the upright row with constant tension through the full ROM — particularly useful at the bottom of the movement where barbell tension is low. Attach a wide bar or EZ-bar for a grip outside shoulder-width.',
-    cues:['Set cable at floor level, wide grip bar attachment','Pull up toward chin, elbows lead','Do not pull above lower chest level — protect AC joint','Slow the eccentric; the cable makes it easy to cheat on the way down']},
+    cues:['Set cable at floor level, wide grip bar attachment','Pull up toward chin, elbows lead','Do not pull above lower chest level','Slow the eccentric; the cable makes it easy to cheat on the way down']},
   'band-lateral-raise':{
     name:'Band Lateral Raise', videoId:null,
     muscleGroups:{primary:['lateral_delt'],secondary:['supraspinatus','anterior_delt','upper_trap']},
@@ -838,7 +838,7 @@ const EXERCISE_BANK = {
     muscleGroups:{primary:['upper_trap'],secondary:['levator_scapulae']},
     emphasis:['shoulders','upper_body'], equipment:'barbell', tier:'full_gym', category:'isolation', oneRmFactor:null,
     why:'Upper trapezius training matters for shoulder aesthetics and neck posture. Heavy shrugs — not the light prehab variety — are the most direct stimulus for upper trap mass.',
-    cues:['Straight arms throughout — do not bend the elbows','Shrug straight UP — not rolling the shoulders (which can damage AC joint)','Hold at peak for 1 second','Lower fully — a full stretch at the bottom matters']},
+    cues:['Straight arms throughout — do not bend the elbows','Shrug straight UP — do not roll the shoulders','Hold at peak for 1 second','Lower fully — a full stretch at the bottom matters']},
   // tandem-exercise-science-ingestion pass (2026-10-05), STEP 1B equipment-substitution lens, shoulders pilot:
   // Coratella et al. (2022), Frontiers in Physiology, "Front vs Back and Barbell vs Machine Overhead
   // Press: An Electromyographic Analysis," PMC9354811 / PubMed 35936912 (EMG RMS, n=8 competitive
@@ -1042,7 +1042,7 @@ const EXERCISE_BANK = {
     name:'Reverse Fly', videoId:null,
     muscleGroups:{primary:['posterior_delt','rhomboid'],secondary:['middle_trap','lower_trap']},
     emphasis:['shoulders','back','pull','upper_body'], equipment:'dumbbell', tier:'hotel_gym', category:'isolation', oneRmFactor:null,
-    why:'Posterior delt isolation without cable required. Critical for scapular retraction strength and shoulder health. Best performed at high reps with light weight.',
+    why:'Posterior delt isolation without cable required. Trains scapular retraction strength. Best performed at high reps with light weight.',
     cues:['Hinge forward until torso nearly parallel to floor','Start with arms hanging straight down','Lift in a wide arc to shoulder height','Do not swing — reduce weight if you are']},
   'band-pull-apart':{
     name:'Band Pull-Apart', videoId:null,
@@ -1140,7 +1140,7 @@ const EXERCISE_BANK = {
     name:'EZ-Bar Curl', videoId:null,
     muscleGroups:{primary:['bicep_brachii'],secondary:['brachialis','brachioradialis']},
     emphasis:['biceps','pull','upper_body'], equipment:'barbell', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'The angled EZ bar puts the wrists in a semi-supinated position that loads the biceps nearly as hard as a straight bar while sparing the wrist and elbow joints — letting most lifters curl heavy pain-free. The default heavy bilateral curl for anyone the straight bar bothers.',
+    why:'The angled EZ bar puts the wrists in a semi-supinated position that loads the biceps nearly as hard as a straight bar: in an EMG study the straight bar gave only slightly more biceps activity (Coratella et al. 2023, J Funct Morphol Kinesiol 8:13, doi 10.3390/jfmk8010013). The default heavy bilateral curl for anyone who prefers the angled grip.',
     cues:['Grip the inner angles of the bar, elbows pinned to the sides','Curl without letting the elbows drift forward','Full contraction at the top, full extension at the bottom','Lower under control — no swinging or hip drive']},
   'spider-curl':{
     name:'Spider Curl', videoId:null,
@@ -1662,7 +1662,7 @@ const EXERCISE_BANK = {
     name:'Smith Machine Calf Raise', videoId:null,
     muscleGroups:{primary:['gastrocnemius','calf'],secondary:['soleus']},
     emphasis:['lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
-    why:'The fixed Smith bar lets a lifter load standing calf raises heavily and safely with just a block under the toes — a straight-knee plantarflexion that fully recruits both gastrocnemius heads when a dedicated calf machine is unavailable.',
+    why:'The fixed Smith bar lets a lifter load standing calf raises heavily with just a block under the toes — a straight-knee plantarflexion that fully recruits both gastrocnemius heads when a dedicated calf machine is unavailable.',
     cues:['Balls of the feet on a block or plate, bar across the upper traps','Full stretch at the bottom — heels drop below the block','Rise to maximum height on the toes; pause one count','Slow 3-count descent']},
 
   // ── CORE ──────────────────────────────────────────────
@@ -1807,7 +1807,7 @@ const EXERCISE_BANK = {
     name:'Copenhagen Plank', videoId:null, unit:'sec', secs:30,
     muscleGroups:{primary:['adductor','oblique_external'],secondary:['transverse_abdominis']},
     emphasis:['core'], equipment:'bodyweight', tier:'home', category:'core', rxBasis:'authored-secs-uncited', oneRmFactor:null,
-    why:'A side plank with the top leg on a bench that loads the adductors isometrically while the lateral core holds the hips level — building groin strength that dramatically lowers adductor-strain risk, alongside the obliques and QL.',
+    why:'A side plank with the top leg on a bench that loads the adductors isometrically while the lateral core holds the hips level — building adductor strength alongside the obliques and QL. In a cluster-randomised trial of 652 semi-professional male football players, a programme built on this exercise cut the odds of groin problems by 41% (Harøy et al. 2019, Br J Sports Med 53:145-152, doi 10.1136/bjsports-2017-098937).',
     cues:['Side plank position, elbow under the shoulder','Rest the top (upper) leg on a bench, bottom leg hanging or lifted','Lift the hips so the body is a straight line — squeeze the top inner thigh','Hold for time; regress by resting the bottom knee, progress by holding the bottom leg up']},
   'hanging-oblique-raise':{
     name:'Hanging Oblique Raise', videoId:null,
@@ -1845,19 +1845,19 @@ const EXERCISE_BANK = {
     name:'Incline Treadmill', videoId:null,
     muscleGroups:{primary:['glute_max','hamstring','calf'],secondary:['hip_flexor']},
     emphasis:['lower_body','full_body'], equipment:'machine', tier:'full_gym', category:'cardio', oneRmFactor:null,
-    why:'Zone 2 cardio at 10–15% incline elevates glute and hamstring activation dramatically versus flat walking. Low impact preserves recovery capacity while still stimulating aerobic adaptation.',
+    why:'Zone 2 cardio at 10–15% incline elevates glute and hamstring activation dramatically versus flat walking.',
     cues:['Incline 10–15%, pace 3–3.5 mph for Zone 2','Do not hold the rails — swing the arms naturally','Heart rate 60–70% of max for fat oxidation zone','Duration 20–25 min: long enough for mitochondrial adaptation']},
   'stationary-bike':{
     name:'Stationary Bike', videoId:null,
     muscleGroups:{primary:['quad','glute_max','hamstring'],secondary:['calf']},
     emphasis:['lower_body'], equipment:'machine', tier:'hotel_gym', category:'cardio', oneRmFactor:null,
-    why:'Zero impact on joints — ideal when legs are sore from squats and lunges. Cycle ergometers produce excellent Zone 2 cardio data in sports science research. Widely available in most gyms.',
+    why:'No foot strike — an option when legs are sore from squats and lunges. Cycle ergometers produce excellent Zone 2 cardio data in sports science research. Widely available in most gyms.',
     cues:['Seat height: slight knee bend at bottom of pedal stroke','Moderate resistance — not easy spinning, not grinding','Heart rate 60–70% of max','20 minutes minimum for meaningful aerobic benefit']},
   'elliptical':{
     name:'Elliptical', videoId:null,
     muscleGroups:{primary:['quad','glute_max','hamstring'],secondary:['anterior_delt']},
     emphasis:['lower_body','full_body'], equipment:'machine', tier:'hotel_gym', category:'cardio', oneRmFactor:null,
-    why:'Mimics a running stride with zero impact. The arm poles add upper body engagement and raise total energy expenditure versus leg-only use.',
+    why:'Mimics a running stride without the feet leaving the pedals. The arm poles add upper body engagement and raise total energy expenditure versus leg-only use.',
     cues:['Use the arm poles — they increase caloric burn and stabilise the trunk','Do not lean on the machine — maintain your own posture','Moderate resistance and pace — this is not a sprint','Zone 2 heart rate target: 60–70% of max']},
   'rower':{
     name:'Rower', videoId:null,
@@ -4797,7 +4797,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
               {id:'fb-fly',    name:'Cable Low-to-High Fly', badge:'isolation', sets:3, w:25, r:15, rest:45, compound:false,
-               why:'Constant cable tension through the arc hits sternal pec with no slack at the top. Higher reps here add volume without joint stress.',
+               why:'Constant cable tension through the arc hits sternal pec with no slack at the top. Higher reps here add volume.',
                cues:['Slight forward lean, soft elbow bend throughout.','Think elbows together — not hands.','2-sec squeeze at the top.']},
               {id:'fb-lat',    name:'Cable Lateral Raise', badge:'isolation', sets:3, w:15, r:20, rest:45, compound:false,
                why:'High rep lateral raises with short rest create maximum lateral delt pump and burn. The V-taper muscle — never skip these.',
@@ -4867,7 +4867,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
               {id:'fb-face', name:'Face Pull', badge:'isolation', sets:3, w:30, r:20, rest:45, compound:false,
-               why:'Non-negotiable shoulder health work. Counters the internal rotation load from every pressing movement in this program.',
+               why:'External rotation work to offset the internal rotation of every pressing movement in this program.',
                cues:['Pull to ears — not chin. End position: hands behind ears.','Externally rotate at the end. Elbows wide.','Weight is light. This is corrective, not strength.']},
               {id:'fb-curl', name:'Incline DB Curl', badge:'isolation', sets:3, w:20, r:15, rest:45, compound:false,
                why:'Stretch-position curl loads the biceps at long length. At 15 reps with 45 sec rest, the pump is substantial.',
@@ -4995,7 +4995,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Core Block · Rest 45 sec', exs:[
               {id:'bm-tue-be',   name:'Back Extension', badge:'core', sets:3, w:0, r:15, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
-               why:'Posterior core on a posterior chain day — intentional pairing. The erector spinae and multifidus are as much "core" as the rectus abdominis. On RDL/hip thrust days they are already warm. Direct erector training creates the muscular symmetry that prevents the forward lean breakdown point in heavy compounds.',
+               why:'Posterior core on a posterior chain day — intentional pairing. The erector spinae and multifidus are as much "core" as the rectus abdominis. On RDL/hip thrust days they are already warm.',
                cues:['Neutral spine at start. Brace before moving.','Rise until body is in a straight line. Not hyperextended.','2-sec hold. 3-sec lower. Add a 25 lb plate to chest when 15 feels easy.']},
               {id:'bm-tue-hlr',  name:'Hanging Leg Raise', badge:'core', sets:3, w:0, r:10, rest:45, compound:false, isCore:true, rxBasis:'legacy-static-uncited', unit:'reps',
                why:'A progressive hip-flexion core exercise: full range from dead hang to legs parallel (or above) gives the rectus abdominis and hip flexors a long range to work through.',
@@ -5007,7 +5007,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day3', label:'Day 3 · Upper B', color:'var(--green)', rationale:'Pull-dominant upper day. Rear delts are treated as a priority here — undertrained in almost every program that doesn\'t make them explicit. Critical for posture and shoulder health.',
+        { key:'day3', label:'Day 3 · Upper B', color:'var(--green)', rationale:'Pull-dominant upper day. Rear delts are treated as a priority here — undertrained in almost every program that doesn\'t make them explicit.',
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'bm-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:110, r:10, rest:120, compound:true,
@@ -5048,7 +5048,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
               {id:'bm-c3', name:'Elliptical', badge:'cardio', cardioOnly:true,
-               cardioDesc:'Upper pull day — elliptical preferred. Low impact, full-body movement. Keep it true Zone 2.', zone:'HR 120–145 BPM', duration:20}
+               cardioDesc:'Upper pull day — elliptical preferred. Full-body movement. Keep it true Zone 2.', zone:'HR 120–145 BPM', duration:20}
             ]}
           ]
         },
@@ -5059,7 +5059,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Hack squat keeps your torso supported and upright on a fixed sled, so the quads do the work rather than balance.',
                cues:['Feet mid-platform, shoulder-width, 20–30° out.','Below parallel. No partial reps.','3-sec eccentric. No lockout at top — maintain tension.']},
               {id:'bm-bss',  name:'Bulgarian Split Squat', badge:'compound', sets:3, w:27, r:8, rest:120, compound:true,
-               why:'Single-leg training loads each leg hard at a lower total load. Hip flexor stretch on rear leg is therapeutic for desk-sitting lifters.',
+               why:'Single-leg training loads each leg hard at a lower total load. The hip flexors of the rear leg are stretched at the bottom.',
                cues:['Rear foot elevated. Laces down.','Front foot far enough for vertical shin.','Descend straight down. Torso upright.']},
             ]},
             {label:'Accessory Block · Rest 75 sec', exs:[
@@ -5106,7 +5106,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Bodyweight push after DB bench pre-exhausts the chest. At 15 reps with short rest, this becomes metabolic conditioning disguised as strength work.',
                cues:['Hands just outside shoulders. Elbows 45° — not flared.','Full lockout at top. Chest to floor at bottom.','If 15 is easy: elevate feet or add pause at bottom.']},
               {id:'tr-face',  name:'Face Pull', badge:'isolation', sets:3, w:30, r:15, rest:60, compound:false,
-               why:'Paired with push-ups — external rotation counters internal rotation from pressing. Rear delt and rotator cuff work that keeps shoulders healthy long-term.',
+               why:'Paired with push-ups — external rotation counters internal rotation from pressing. Rear delt and rotator cuff work.',
                cues:['Pull to ears. Hands end behind ears.','External rotate at end position. Elbows wide.','Light weight — corrective, not strength.']},
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
@@ -5203,7 +5203,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day4', label:'Day 4 · Lower B', color:'var(--amber)', rationale:'Quad and glute emphasis with unilateral work. Machine compounds allow heavier loading safely. Metabolic treadmill finisher closes the training block and maximizes fat oxidation.',
+        { key:'day4', label:'Day 4 · Lower B', color:'var(--amber)', rationale:'Quad and glute emphasis with unilateral work. Machine compounds allow heavier loading. Metabolic treadmill finisher closes the training block and maximizes fat oxidation.',
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'tr-lpress', name:'Leg Press', badge:'compound', sets:4, w:270, r:12, rest:120, compound:true,
@@ -5493,7 +5493,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
      why:'Lat work through a full arc with the elbows held straight, so the arms do not curl the load. Ideal pull-day filler.',
      cues:['Arms straight throughout.','Drive elbows toward hips — squeeze lats at bottom.']},
     {id:'sub-rfly',  name:'Reverse Fly',            badge:'isolation', tier:'hotel_gym', sets:3, w:15, r:15, rest:45, compound:false,
-     why:'Rear delt isolation for shoulder health on pull-focused days.',
+     why:'Rear delt isolation on pull-focused days.',
      cues:['Slight forward lean. Lead with elbows wide.','Light weight — corrective work.']},
     {id:'sub-dbsp',  name:'DB Shoulder Press',      badge:'compound',  tier:'hotel_gym', sets:3, w:30, r:12, rest:75, compound:true,
      why:'Overhead push pattern to maintain delt compound volume when primary is stripped.',
@@ -5779,7 +5779,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
            why:'Volume on the lateral delt — the V-taper builder.',
            cues:['Lead with elbow. Stop at shoulder height.','4-sec negative.']},
           {id:'s5-fp', name:'Face Pull', badge:'isolation', sets:3, w:35, r:20, rest:45, compound:false,
-           why:'External rotation work — mandatory shoulder health.',
+           why:'External rotation work for the rotator cuff.',
            cues:['Pull to ears. External rotate at end. Light weight.']},
         ]},
         { label:'Arms Block · Rest 75 sec', exs:[
@@ -5969,7 +5969,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day3', label:'Day 3 · Upper Burn', color:'var(--red)', rationale:'Pull-dominant upper session. Back and bicep work balanced with shoulder health.',
+        { key:'day3', label:'Day 3 · Upper Burn', color:'var(--red)', rationale:'Pull-dominant upper session. Back and bicep work.',
           blocks:[
             {label:'Compound Block · Rest 60 sec', exs:[
               {id:'fbf-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:40, r:15, rest:60, compound:true,
@@ -5981,7 +5981,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
               {id:'fbf-face', name:'Face Pull', badge:'isolation', sets:3, w:20, r:20, rest:45, compound:false,
-               why:'Shoulder health non-negotiable. Counters internal rotation from pressing.',
+               why:'External rotation to offset the internal rotation from pressing.',
                cues:['Pull to ears. End position: hands behind ears, elbows wide.','Light weight — corrective.']},
               {id:'fbf-curl', name:'Incline DB Curl', badge:'isolation', sets:3, w:12.5, r:15, rest:45, compound:false,
                why:'Stretch-position curl creates greater bicep hypertrophy stimulus.',
@@ -6119,7 +6119,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day3', label:'Day 3 · Upper B', color:'var(--green)', rationale:'Pull-dominant upper day. Rear delts treated as a priority for posture and shoulder health.',
+        { key:'day3', label:'Day 3 · Upper B', color:'var(--green)', rationale:'Pull-dominant upper day. Rear delts treated as a priority.',
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               {id:'bmf-pull', name:'Lat Pulldown', badge:'compound', sets:4, w:40, r:12, rest:120, compound:true,
@@ -6160,7 +6160,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]},
             {label:'Zone 2 Finisher · 20 min', cardio:true, exs:[
               {id:'bmf-c3', name:'Elliptical', badge:'cardio', cardioOnly:true,
-               cardioDesc:'Upper pull day — elliptical preferred. Low impact.', zone:'HR 120–140 BPM', duration:20}
+               cardioDesc:'Upper pull day — elliptical preferred.', zone:'HR 120–140 BPM', duration:20}
             ]}
           ]
         },
@@ -6218,7 +6218,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
                why:'Bodyweight push after DB bench pre-exhausts the chest metabolically.',
                cues:['Hands just outside shoulders. Elbows 45°.','Full lockout at top. Chest to floor.']},
               {id:'trf-face', name:'Face Pull', badge:'isolation', sets:3, w:20, r:15, rest:60, compound:false,
-               why:'External rotation paired with push-ups. Shoulder health.',
+               why:'External rotation paired with push-ups.',
                cues:['Pull to ears. Elbows wide. Light weight — corrective.']},
             ]},
             {label:'Accessory Block · Rest 45 sec', exs:[
@@ -6315,7 +6315,7 @@ function getProgram(goal, days, weeks, sex, equipment, emphasis, injuries, maxDb
             ]}
           ]
         },
-        { key:'day4', label:'Day 4 · Lower B', color:'var(--amber)', rationale:'Quad and glute emphasis with unilateral work. Machine compounds allow heavier loading safely. Metabolic treadmill finisher closes the training block and maximizes fat oxidation.',
+        { key:'day4', label:'Day 4 · Lower B', color:'var(--amber)', rationale:'Quad and glute emphasis with unilateral work. Machine compounds allow heavier loading. Metabolic treadmill finisher closes the training block and maximizes fat oxidation.',
           blocks:[
             {label:'Compound Block · Rest 2 min', exs:[
               withSeedW({id:'trf-lpress', name:'Leg Press', badge:'compound', sets:4, r:12, rest:120, compound:true,

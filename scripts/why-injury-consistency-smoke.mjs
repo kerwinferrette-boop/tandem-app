@@ -44,9 +44,8 @@ const offending = (entry) => sentences(entry.why)
 // reported for their own rows rather than silently edited here. Exact slug + exact sentence: a new
 // case, or a reworded one, is not covered and fails W1; an entry whose sentence is gone fails W4 so
 // this list cannot go stale. Remove an entry in the commit that fixes it.
-const KNOWN = {
-  'db-shoulder-press': ['critical for lifters with shoulder asymmetries or impingement history.'],
-};
+// 2026-12-28 (BUG-305): the last entry, db-shoulder-press, was fixed; the list is empty and may stay so.
+const KNOWN = {};
 
 const fails = [];
 let read = 0, recommendSentences = 0, known = 0;

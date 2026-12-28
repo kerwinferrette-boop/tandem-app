@@ -3185,3 +3185,19 @@ anyway, and three concurrent runs starved each other for about half an hour.
 **Rule:** a reviewer brief says "do not run verify, validate:personas or any long gate" in those words.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-112 — my "still hard-codes X" assertion matched the fix's own fallback (BUG-201, 2026-12-28)
+
+**What happened.** The BUG-201 guard has a static check that `finalizeLibraryOnboarding()` no longer
+hard-codes `onboardingEstimates: {}`. My regex was `/onboardingEstimates\s*:\s*\{\s*\}/`. On the fixed
+code it went RED: the fix reads saved estimates with `cfg.onboardingEstimates ... : {}`, a ternary,
+and the regex cannot tell a ternary's `: {}` from an object key's `: {}`. I saw it only because I ran
+the guard on the fixed tree as well as on main; on main alone it looked right.
+
+> **THE RULE — SC-112.** A negative text assertion ("X is gone") must be run against the FIXED code
+> and pass there before it is trusted, and its pattern must anchor on the syntax that makes X what it
+> is (here: a key, so a preceding `{`, `,` or line start), not on the bare words. Red on the broken
+> code proves only half of it.
+
+**Enforced by:** partly. The red-then-green run every guard in this lane gets catches it, as it did
+here; writing the anchor is judgment, not mechanically checkable.
