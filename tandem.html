@@ -7494,34 +7494,35 @@ function syncSwapWeights(id, entry) {
   }
   const card = document.getElementById('ec-' + id);
   if (!fresh || !card) return;
-  if (fresh.dataset.curName !== entry.name) {
-    // The render sets a swap aside when the day already has that lift, so it has no card for
-    // it. The tapped card still shows the new name, so it shows that lift's own start.
-    const own = seedWeight(entry, { sex: cfg.sex, dbCap: oneOff ? oneOffKit().maxDb : resolveMaxDb() });
-    let i = 0, el;
-    while ((el = document.getElementById(`${id}-w${i}`))) {
-      const rEl = document.getElementById(`${id}-r${i}`);
-      if (rEl && card.dataset.fullR) rEl.value = card.dataset.fullR; // was held at the dumbbell cap
-      el.value = own || ''; onSetInput(id, i); i++;
-    }
-    delete card.dataset.fullW; delete card.dataset.fullR;
-    refreshDbCapNote(id);
-    return;
-  }
+  // The render sets a swap aside when the day already has that lift, so it has no card for
+  // it. The tapped card still shows the new name, so it shows that lift's own start.
+  const same = fresh.dataset.curName === entry.name;
+  const own = same ? null : seedWeight(entry, { sex: cfg.sex, dbCap: oneOff ? oneOffKit().maxDb : resolveMaxDb() }) || '';
   const heldReps = card.dataset.fullR; // a row held at the dumbbell cap carries raised reps
   for (const k of ['fullW', 'fullR']) {
-    if (fresh.dataset[k]) card.dataset[k] = fresh.dataset[k]; else delete card.dataset[k];
+    if (same && fresh.dataset[k]) card.dataset[k] = fresh.dataset[k]; else delete card.dataset[k];
   }
-  let i = 0, el, lastW = '', lastR = '';
-  while ((el = document.getElementById(`${id}-w${i}`))) {
+  // By the rows actually on the card: deleteSet() leaves gaps, and "+ Set" adds rows the
+  // render does not have (they repeat its last one).
+  let lastW = '', lastR = '';
+  for (const el of card.querySelectorAll(`input[id^="${id}-w"]`)) {
+    const i = Number(el.id.slice(`${id}-w`.length));
+    if (!Number.isInteger(i)) continue;
     const w = fresh.querySelector(`[id="${id}-w${i}"]`), r = fresh.querySelector(`[id="${id}-r${i}"]`);
-    if (w) lastW = w.getAttribute('value') || ''; // rows added with "+ Set" repeat the last one
+    if (w) lastW = w.getAttribute('value') || '';
     if (r) lastR = r.getAttribute('value') || '';
-    el.value = lastW;
+    el.value = same ? lastW : own;
+    // Reps the user typed are theirs; a capped row's raised reps are not.
     const rEl = document.getElementById(`${id}-r${i}`);
-    if (rEl && (lastR !== '' || heldReps)) rEl.value = lastR !== '' ? lastR : heldReps;
+    if (rEl && heldReps) rEl.value = same && lastR !== '' ? lastR : heldReps;
+    else if (rEl && same && lastR !== '' && rEl.value === rEl.defaultValue) rEl.value = lastR;
     onSetInput(id, i);
-    i++;
+  }
+  // "+ Set" carries its starting numbers in its handler.
+  const add = card.querySelector('[onclick^="addSet("]'), freshAdd = fresh.querySelector('[onclick^="addSet("]');
+  if (add && freshAdd) {
+    const call = freshAdd.getAttribute('onclick');
+    add.setAttribute('onclick', same ? call : call.replace(/^(addSet\('[^']*',)[^,]*/, `$1${own || 0}`));
   }
   refreshDbCapNote(id);
 }
