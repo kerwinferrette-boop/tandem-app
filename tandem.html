@@ -1825,11 +1825,12 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
          program. Deliberately NOT merged with obStep()/OB_STEPS above.
     ══════════════════════════════════ -->
     <div id="obLibFlow" class="ob-screen-hidden">
-      <div class="ob-step-label" id="obLibStepLabel">Step 1 of 3 — Choose Program</div>
+      <div class="ob-step-label" id="obLibStepLabel">Step 1 of 4 — Choose Program</div>
       <div class="ob-steps">
         <div class="ob-step-dot active" id="sdot-lib-0"></div>
         <div class="ob-step-dot" id="sdot-lib-1"></div>
         <div class="ob-step-dot" id="sdot-lib-2"></div>
+        <div class="ob-step-dot" id="sdot-lib-3"></div>
       </div>
 
       <div class="ob-cards">
@@ -1946,8 +1947,22 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
           </div>
         </div>
 
-        <!-- L2: Color + Start Date + Summary -->
+        <!-- L2: Starting Weights (BUG-201, Kerwin 2026-12-25 card bug-201-weights option A:
+             the same optional step Build My Own has; no new math). Drawn by
+             renderBaselineEstimates('obLibEstimateList') when this step opens, so the
+             list matches the sex chosen on L1 even if it was changed. -->
         <div class="ob-lib-card" id="ob-lib-card-2">
+          <div class="ob-card-title">Starting Weights</div>
+          <div class="ob-card-sub">Optional — rough guesses are fine. If you know roughly what you can lift for 8-10 solid reps, Week 1 starts dialed-in instead of generic. Skip anything you're unsure of; your first session calibrates the rest.</div>
+
+          <span class="ob-label">What can you lift for 8–10 reps?</span>
+          <div id="obLibEstimateList" style="margin-top:12px;">
+            <!-- populated by renderBaselineEstimates('obLibEstimateList') based on selected sex -->
+          </div>
+        </div>
+
+        <!-- L3: Color + Start Date + Summary -->
+        <div class="ob-lib-card" id="ob-lib-card-3">
           <div class="ob-card-title">Your Color</div>
           <div class="ob-card-sub">This is how you show up in the competition. You can always change it later.</div>
 
@@ -4351,6 +4366,9 @@ function obLibStep(dir) {
     d.classList.toggle('done', i < libCurrentStep);
   }
   document.getElementById('obLibStepLabel').textContent = OB_LIB_LABELS[libCurrentStep];
+  // BUG-201: redrawn every time the step opens, because sex is chosen on the step before
+  // and can be changed by going back. Typed values for lifts on both lists are kept.
+  if (libCurrentStep === OB_LIB_ESTIMATES_STEP) renderBaselineEstimates('obLibEstimateList');
   const nextBtn = document.getElementById('obLibNextBtn');
   if (libCurrentStep === OB_LIB_STEPS - 1) {
     renderLibSummary();
@@ -4396,6 +4414,12 @@ async function finalizeLibraryOnboarding(btn) {
   const sdLibInput = document.getElementById('ob-lib-start-date');
   if (sdLibInput && (!sdLibInput.value || sdLibInput.dataset.autofilled)) sdLibInput.value = localDateStr();
   const startDate = sdLibInput?.value || localDateStr();
+  // BUG-201: the optional Starting Weights step. Collected here, before adoptTemplate()
+  // syncs. A skipped step (or a skipped lift) must not erase estimates this account already
+  // saved: cfg below replaces the whole object and syncToCloud() writes the column, so the
+  // saved ones are carried over and only a newly typed number replaces one.
+  const priorEstimates = (cfg && cfg.onboardingEstimates && typeof cfg.onboardingEstimates === 'object') ? cfg.onboardingEstimates : {};
+  const onboardingEstimates = { ...priorEstimates, ...collectBaselineEstimates('obLibEstimateList') };
 
   cfg = {
     goal: tpl.code_goal_mapping,
@@ -4412,7 +4436,7 @@ async function finalizeLibraryOnboarding(btn) {
     startDate,
     startEpoch: Date.now(), // BUG-93/R5: same-day switch boundary refinement (local rows only)
     themeColor: selectedThemeColor || '#1B5E38',
-    onboardingEstimates: {},
+    onboardingEstimates,
   };
   LS.set('tandem_cfg', cfg);
   currentWeek = 1;
@@ -5135,8 +5159,9 @@ renderThemeSwatches();
 let onboardPath = null;
 let obGatePassed = false;
 let libCurrentStep = 0;
-const OB_LIB_STEPS = 3;
-const OB_LIB_LABELS = ['Step 1 of 3 — Choose Program','Step 2 of 3 — Your Stats','Step 3 of 3 — Color & Start'];
+const OB_LIB_STEPS = 4;
+const OB_LIB_ESTIMATES_STEP = 2; // BUG-201: the optional Starting Weights step
+const OB_LIB_LABELS = ['Step 1 of 4 — Choose Program','Step 2 of 4 — Your Stats','Step 3 of 4 — Starting Weights','Step 4 of 4 — Color & Start'];
 let obLibTemplates = [];
 let pendingLibraryTemplate = null;
 
@@ -5155,8 +5180,10 @@ const OB_ESTIMATE_LISTS = {
   male:   ['Barbell Back Squat', 'Flat Barbell Press', 'Barbell Row', 'Romanian Deadlift', 'Barbell Overhead Press']
 };
 
-function renderBaselineEstimates() {
-  const wrap = document.getElementById('obEstimateList');
+// BUG-201: both sign-ups draw the same list. containerId picks which one, so the library
+// flow gets its own container instead of a second element with the id obEstimateList.
+function renderBaselineEstimates(containerId = 'obEstimateList') {
+  const wrap = document.getElementById(containerId);
   if (!wrap) return;
   // Preserve anything already typed if the user goes back and forth
   const prior = {};
@@ -5179,9 +5206,11 @@ function renderBaselineEstimates() {
     </div>`).join('');
 }
 
-function collectBaselineEstimates() {
+function collectBaselineEstimates(containerId = 'obEstimateList') {
   const out = {};
-  document.querySelectorAll('#obEstimateList input[data-est-name]').forEach(inp => {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return out;
+  wrap.querySelectorAll('input[data-est-name]').forEach(inp => {
     const v = parseFloat(inp.value);
     if (v > 0) out[inp.dataset.estName] = v;
   });
@@ -5569,6 +5598,12 @@ function resetProgram() {
   ['ob-lib-height-ft','ob-lib-height-in'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.selectedIndex = 0;
+  });
+  // BUG-201: renderBaselineEstimates() keeps whatever is typed in its container, so a
+  // fresh run-through must start with both lists empty or old numbers leak into it.
+  ['obEstimateList','obLibEstimateList'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '';
   });
   // Reset multi-step state
   obCurrentStep = 0;
