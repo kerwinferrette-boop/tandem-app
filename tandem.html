@@ -2565,7 +2565,7 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
     <!-- Navigation actions are affirmative → secondary pills; Rebuild discards the
          current program → it alone keeps the destructive .clear-btn primitive. -->
     <button class="btn-secondary" style="margin-top:14px;" onclick="closeModal('goal');openProgramLibrary()">Browse Program Library</button>
-    <button class="btn-secondary" onclick="closeModal('goal');openOneOff()">Build Me a Workout</button>
+    <button class="btn-secondary" id="goalBuildBtn" onclick="closeModal('goal');openOneOff()">Build Me a Workout</button>
     <button class="btn-secondary" onclick="closeModal('goal');openTemplateBuilder()">Build Custom Template</button>
     <button class="clear-btn" style="margin-top:8px;" onclick="resetProgram()">← Rebuild Program</button>
     <div class="tx-11-lh18-muted" id="goalSyncInfo" style="margin-top:12px;text-align:center;"></div>
@@ -2646,10 +2646,10 @@ body:has(.modal-overlay.tc-full.open) .bug-fab{display:none;}
         <div class="tc-scrim"></div>
         <div class="tc-meta"><span class="tc-dot"></span>Your program</div>
         <h2>Continue your plan</h2>
-        <span class="tc-cta">Start workout →</span>
+        <span class="tc-cta" id="todayChoiceCta">Start workout →</span>
       </button>
       <div class="tc-row">
-        <button class="tc-card" onclick="closeModal('todaychoice');openOneOff()">
+        <button class="tc-card" id="todayChoiceBuildBtn" onclick="closeModal('todaychoice');openOneOff()">
           <div class="tc-photo" style="background-image:url('public/oneoff-full-body.jpg')"></div>
           <div class="tc-tint"></div>
           <div class="tc-scrim"></div>
@@ -5757,8 +5757,9 @@ function renderSessionTimer() {
     tick();
     _sessionTimerInterval = setInterval(tick, 1000);
   } else {
-    row.innerHTML = `<button class="session-timer-start" onclick="startWorkoutTimer()">Start Workout</button>`;
+    row.innerHTML = `<button class="session-timer-start" onclick="startWorkoutTimer()">${openProgramWorkout() ? 'Continue Workout' : 'Start Workout'}</button>`;
   }
+  refreshWorkoutWords();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -6558,6 +6559,33 @@ function saveWorkoutDraft() {
       ...(kind === 'oneoff' ? { oneOff: { goal: oneOffState.goal, focus: oneOffState.focus, day: oneOffState.day, fromSaved: oneOffState.fromSaved, rowId: oneOffState.rowId, spot: oneOffSpot } } : {}) };
   }
   LS.set('tandem_workout_draft', all);
+  renderSessionTimer(); // the workout screen's own button, and the words with it
+}
+// BUG-326 (Kerwin, 2026-12-28): with a workout already under way, every way into one says
+// Continue, not Start. Open means a set ticked and not finished, or, with none ticked, a timer
+// started within WORKOUT_IDLE_MS. An older lone timer is a leftover, not a workout.
+function openWorkouts() {
+  ensureWorkoutLoaded();
+  const began = Number(LSraw.get('tandem_session_start_time'));
+  const program = workoutDraft('program') ? !!openProgramWorkout() : began > 0 && Date.now() - began < WORKOUT_IDLE_MS;
+  return { program, oneOff: workoutDraft('oneoff') };
+}
+function refreshWorkoutWords() {
+  if (document.getElementById('view-dashboard')?.classList.contains('active')) renderDashHero();
+  else renderWorkoutVerbs();
+}
+function renderWorkoutVerbs() {
+  const { program, oneOff } = openWorkouts(), any = program || !!oneOff;
+  const set = (sel, text) => { const el = document.querySelector(sel); if (el) el.textContent = text; };
+  const tab = document.querySelector('.tab-start');
+  if (tab) {
+    tab.lastChild.textContent = any ? 'Continue' : 'Start';
+    tab.setAttribute('aria-label', any ? 'Continue your workout' : 'Start a workout');
+  }
+  set('#todayChoiceCta', program ? 'Continue workout →' : 'Start workout →');
+  set('#todayChoiceBuildBtn h2', oneOff ? 'Continue your workout' : 'Build me a workout');
+  set('#todayChoiceBuildBtn .tc-cta', oneOff ? 'Continue workout →' : 'Choose →');
+  set('#goalBuildBtn', oneOff ? 'Continue Your Workout' : 'Build Me a Workout');
 }
 function forgetWorkout(kind) {
   for (const m of [sessionSetsMap, loggedSetsMap, cloudSetRowIds]) for (const id of Object.keys(m)) if (draftKind(id) === kind) delete m[id];
@@ -8694,6 +8722,7 @@ function skipAhead() {
   // skipped:true row just written — not through a counter. The tandem_skips counter that
   // sat here was written and read by nothing, which is why the skip never moved the queue.
   closeModal('skip');
+  LSraw.del('tandem_session_start_time'); // the skipped day's clock; signed out nothing else clears it
   renderTracker();
   showToast('Workout skipped — next session moved up');
   if (typeof syncToCloud === 'function') syncToCloud();
@@ -9406,6 +9435,7 @@ function openModal(name) {
   if (name === 'prs')     buildPRModal();
   if (name === 'history') { buildHistoryModal(); updateSyncUserInfo(); }
   if (name === 'goal')    updateSyncUserInfo();
+  if (name === 'todaychoice' || name === 'goal') renderWorkoutVerbs();
   if (name === 'duel')    renderDuelSheet();
   if (name === 'duels')   renderDuelList();
 }
@@ -12738,13 +12768,28 @@ function renderDashHero() {
   // here that could drift from the queue-based dayKey below it — see that
   // function's own comment for the drift mechanism).
   const label = typeof getProgramDayLabel === 'function' ? getProgramDayLabel() : null;
-  const dayKey = label?.dayKey ?? null;
+  // An open workout is the one a tap returns to, so Home names it, not the next one in the queue.
+  renderWorkoutVerbs();
+  const { program: programOpen, oneOff } = openWorkouts();
+  // A plan rebuilt with fewer days can leave the open workout on a day that no longer exists.
+  const draftDay = openProgramWorkout()?.day;
+  const openDay = sched?.program.some(d => d.key === draftDay) ? draftDay : undefined;
+  const dayKey = openDay ?? label?.dayKey ?? null;
+  const startCta = programOpen || oneOff ? 'Continue workout →' : 'Start workout →';
   chipsEl.innerHTML = '';
+  if (oneOff && !programOpen) {
+    const n = Object.values(oneOff.sets).flat().length;
+    metaEl.textContent = 'In progress';
+    titleEl.textContent = oneOff.oneOff?.day?.label || 'Your workout';
+    subEl.textContent = `${n} set${n === 1 ? '' : 's'} logged`;
+    if (ctaEl) ctaEl.textContent = startCta;
+    return;
+  }
   if (!sched || !dayKey) {
     metaEl.textContent = 'Today';
     titleEl.textContent = "Today's Workout";
     subEl.textContent = 'Continue your plan, or start something one-off.';
-    if (ctaEl) ctaEl.textContent = 'Start workout →';
+    if (ctaEl) ctaEl.textContent = startCta;
     return;
   }
   const daySlot = label.num != null ? `DAY ${label.num} OF ${label.denom}` : '';
@@ -12755,12 +12800,12 @@ function renderDashHero() {
     subEl.textContent = restTip
       ? `${restTip} Optional, nothing to log.`
       : 'Recovery day on your plan — log a one-off or journal from here.';
-    if (ctaEl) ctaEl.textContent = 'Open workouts →';
+    if (ctaEl) ctaEl.textContent = programOpen || oneOff ? startCta : 'Open workouts →';
     return;
   }
-  metaEl.textContent = daySlot ? `TODAY · ${daySlot}` : 'TODAY';
+  metaEl.textContent = openDay ? 'IN PROGRESS' : daySlot ? `TODAY · ${daySlot}` : 'TODAY';
   titleEl.textContent = sched.labelFor(dayKey);
-  if (ctaEl) ctaEl.textContent = 'Start workout →';
+  if (ctaEl) ctaEl.textContent = startCta;
   const day = sched.program.find(d => d.key === dayKey);
   // `total` counts exactly what the workout screen's progress line counts ("0 of N
   // exercises" = every .ex-card = every non-cardio exercise, core included). It used to
