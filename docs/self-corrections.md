@@ -3185,3 +3185,18 @@ anyway, and three concurrent runs starved each other for about half an hour.
 **Rule:** a reviewer brief says "do not run verify, validate:personas or any long gate" in those words.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-112 — SC-104 and SC-109 again: I changed what a button says without listing who changes the fact behind it (2026-12-29)
+
+BUG-326. My first version said "Continue" whenever a draft or a session clock existed, and redrew the words
+from two places. The independent check found Home still saying Continue after a save from the resume sheet, a
+raw "day4" title on a shrunk plan, the workout screen still offering Start after a tick, and a leftover clock
+reading as an open workout. All four were in paths I had not listed.
+
+**Rule:** before wording or a display is derived from stored state, list every writer of that state (here: tick,
+un-tick, finish, save from the sheet, skip signed in and out, program change, timer expiry, account switch) and
+every surface that shows it, then write one case for each before the first fix. A new helper called from a
+function that gates run alone in a vm also needs that harness run before the full gate.
+
+**Enforced by:** `scripts/continue-workout-wording-smoke.mjs` for these paths. Listing them for the next display
+is judgment, not mechanically checkable.
