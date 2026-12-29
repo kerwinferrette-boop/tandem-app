@@ -86,6 +86,10 @@ function runHero(cfgValue) {
     cfg: cfgValue,
     document: { getElementById: id => els[id] || null, createElement: () => el() },
     applyHeroImages() {},
+    // BUG-326: the hero also asks what is open. Here: nothing.
+    renderWorkoutVerbs() {},
+    openWorkouts: () => ({ program: false, oneOff: null }),
+    openProgramWorkout: () => null,
     getWeekSchedule: () => ({ program: [], labelFor: () => '' }),
     getProgramDayLabel: () => ({ dayKey: 'rest', num: 3, denom: 7 }),
   };
