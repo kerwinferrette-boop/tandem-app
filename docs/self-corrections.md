@@ -3200,3 +3200,21 @@ function that gates run alone in a vm also needs that harness run before the ful
 
 **Enforced by:** `scripts/continue-workout-wording-smoke.mjs` for these paths. Listing them for the next display
 is judgment, not mechanically checkable.
+
+## SC-113 — SC-109 a third time: I tested each other writer alone, and the fault needed two in a row (2026-12-30)
+
+BUG-319, third try. I wrote a case for every writer that can arrive during a Save (tick, un-tick, correction,
+Finish, account switch) and proved each part of the fix by mutation. The independent check still failed it: un-tick
+during the Save AND THEN Finish brings the set back, because Finish clears the session id the queued delete needs.
+BUG-322, first try, same day: I counted the lifts stored in the day, not the lifts the cards hold after a swap, so
+one lift could land on two cards and a set was stored twice.
+
+**Rule:** once the one-writer cases pass, run every pair of writers that can both arrive during the wait, ending in
+Finish, and compare the final cloud rows with what is ticked. A mutation proves a case has teeth; it says nothing
+about a case that was never written. A card holds three lifts at once: its own, the one swapped onto it, and any it
+has sets for. Code that asks "is this lift already here" must ask about all three.
+
+BUG-322's second try then failed as well: the replacement I picked was swapped again at render by a swap the user had
+kept. So the rule covers chains, not only the first swap. Neither fix reached main.
+
+**Enforced by:** judgment, not mechanically checkable.
