@@ -3218,3 +3218,15 @@ BUG-322's second try then failed as well: the replacement I picked was swapped a
 kept. So the rule covers chains, not only the first swap. Neither fix reached main.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-114 — SC-78 again: I swept one emphasis and wrote "no day gets shorter" for all of them (2026-12-30)
+
+BUG-199, Glute-Ham Raise. My before-and-after sweep covered goal, days, sex, tier and week, all at emphasis
+"balanced" with no duration or experience set. I wrote "Slider Leg Curl takes its place one for one and no day gets
+shorter". The independent check varied the other inputs and found plans where the slot goes to a glute lift, or is
+not filled at all, although a leg curl is allowed.
+
+**Rule:** a claim about what replaces a lift is written with the inputs that were held fixed, or the sweep varies
+every input `getProgram()` takes: emphasis, experience, duration, weight goal and history as well as the matrix axes.
+
+**Enforced by:** judgment, not mechanically checkable.
