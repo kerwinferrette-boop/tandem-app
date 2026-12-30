@@ -6655,7 +6655,7 @@ function offerUnfinishedWorkout(force, only) {
 function showOneOffDraft(d) {
   Object.assign(oneOffState, { goal: d.oneOff.goal, focus: d.oneOff.focus, day: d.oneOff.day, fromSaved: d.oneOff.fromSaved, rowId: d.oneOff.rowId || null });
   Object.assign(oneOffSpot, d.oneOff.spot || {});
-  oneOffState.day = fitDayToInjuries(d.oneOff.day); // an injury entered since it was started
+  oneOffState.day = fitDayToInjuries(d.oneOff.day, d.sets); // an injury entered since it was started
   openModal('oneoff');
   renderOneOffDay();
   showOneOffStep('pulled');
@@ -10751,18 +10751,22 @@ async function renderSavedWorkoutsRow() {
 // itself when nothing is ruled out, else a changed copy; the stored workout is never edited. The replacement
 // comes from authoredSlotFor(), the owner of that choice for adopted programs, and starts at its OWN weight.
 // Only injuries are applied: a stored workout keeps lifts above today's equipment, as before.
-function fitDayToInjuries(day) {
+// `logged` is the unfinished workout's sets by card, so a lift already done on another card is not handed out twice.
+function fitDayToInjuries(day, logged = {}) {
   const blocked = makeInjuryBlocked(cfg.injuries), exsOf = (b) => (b.exs || []).filter(Boolean);
   if (!day?.blocks?.some(b => exsOf(b).some(e => blocked(e.name)))) return day;
-  const kit = oneOffKit(), onDay = new Set(day.blocks.flatMap(exsOf).map(e => e.name)), left = [];
+  const kit = oneOffKit(), left = [];
+  // Every lift each card holds: its own, the one the user swapped onto it, and any it has sets for.
+  const held = day.blocks.flatMap(exsOf).flatMap(e => [e.name, swapTargetFor(e.name, true)?.name, ...(logged[e.id] || []).map(s => s.name)].map(name => ({ id: e.id, name })));
+  const elsewhere = (name, ex) => !!name && held.some(h => h.name === name && h.id !== ex.id);
   const swap = (ex, cardio) => {
     if (!blocked(ex.name)) return ex;
     const from = ex.substitutedFrom || ex.name;
-    const ok = (e) => !onDay.has(e.name) && oneOffCanUse(e.name) && (e.unit === 'sec') === (ex.unit === 'sec');
+    const ok = (e) => !elsewhere(e.name, ex) && !elsewhere(swapTargetFor(e.name, true)?.name, ex) && oneOffCanUse(e.name) && (e.unit === 'sec') === (ex.unit === 'sec');
     const own = swapTargetFor(ex.name, true); // the swap this user already chose for that lift comes first
     const to = cardio ? null : own && ok(own) ? own : authoredSlotFor(bankEntryByName(ex.name), kit.tier, cfg.injuries, blocked, ok)?.entry;
     if (!to?.name) { left.push(exDisplayName(from)); return null; }
-    onDay.add(to.name);
+    held.push({ id: ex.id, name: to.name }, { id: ex.id, name: swapTargetFor(to.name, true)?.name });
     const compound = to.category === 'compound';
     return { ...ex, name: to.name, compound, badge: compound ? 'compound' : 'isolation', unit: to.unit || 'reps', equipment: to.equipment || null,
       w: seedWeight(to, { sex: cfg.sex, dbCap: kit.maxDb }), why: to.why || '', cues: to.cues || [], warning: null, technique: null, substitutedFrom: from };
@@ -10786,8 +10790,9 @@ async function pickSavedWorkout(id) {
   const { data, error } = await sb.from('saved_workouts').select('day_data').eq('id', id).single();
   if (error || !data) { console.error('pickSavedWorkout failed:', error); showToast('Could not load that workout'); return; }
   oneOffState.fromSaved = true; // first: it decides the equipment fitDayToInjuries() may use
+  if (!data.day_data?.blocks?.length) { showToast('Could not load that workout'); return; }
   const day = fitDayToInjuries(data.day_data);
-  if (!day?.blocks?.length) { showToast('Your injury rules out every lift in that workout. Build a new one instead.'); return; }
+  if (!day.blocks.length) { showToast('Your injury rules out every lift in that workout. Build a new one instead.'); return; }
   forgetWorkout('oneoff');
   oneOffState.goal = w.goal || null;
   oneOffState.focus = w.focus || null;
