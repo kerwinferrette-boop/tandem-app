@@ -4638,7 +4638,10 @@ const TEMPLATE_DAY_COLORS = ['var(--red)', 'var(--blue)', 'var(--amber)', 'var(-
 //
 //   An unknown slug (not in EXERCISE_BANK) is passed through untouched — slug
 //   integrity is D16's job and failing it here would mask that gate.
-function authoredSlotFor(bank, tier, injuries, injuryBlocked) {
+//
+//   `ok` (optional) narrows the replacements only, never the author's own lift: a saved one-off
+//   uses it to skip lifts already on its day or not at hand (BUG-322).
+function authoredSlotFor(bank, tier, injuries, injuryBlocked, ok = () => true) {
   if (!bank || !bank.name) return { entry: bank, substitutedFrom: null }; // unknown slug — D16's problem
   const tierOrder = ['home', 'hotel_gym', 'full_gym'];
   const reqIdx = tierOrder.indexOf(tier || 'full_gym');
@@ -4651,8 +4654,8 @@ function authoredSlotFor(bank, tier, injuries, injuryBlocked) {
 
   // 1st choice: getExerciseSubstitutes — screens on category, shared primary
   // muscle group, tier AND injuries. Reuse, don't reimplement.
-  const subs = getExerciseSubstitutes(bank.name, tier, injuries, 5) || [];
-  const sameCategory = subs.find(legal);
+  const subs = getExerciseSubstitutes(bank.name, tier, injuries, 50) || [];
+  const sameCategory = subs.find(e => legal(e) && ok(e));
   if (sameCategory) return { entry: sameCategory, substitutedFrom: bank.name };
 
   // 2nd choice: same muscle, ANY category. Measured, not assumed — at `home`
@@ -4664,7 +4667,7 @@ function authoredSlotFor(bank, tier, injuries, injuryBlocked) {
   const primary = (bank.muscleGroups && bank.muscleGroups.primary) || [];
   if (primary.length) {
     const wider = Object.values(EXERCISE_BANK).filter(e =>
-      e.name !== bank.name && legal(e) &&
+      e.name !== bank.name && legal(e) && ok(e) &&
       ((e.muscleGroups && e.muscleGroups.primary) || []).some(g => primary.includes(g)));
     if (wider.length) return { entry: wider[0], substitutedFrom: bank.name };
   }
