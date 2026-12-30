@@ -4,7 +4,8 @@
  *
  * Ruling 2026-12-25, card bug-199-areas, option A: "low back", "back pain", "ACL" and "meniscus"
  * reach the back and knee rules; neck loses overhead pressing; hamstring loses deadlift-type lifts
- * and Nordic curls (Good Morning is one: its own cue says "same pattern as RDL"). Ankle and
+ * and Nordic curls (Good Morning is one: its own cue says "same pattern as RDL"), and Glute-Ham
+ * Raise too (card bug-199-hamstring, option A, 2026-12-28). Ankle and
  * Achilles are held until home has a replacement, so they must still block nothing here and the
  * field must keep saying it does not understand them.
  *
@@ -23,7 +24,7 @@ const fails = [];
 const KNEE = ['Walking Lunge'];
 const BACK = ['Barbell Deadlift', 'Barbell Row', 'Good Morning'];
 const NECK = ['Barbell Overhead Press', 'Arnold Press', 'Push Press', 'Z-Press', 'Seated DB Shoulder Press', 'Band Overhead Press'];
-const HAM = ['Barbell Deadlift', 'Romanian Deadlift', 'DB RDL', 'Single-Leg Romanian Deadlift', 'Good Morning', 'Nordic Curl'];
+const HAM = ['Barbell Deadlift', 'Romanian Deadlift', 'DB RDL', 'Single-Leg Romanian Deadlift', 'Good Morning', 'Nordic Curl', 'Glute-Ham Raise'];
 const CASES = [
   [['ACL', 'torn ACL', 'meniscus', 'meniscus tear'], KNEE],
   [['low back', 'low-back pain', 'lower-back', 'back pain'], BACK],
