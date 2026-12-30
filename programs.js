@@ -2217,10 +2217,11 @@ const INJURY_RULES = [
   // BUG-199 (Kerwin 2026-12-25, card bug-199-areas, option A): neck loses overhead pressing,
   // hamstring loses deadlift-type lifts and Nordic curls. Good Morning counts as
   // deadlift-type: its own cue says "same pattern as RDL", and without this it replaced the banned
-  // deadlifts (30 -> 50 slots across the weekly matrix). Matching an injury to lift names is
+  // deadlifts (30 -> 50 slots across the weekly matrix). Glute-Ham Raise, close to a Nordic curl, was added
+  // on Kerwin's card bug-199-hamstring, option A (2026-12-28). Matching an injury to lift names is
   // judgment, not a cited list. Ankle and Achilles are held until home has a replacement.
   { kw:/(\bneck\b|cervical)/i,                                  ban:/overhead press|arnold|push press|z-press|military|shoulder press|behind/i },
-  { kw:/(hamstring|\bhammy\b)/i,                                 ban:/deadlift|romanian|\brdl\b|good morning|nordic curl/i },
+  { kw:/(hamstring|\bhammy\b)/i,                                 ban:/deadlift|romanian|\brdl\b|good morning|nordic curl|glute-?ham/i },
 ];
 function makeInjuryBlocked(injuries) {
   const injStr = String(injuries || '');
