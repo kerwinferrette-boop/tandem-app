@@ -3508,6 +3508,8 @@ const REALIZATION_INTENSITY = 0.90;
 // filled with an unsourced number from either conflicting table.
 const ACCESSORY_FACTORS = {
   'Leg Curl':              { from: 'Romanian Deadlift', factor: 0.45 },
+  // One leg at a time: half the two-leg curl (Kerwin, 2026-12-25, card bug-279-load A).
+  'Single-Leg Curl':       { from: 'Romanian Deadlift', factor: 0.225 },
   'Leg Extension':         { from: 'Squat',             factor: 0.50 },
   'Cable Kickback':        { from: 'Hip Thrust',        factor: 0.25 },
   'Lateral Raise':         { from: 'Overhead Press',    factor: 0.20 },
@@ -3588,7 +3590,7 @@ function progressLoad(weight, pct, direction) {
 // Explicit name list (not regex) on purpose — a miss falls through to
 // defaults, which is safer than deriving a barbell load for a band move.
 const ACCESSORY_ALIASES = {
-  'Lying Leg Curl': 'Leg Curl', 'Seated Leg Curl': 'Leg Curl', 'Single-Leg Curl': 'Leg Curl',
+  'Lying Leg Curl': 'Leg Curl', 'Seated Leg Curl': 'Leg Curl',
   'Cable Lateral Raise': 'Lateral Raise', 'DB Lateral Raise': 'Lateral Raise',
   'Lateral Raise Machine': 'Lateral Raise', 'Single-Arm Cable Lateral Raise': 'Lateral Raise',
   'Tricep Rope Pushdown': 'Tricep Pushdown',

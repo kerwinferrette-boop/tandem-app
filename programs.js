@@ -196,7 +196,8 @@ const SEED_WEIGHTS = {
     'Arnold Press': 15,
     'Cable Lateral Raise': 7.5,
     'Single-Arm Cable Lateral Raise': 7.5,
-    'Lying Leg Curl': 30, 'Seated Leg Curl': 30,
+    'Lying Leg Curl': 30, 'Seated Leg Curl': 30, 'Single-Leg Curl': 15,
+    'Back Extension': 0,
     'Cable Kickback': 15,
     'Leg Extension': 30
   },
@@ -212,7 +213,8 @@ const SEED_WEIGHTS = {
     'Barbell Overhead Press': 75,
     'Cable Lateral Raise': 15,
     'Single-Arm Cable Lateral Raise': 15,
-    'Lying Leg Curl': 60, 'Seated Leg Curl': 60,
+    'Lying Leg Curl': 60, 'Seated Leg Curl': 60, 'Single-Leg Curl': 30,
+    'Back Extension': 0,
     'Leg Extension': 70
   }
 };
@@ -1050,6 +1052,18 @@ const EXERCISE_BANK = {
     emphasis:['shoulders','back','pull','upper_body'], equipment:'band', tier:'home', category:'isolation', oneRmFactor:null,
     why:'The simplest tool for external rotation and posterior delt health. Constant band tension mirrors the load profile of cable face pulls without any machine.',
     cues:['Hold band at shoulder height, arms extended','Pull the band apart until it touches your chest','Squeeze shoulder blades together at peak','Controlled return — band tension all the way back to start']},
+  'landmine-row':{
+    name:'Landmine Row', videoId:null,
+    // BUG-279 (Kerwin, 2026-12-24, card bug-279 A). SUBSTITUTIONS already prescribes this name; the
+    // bank did not know it. Same hinged two-arm pull as t-bar-row, so it carries that entry's tags.
+    // SOURCE GAP, stated: no study of a landmine row was found, for muscles or for back load. The
+    // nearest is Fenwick, Brown & McGill 2009, J Strength Cond Res, PMID 19197209 (read as an
+    // abstract): of three rows, the standing bent-over row put the most load on the lower back. The
+    // lower-back rule in INJURY_RULES leaves this lift out on that basis, as a precaution.
+    muscleGroups:{primary:['lat_dorsi','rhomboid','lower_trap'],secondary:['bicep_brachii','posterior_delt']},
+    emphasis:['back','pull','upper_body'], equipment:'barbell', tier:'full_gym', category:'compound', oneRmFactor:null,
+    why:'A row with one end of the bar anchored, so the weight travels on a fixed arc. You hold a hinge the whole time, so your lower back works too: in a study of three other rows, the standing bent-over row put the most load on the lower back (Fenwick et al. 2009, PMID 19197209). That study did not test the landmine row.',
+    cues:['Straddle the bar and hinge at the hip, back flat','Hold the end of the bar with both hands, or a close-grip handle','Pull toward your lower chest, elbows close to your sides','Lower until your arms are straight, without rounding your back']},
   'chest-supported-row':{
     name:'Chest-Supported Row', videoId:null,
     muscleGroups:{primary:['lat_dorsi','rhomboid'],secondary:['posterior_delt','lower_trap']},
@@ -1487,6 +1501,17 @@ const EXERCISE_BANK = {
     emphasis:['hamstrings','lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
     why:'Knee flexion trains the short head of bicep femoris — the only head that cannot be reached with any hip hinge movement. Both hamstring functions (knee flexion AND hip extension) must be trained for complete development.',
     cues:['Pad just above the heel, not on the Achilles','Curl all the way up to maximum knee flexion','Do not let the hips lift off the pad','Lower slowly — do not let the weight slam']},
+  'single-leg-curl':{
+    name:'Single-Leg Curl', videoId:null,
+    // BUG-279 (Kerwin, 2026-12-24 card bug-279-slc A, 2026-12-25 card bug-279-load A). The women's
+    // static library prescribes this name; the bank did not know it. The lying leg curl one leg at a
+    // time, so it carries that entry's tags and their citations. Loads: half the two-leg curl, in
+    // SEED_WEIGHTS here and ACCESSORY_FACTORS in tandem.html. Why: Sports Med 2025;55(4):923-936,
+    // DOI 10.1007/s40279-024-02169-z (systematic review and meta-analysis, read as an abstract).
+    muscleGroups:{primary:['hamstring_biceps_femoris','hamstring_semimembranosus','hamstring_semitendinosus'],secondary:['gastrocnemius']},
+    emphasis:['hamstrings','lower_body'], equipment:'machine', tier:'full_gym', category:'isolation', oneRmFactor:null,
+    why:'The lying leg curl, one leg at a time. A 2025 review of the research found one-leg and two-leg training build about the same amount of muscle, and that strength gains favour whichever style you train (Sports Med 2025, DOI 10.1007/s40279-024-02169-z).',
+    cues:['Pad just above the heel, working leg only','Hips pressed into the pad, do not let them lift','Curl to full knee flexion, then lower slowly','Do the same reps on each leg']},
   'seated-leg-curl':{
     name:'Seated Leg Curl', videoId:'YyvSfVjQeL0',
     // BUG-103 (2026-09-25) — see the identical citation + rationale on lying-leg-curl
@@ -1684,6 +1709,18 @@ const EXERCISE_BANK = {
     emphasis:['core'], equipment:'bodyweight', tier:'home', category:'core', rxBasis:'authored-secs-uncited', oneRmFactor:null,
     why:'McGill Big 3 staple — loads the lateral core (QL and obliques) while the spine stays in neutral. Lateral core strength helps keep the spine steady under load.',
     cues:['Elbow directly under shoulder','Hips stacked — do not let the top hip rotate forward','Straight line from head through feet','Keep neck neutral — do not let the head drop']},
+  'back-extension':{
+    name:'Back Extension', videoId:null,
+    // BUG-161 (Kerwin, 2026-12-24, card bug-161 A). Ten static-library slots prescribe this name; the
+    // bank did not know it. J Sports Sci Med 2021;20:181, PMC8057707 (15 trained women, EMG, read as
+    // an abstract): the 45-degree Roman chair version worked the erectors no differently from the
+    // Romanian deadlift, the glutes about as much as it, and the biceps femoris more. No study of it
+    // in people with back pain was found, so the lower-back rule in INJURY_RULES leaves it out.
+    // Bodyweight: SEED_WEIGHTS pins 0, as every static slot does.
+    muscleGroups:{primary:['erector_spinae','glute_max'],secondary:['hamstring']},
+    emphasis:['core','glutes','lower_body'], equipment:'machine', tier:'full_gym', category:'core', rxBasis:'flat-default-uncited', oneRmFactor:null,
+    why:'Trains the muscles along your spine, with the glutes and hamstrings. In a study of 15 trained women, the 45-degree version worked the lower back about as much as a Romanian deadlift, and the hamstrings more (J Sports Sci Med 2021, PMC8057707).',
+    cues:['Set the pad just below your hip bones','Hinge down with a flat back','Come up until your body is one straight line, and no further','Squeeze your glutes at the top']},
   'bird-dog':{
     name:'Bird Dog', videoId:null,
     muscleGroups:{primary:['erector_spinae','glute_max','transverse_abdominis'],secondary:['oblique_external']},
@@ -1880,6 +1917,19 @@ const EXERCISE_BANK = {
     emphasis:['shoulders','upper_body'], equipment:'band', tier:'home', category:'isolation', oneRmFactor:null,
     why:'Trains external rotation at the shoulder joint itself rather than at the shoulder blade. Pull-aparts and face pulls retract the scapula; this rotates the humerus inside the socket, which is a different job and the one the bank currently has no dedicated entry for. Band tension stays constant through a range where a dumbbell gives almost nothing at the start, which is why rehab-side coaching keeps it at the front of shoulder work. The source is explicit that the upper arm must stay pinned at the side — a rolled towel under the arm is its recommended fix — because letting the elbow drift away converts the movement into something that is no longer pure external rotation.',
     cues:['Anchor the band at about elbow height and stand side-on, working arm on the outside','Elbow bent to 90 degrees and tucked at your side; a rolled towel under the arm keeps it there','Rotate the forearm away from your stomach — the upper arm does not move','Control the band all the way back; do not let it snap your hand to your belly']},
+  'bodyweight-step-up':{
+    name:'Bodyweight Step-Up', videoId:null,
+    // BUG-237 (Kerwin, 2026-12-25, card bug-237-entry A). Home had one glute-primary compound, so a
+    // home glute day's second slot fell to Bodyweight Squat. Same movement as step-up, no dumbbells,
+    // so it carries that entry's tags. EVIDENCE, mixed on purpose: Neto et al. 2020, J Sports Sci Med
+    // 19:195-203, PMID 32132843, PMC7039033 (systematic review) puts step-ups among the highest
+    // glute activation, over 60% MVIC, from studies that mostly used added load; other studies found
+    // forward and lateral step-ups near 30%. Read as abstracts and extracts. Banned for knees by the
+    // existing step-up rule.
+    muscleGroups:{primary:['quad_rectus_femoris','glute_max','quad_vastus'],secondary:['hamstring']},
+    emphasis:['quads','glutes','lower_body'], equipment:'bodyweight', tier:'home', category:'compound', oneRmFactor:null,
+    why:'Trains the glutes and quads one leg at a time with nothing but a sturdy step. A 2020 review put step-ups among the exercises that work the glutes hardest (Neto et al. 2020, PMC7039033), mostly from studies that added weight. Without weight the effect is lighter, so use a higher step or a slower lowering to make it harder.',
+    cues:['Use a sturdy step or bench that will not slide','Put your whole foot on it and lean slightly forward','Push through that foot to stand; the back foot barely helps','Lower slowly, for about three seconds']},
   'lateral-step-down':{
     name:'Lateral Step-Down', videoId:null,
     // quad_vastus co-tag added 2026-09-17 (EPIC-41 Half 1) for consistency with every other
@@ -2066,7 +2116,7 @@ const MOVEMENT_FAMILIES = {
   'row':{ label:'Row', pattern:'horizontal_pull', canonicalLift:null,
     variants:['barbell-row','pendlay-row','dumbbell-row','single-arm-db-row','kroc-row',
               'seated-cable-row','t-bar-row','chest-supported-row','chest-supported-db-row',
-              'machine-high-row','table-inverted-row','band-row']},
+              'machine-high-row','table-inverted-row','band-row','landmine-row']},
   'straight-arm-pulldown':{ label:'Straight-Arm Pulldown', pattern:'isolation', canonicalLift:null,
     variants:['straight-arm-pulldown','band-straight-arm-pulldown']},
   'pullover':{ label:'Pullover', pattern:'isolation', canonicalLift:null,
@@ -2101,7 +2151,7 @@ const MOVEMENT_FAMILIES = {
               'hack-squat','leg-press','goblet-squat','bodyweight-squat','db-sumo-squat']},
   'lunge':{ label:'Lunge / Split Squat', pattern:'squat', canonicalLift:null,   // G2
     variants:['bulgarian-split-squat','db-split-squat','db-lunge','reverse-lunge','curtsy-lunge',
-              'step-up','lateral-step-down']},
+              'step-up','bodyweight-step-up','lateral-step-down']},
   'leg-extension':{ label:'Leg Extension', pattern:'isolation', canonicalLift:null,
     variants:['leg-extension','sissy-squat','reverse-nordic']},
 
@@ -2117,7 +2167,8 @@ const MOVEMENT_FAMILIES = {
   'cable-pull-through':{ label:'Cable Pull-Through', pattern:'hinge', canonicalLift:null,
     variants:['cable-pull-through']},
   'leg-curl':{ label:'Leg Curl', pattern:'isolation', canonicalLift:null,
-    variants:['lying-leg-curl','seated-leg-curl','nordic-curl','slider-leg-curl','glute-ham-raise']},
+    variants:['lying-leg-curl','seated-leg-curl','nordic-curl','slider-leg-curl','glute-ham-raise',
+              'single-leg-curl']},
 
   // ── HIP ISOLATION ────────────────────────────────────
   'glute-kickback':{ label:'Glute Kickback', pattern:'isolation', canonicalLift:null,
@@ -2135,6 +2186,8 @@ const MOVEMENT_FAMILIES = {
     variants:['plank','side-plank','copenhagen-plank']},
   'dead-bug':{ label:'Dead Bug / Bird Dog', pattern:null, canonicalLift:null,
     variants:['dead-bug','bird-dog']},
+  'back-extension':{ label:'Back Extension', pattern:'hinge', canonicalLift:null,
+    variants:['back-extension']},
   'ab-rollout':{ label:'Ab Rollout', pattern:null, canonicalLift:null,
     variants:['ab-wheel-rollout']},
   'hollow-body-hold':{ label:'Hollow Body Hold', pattern:null, canonicalLift:null,
@@ -2209,7 +2262,7 @@ const MOVEMENT_FAMILIES = {
 function injuryTextUnderstood(text) { return INJURY_RULES.some(r => r.kw.test(String(text || ''))); }
 const INJURY_RULES = [
   { kw:/(knee|\bacl\b|menisc)/i,                               ban:/lunge|bulgarian|step-up|hack squat|leg extension|sissy/i },
-  { kw:/(\blow(er)?[ -]?back|(?<!(upper|middle|mid)[ -])\bback pain|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat/i },
+  { kw:/(\blow(er)?[ -]?back|(?<!(upper|middle|mid)[ -])\bback pain|lumbar|spine|herniat|\bdisc\b|sciatic)/i, ban:/deadlift|romanian|good morning|barbell row|bent-?over|\brdl\b|back squat|back extension|landmine row/i },
   { kw:/(shoulder|impinge|rotator|labrum|ac ?joint)/i,        ban:/overhead press|arnold|push press|z-press|upright row|behind|military|shoulder press|landmine press/i },
   { kw:/(elbow|tennis|golfer)/i,                              ban:/skull ?crusher|overhead extension|close-grip/i },
   { kw:/wrist/i,                                              ban:/barbell curl|skull ?crusher|upright row/i },
@@ -2218,10 +2271,11 @@ const INJURY_RULES = [
   // hamstring loses deadlift-type lifts and Nordic curls. Good Morning counts as
   // deadlift-type: its own cue says "same pattern as RDL", and without this it replaced the banned
   // deadlifts (30 -> 50 slots across the weekly matrix). Glute-Ham Raise, close to a Nordic curl, was added
-  // on Kerwin's card bug-199-hamstring, option A (2026-12-28). Matching an injury to lift names is
+  // on Kerwin's card bug-199-hamstring, option A (2026-12-28). Back Extension (BUG-161) is left out too: the
+  // trial its entry cites had it working the hamstrings harder than the banned Romanian deadlift. Matching an injury to lift names is
   // judgment, not a cited list. Ankle and Achilles are held until home has a replacement.
   { kw:/(\bneck\b|cervical)/i,                                  ban:/overhead press|arnold|push press|z-press|military|shoulder press|behind/i },
-  { kw:/(hamstring|\bhammy\b)/i,                                 ban:/deadlift|romanian|\brdl\b|good morning|nordic curl|glute-?ham/i },
+  { kw:/(hamstring|\bhammy\b)/i,                                 ban:/deadlift|romanian|\brdl\b|good morning|nordic curl|glute-?ham|back extension/i },
 ];
 function makeInjuryBlocked(injuries) {
   const injStr = String(injuries || '');
