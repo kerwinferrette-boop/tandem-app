@@ -86,8 +86,12 @@ function resolved({ session, cfgMaxDb }) {
 check('[F] BUG-192 a fresh tab with a durable 25 lb cap resolves to 25, not 0',
   resolved({ session: null, cfgMaxDb: 25 }) === 25,
   `got ${resolved({ session: null, cfgMaxDb: 25 })} — this is the uncapped-prescription regression`);
-check('[F2] an explicit session override still wins over the durable value',
-  resolved({ session: 40, cfgMaxDb: 25 }) === 40);
+// Until BUG-318 this asserted the tab's number always wins. The two are written together, so they
+// differ only when the account changed underneath the tab or a write never landed, and then the
+// higher one can be a dumbbell the gym does not have.
+check('[F2] when the tab and the account disagree, the lower limit wins, either way round',
+  resolved({ session: 40, cfgMaxDb: 25 }) === 25 && resolved({ session: 25, cfgMaxDb: 40 }) === 25,
+  `tab 40 / account 25 -> ${resolved({ session: 40, cfgMaxDb: 25 })}; tab 25 / account 40 -> ${resolved({ session: 25, cfgMaxDb: 40 })}`);
 check('[F3] no cap anywhere still means 0 (uncapped is the honest default)',
   resolved({ session: null, cfgMaxDb: null }) === 0);
 

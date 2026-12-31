@@ -18,6 +18,7 @@
 //   U8  another account sees none of it
 //   U10 a rating picked after the tick reaches the set that was logged (BUG-307)
 //   U11 a workout the server already auto-finished reopens as the same session, never a second one
+//   U12 a one-off resumed after a reload keeps the place and dumbbell limit it was built for (BUG-318)
 //   U9  a lift swapped into the slot does not inherit the old lift's ticks
 // DOES NOT COVER: iOS killing the app mid-write, two devices, or a workout with no logged set.
 // Run: node scripts/unfinished-workout-smoke.mjs
@@ -140,6 +141,23 @@ try {
   const left = await page.evaluate(() => Object.keys(LS.get('tandem_workout_draft')));
   check('U7', /2 sets logged/.test(v.asked || '') && oo === 2 && one.length === 1 && table('sets').length === setsBefore + 2 && left.join() === 'program',
     'a one-off comes back after a reload with 2 ticks, saves its 2 sets, and leaves the program workout open', { asked: v.asked, oo, one, left });
+
+  // U12: a one-off built for a hotel with 25 lb dumbbells is still that after a reload, not Today's Setup (full gym, no limit).
+  const kitNow = () => page.evaluate(() => {
+    const kit = oneOffKit(), cards = [...document.querySelectorAll('#oneoffDay .ex-card')], offers = [];
+    for (const c of cards) { openSwapPicker(c.id.slice(3)); offers.push(...[...c.querySelectorAll('.swap-opt')].map(o => o.getAttribute('onclick').match(/,'(.*)'\)/)[1])); }
+    return { tier: kit.tier, cap: kit.maxDb, cards: cards.length, offers: offers.length, tooMuch: offers.filter(n => bankEntryByName(n)?.tier === 'full_gym'),
+      over: cards.filter(c => bankEntryByName(c.dataset.curName)?.equipment === 'dumbbell' && [...c.querySelectorAll('.set-row input')].some(i => /-w\d+$/.test(i.id) && Number(i.value) > 25)).length };
+  });
+  await page.evaluate(() => {
+    LS.set('tandem_working1rm', Object.fromEntries(Object.values(EXERCISE_BANK).map(e => [e.name, { rm: 200, date: '2026-12-01', dir: 'earned' }])));
+    openOneOff(); setOneOffSpot('place', 'hotel'); setOneOffSpot('maxDb', '25'); oneOffState.goal = 'build_muscle'; renderOneOff('chest');
+    logSet(document.querySelector('#oneoffDay .ex-card').id.slice(3), 0);
+  });
+  await boot(); await page.click('#resumePick');
+  const kit = await kitNow();
+  check('U12', kit.tier === 'hotel_gym' && kit.cap === 25 && kit.cards > 0 && kit.offers > 0 && !kit.tooMuch.length && !kit.over, 'after a reload a hotel one-off keeps its place and dumbbell limit, on the cards and in Swap (BUG-318)', kit);
+  await page.evaluate(() => { forgetWorkout('oneoff'); LS.set('tandem_working1rm', {}); closeModal('oneoff'); });
 
   await boot('00000000-0000-4000-8000-000000000002');
   v = await look();

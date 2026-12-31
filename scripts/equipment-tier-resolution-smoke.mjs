@@ -21,6 +21,8 @@
  * Swept over cfg.equipment {unset, '', each known value, unknown} x eq_tier {unset, each selector
  * tier, unknown} x baseline {fresh, stale, absent, ''}, plus named transition cases (a hotel
  * override followed by a durable change to bodyweight must resolve to home, not hotel_gym).
+ * Further contracts, each described where it is asserted below: F1/F2/F3 (one-offs), P (pins),
+ * G1 (tier change), H1 (saved workouts) and K1/K2 (the dumbbell cap, BUG-318).
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -257,6 +259,7 @@ let f3Cases = 0;
     ['sex=female', { sex: 'female' }, {}, new Set()], ['sex=male', { sex: 'male' }, {}, new Set()],
     ['recent exposure, all trained (D20)', {}, load, new Set()], ['recent exposure, half trained (D20)', {}, halfLoad, new Set()], ['recent lifts (D31 variety)', {}, {}, names],
     ['experience=advanced', { experience: 'advanced' }, {}, new Set()],
+    ['experience=intermediate', { experience: 'intermediate' }, {}, new Set()], ['experience=beginner', { experience: 'beginner' }, {}, new Set()],
     ['everything at once', { sex: 'F', injuries: 'knee', experience: 'beginner' }, halfLoad, names],
   ];
   const durableFor = { full_gym: 'full_gym', hotel_gym: 'home_dumbbells', home: 'bodyweight' };
@@ -326,10 +329,46 @@ for (const c of cfgVals) for (const s of sessVals) for (const b of [c || '', nul
   if (calls.getSingleDay[0]?.tier !== before.t) fails.push(`H1 ${label}: fresh one-off after a saved one built at ${calls.getSingleDay[0]?.tier}, live tier is ${before.t}`);
 }
 
+// K — the dumbbell cap (BUG-318). resolveMaxDb() reads two copies of the limit: this tab's
+// (eq_max_db) and the account's (cfg.maxDb). The REAL function runs here, and in K2 the REAL
+// cfgFromUserRow() supplies the account's copy, as a cloud sync does.
+//   K1  the answer is never above either limit that is set, is 0 only when neither is, and is
+//       always one of the two numbers (it never invents a lighter gym)
+//   K2  pick a cap in this tab, the account's cap changes underneath (another phone, or a write
+//       that never landed), then reload: the answer is not above either number
+// How a card uses the cap is dumbbell-cap-notice-smoke's; that a one-off keeps its own place and
+// cap across a reload is unfinished-workout-smoke [U7]'s.
+let kCases = 0;
+{
+  const kStore = new Map();
+  const kctx = { cfg: {}, sessionStorage: { getItem: k => (kStore.has(k) ? kStore.get(k) : null) }, canonicalGoal: g => g };
+  vm.createContext(kctx);
+  vm.runInContext([grabFn('resolveMaxDb'), grabFn('cfgFromUserRow'), 'globalThis.__k = { resolveMaxDb, cfgFromUserRow };'].join('\n'), kctx);
+  const verdict = (label, tab, acct) => {
+    kCases++;
+    const set = [tab, acct].map(Number).filter(n => n > 0), got = kctx.__k.resolveMaxDb();
+    if (set.length === 0) { if (got !== 0) fails.push(`${label}: got ${got}, want 0 (no limit is set anywhere)`); return; }
+    if (!set.includes(got)) fails.push(`${label}: got ${got}, which is not a limit anyone set`);
+    if (got > Math.min(...set)) fails.push(`${label}: got ${got}, above the ${Math.min(...set)} lb limit`);
+  };
+  const tabs = [null, '', '0', '15', '25', '50'], accts = [undefined, null, 0, 15, 25, 50];
+  for (const t of tabs) for (const a of accts) {
+    kStore.clear(); if (t !== null) kStore.set('eq_max_db', t);
+    kctx.cfg = { maxDb: a };
+    verdict(`K1 tab=${t} account=${a}`, t, a);
+  }
+  for (const picked of [15, 25, 50]) for (const acct of [15, 25, 50]) {
+    kStore.clear(); kStore.set('eq_max_db', String(picked)); kctx.cfg = { maxDb: picked };
+    kctx.cfg = kctx.__k.cfgFromUserRow({ max_db: acct, equipment: 'home_dumbbells' }, kctx.cfg);
+    if (kctx.cfg.maxDb !== acct) fails.push(`K2 picked=${picked}: the account's ${acct} never reached cfg.maxDb (${kctx.cfg.maxDb}) — vacuous`);
+    verdict(`K2 picked ${picked} here, account says ${acct}`, picked, acct);
+  }
+}
+
 if (fails.length) {
   for (const f of fails.slice(0, 25)) console.error(`✗ ${f}`);
   if (fails.length > 25) console.error(`  … and ${fails.length - 25} more`);
   console.error(`FAIL equipment-tier-resolution-smoke: ${fails.length} violation(s) across ${cases} sweep cases + ${named.length} transitions + F ${fCases} focus cases + G ${gCases} tier-change cases + H ${hCases} saved-workout cases`);
   process.exit(1);
 }
-console.log(`✓ resolveEquipmentTier honours its contract across ${cases} sweep cases (${staleCases} stale-baseline, ${absentCases} absent-baseline with an override set) and ${named.length} named transitions; session and durable tier tables agree; F1/F2 ${fCases} goal x focus x state one-offs built at the resolved tier and tier-legal with renderOneOff's real opts (${GOALS.length} goals, ${FOCUSES.length} focuses, ${legalMemo.size} goal x focus x tier combos, ${cardioDays} fat_burn days with the cardio finisher); F3 ${f3Cases} sex/injury/history/experience profile one-offs tier-legal; P 6 selector tiers pinned to an independent bank tier; G1 ${gCases} tier-change-then-regenerate cases; H1 ${hCases} open-a-saved-workout cases leave the tier untouched`);
+console.log(`✓ resolveEquipmentTier honours its contract across ${cases} sweep cases (${staleCases} stale-baseline, ${absentCases} absent-baseline with an override set) and ${named.length} named transitions; session and durable tier tables agree; F1/F2 ${fCases} goal x focus x state one-offs built at the resolved tier and tier-legal with renderOneOff's real opts (${GOALS.length} goals, ${FOCUSES.length} focuses, ${legalMemo.size} goal x focus x tier combos, ${cardioDays} fat_burn days with the cardio finisher); F3 ${f3Cases} sex/injury/history/experience profile one-offs tier-legal; P 6 selector tiers pinned to an independent bank tier; G1 ${gCases} tier-change-then-regenerate cases; H1 ${hCases} open-a-saved-workout cases leave the tier untouched; K1/K2 ${kCases} dumbbell-cap cases never go above a limit someone set`);
