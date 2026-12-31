@@ -26,7 +26,7 @@
  *   [B] it writes the cfg key the generator actually reads
  *   [C] the phantom cfg.height_inches read is gone and stays gone
  *   [D] applySetupSelection persists the cap durably (cfg.maxDb)
- *   [E]+[F] resolveMaxDb falls back to cfg.maxDb — asserted by RUNNING it
+ *   [E]+[F] resolveMaxDb falls back to cfg.maxDb, and the lower of two limits wins (BUG-318) — asserted by RUNNING it
  */
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';

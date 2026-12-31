@@ -4100,12 +4100,13 @@ function selectorTierForDisplay() {
 }
 // Dumbbell weight cap for hotel/small-DB tiers (0/NaN = uncapped).
 function resolveMaxDb() {
-  // BUG-192: the session override wins (it is this tab's explicit choice), but
-  // fall back to the durable cfg.maxDb so a reload does not silently uncap.
-  const v = parseInt(sessionStorage.getItem('eq_max_db'), 10);
-  if (Number.isFinite(v) && v > 0) return v;
-  const d = parseInt(cfg?.maxDb, 10);
-  return Number.isFinite(d) && d > 0 ? d : 0;
+  // Two copies of one limit: this tab's and the account's. Setup writes both together, so they
+  // differ only when the account changed underneath this tab (another phone, or a cloud write
+  // that never landed). BUG-318: the lower one wins, so a stale one can make a card too light but
+  // never too heavy. BUG-192: with only one set, that one is used, so a reload does not silently
+  // uncap. A one-off with a place answered uses oneOffSpot's own limit instead (oneOffKit).
+  const limits = [sessionStorage.getItem('eq_max_db'), cfg?.maxDb].map(v => parseInt(v, 10)).filter(n => n > 0);
+  return limits.length ? Math.min(...limits) : 0;
 }
 
 // BUG-206: the declared dumbbell cap (resolveMaxDb) bounds only seedWeight(), i.e. an

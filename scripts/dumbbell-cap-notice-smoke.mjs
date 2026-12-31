@@ -159,8 +159,12 @@ async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_du
     check(`[C3] the ${others.length} other cards are untouched`, others.some(p => p.f.w > 25) && others.every(p => Object.is(p.f.w, p.h.w) && !p.h.note && JSON.stringify(p.fr.reps) === JSON.stringify(p.hr.reps)),
       JSON.stringify(others.filter(p => !(Object.is(p.f.w, p.h.w) && !p.h.note && JSON.stringify(p.fr.reps) === JSON.stringify(p.hr.reps)))).slice(0, 500));
 
-    const prec = await renderWith(page, { cap: 25, cfgCap: 1000, oneRM: 200 });
-    check('[C4] this tab\'s cap (25) wins over a different saved cap (1000)', prec.cap === 25 && prec.cards.some(c => c.dumbbell && c.w === 25) && prec.cards.every(c => !c.dumbbell || !(c.w > 25)));
+    // BUG-318: the tab and the account can disagree; the cards follow the lower limit, either way round.
+    for (const [cap, cfgCap] of [[25, 1000], [1000, 25]]) {
+      const low = await renderWith(page, { cap, cfgCap, oneRM: 200 });
+      check(`[C4] tab limit ${cap}, account limit ${cfgCap}: cards stop at 25`, low.cap === 25 && low.cards.some(c => c.dumbbell && c.w === 25) && low.cards.every(c => !c.dumbbell || !(c.w > 25)),
+        `cap ${low.cap}; ${low.cards.filter(c => c.dumbbell).slice(0, 4).map(c => `${c.name} ${c.w}`).join(', ')}`);
+    }
 
     // A build_muscle chest one-off whose lifts each have a 60 lb earned 1RM.
     const oneOffAt = (cap) => page.evaluate((cap) => {

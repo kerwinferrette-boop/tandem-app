@@ -337,7 +337,7 @@ for (const c of cfgVals) for (const s of sessVals) for (const b of [c || '', nul
 //   K2  pick a cap in this tab, the account's cap changes underneath (another phone, or a write
 //       that never landed), then reload: the answer is not above either number
 // How a card uses the cap is dumbbell-cap-notice-smoke's; that a one-off keeps its own place and
-// cap across a reload is unfinished-workout-smoke [U7]'s.
+// cap across a reload is unfinished-workout-smoke [U12]'s.
 let kCases = 0;
 {
   const kStore = new Map();
