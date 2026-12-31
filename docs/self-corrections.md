@@ -3230,3 +3230,17 @@ not filled at all, although a leg curl is allowed.
 every input `getProgram()` takes: emphasis, experience, duration, weight goal and history as well as the matrix axes.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-115 — I wrote "never" and "ignores" about a value without listing its other owners and readers (2026-12-31)
+
+BUG-318: my comment said the lower dumbbell limit means no card can go over it, and my commit message named one
+cost of the rule. The independent check found that a one-off keeps its own limit (`oneOffSpot`), and three more
+ways the rule errs light. Same day, I wrote in the SQL for four new exercises that the app ignores the rows until
+its code ships. A grep showed the "build your own program" search lists that table. Both were fixed before they
+reached main or Kerwin.
+
+**Rule:** before writing "never", "cannot" or "ignores" about a stored value, grep every place that holds a copy of
+it and every place that reads it, and name the exceptions in the same sentence. When a rule trades one error for
+another, list the cases that get worse beside the ones that get better.
+
+**Enforced by:** judgment, not mechanically checkable.
