@@ -5114,9 +5114,9 @@ function applySetupSelection() {
   const active = document.querySelector('.eq-btn.active');
   const tier = active ? active.dataset.tier : 'full_gym';
   const dbInput = document.getElementById('eqDbWeight');
-  // BUG-329: a setup that hides the limit field clears it, so the last hotel's number is not saved.
-  if (dbInput && !EQ_NEEDS_DB.includes(tier)) dbInput.value = '';
-  const maxDb = dbInput ? parseInt(dbInput.value) || 0 : 0;
+  // BUG-329: a setup that hides the limit field saves no limit. The number stays in the field, so going
+  // back to a hotel in this tab shows it again instead of silently having none.
+  const maxDb = dbInput && EQ_NEEDS_DB.includes(tier) ? parseInt(dbInput.value) || 0 : 0;
   sessionStorage.setItem('eq_tier', tier);
   sessionStorage.setItem('eq_max_db', maxDb);
   // EPIC-18 Slice 1 / BUG-107 follow-up: persist through the SAME durable path
