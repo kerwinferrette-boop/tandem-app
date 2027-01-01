@@ -214,7 +214,7 @@ async function boot(page) {
     // Now the cloud rebuild that runs on app boot for any signed-in user.
     const afterSync = await page.evaluate(() => {
       const row = { program_goal: 'build_muscle', program_days_per_week: 4, program_weeks: 8,
-        sex: 'M', fitness_level: 'intermediate', equipment: 'hotel_small', program_source: 'generated' };
+        sex: 'M', fitness_level: 'intermediate', equipment: 'home_dumbbells', program_source: 'generated' }; // what Setup saves for a hotel (EQ_TIER_TO_CFG)
       cfg = cfgFromUserRow(row, cfg);          // exactly syncFromCloud()'s assignment
       LS.set('tandem_cfg', cfg);
       sessionStorage.removeItem('eq_max_db');  // a fresh tab has no session override

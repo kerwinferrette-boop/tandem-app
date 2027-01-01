@@ -196,7 +196,7 @@ Object.assign(ctx2, {
 });
 vm.createContext(ctx2);
 const src2 = [
-  grabConst('EQ_TIER_TO_BANK'), grabConst('CFG_EQ_TO_BANK'), grabConst('EQ_TIER_TO_CFG'), grabConst('EQ_LABELS'),
+  grabConst('EQ_TIER_TO_BANK'), grabConst('CFG_EQ_TO_BANK'), grabConst('EQ_TIER_TO_CFG'), grabConst('EQ_LABELS'), grabConst('EQ_NEEDS_DB'),
   grabFn('resolveEquipmentTier'), grabFn('applySetupSelection'), grabFn('oneOffKit'), grabFn('renderOneOff'), grabFn('pickSavedWorkout'),
   'globalThis.__u = { resolveEquipmentTier, applySetupSelection, renderOneOff, pickSavedWorkout };',
 ].join('\n');
