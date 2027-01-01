@@ -119,6 +119,8 @@ const dtaSrc = grab('dayTrainingAreas', /function dayTrainingAreas\(day\) \{[\s\
 const cpdSrc = grab('canPlaceDay', /function canPlaceDay\([\s\S]*?\n\}/);
 const cwcSrc = grab('computeWeekCadence', /function computeWeekCadence\([\s\S]*?\n\}/);
 const gwsSrc = grab('getWeekSchedule', /function getWeekSchedule\(\) \{[\s\S]*?\n\}/);
+// BUG-164: 2-3 day weeks are spaced across every week of the program.
+const swSrc = [grab('AUTHORED_SOURCES', /const AUTHORED_SOURCES = [^\n]*/), grab('scheduleWeeks', /let _scheduleWeeks = [\s\S]*?function scheduleWeeks\(program\) \{[\s\S]*?\n\}/), "function resolveEquipmentTier() { return 'full_gym'; }"].join('\n');
 const ibpsSrc = grab('isBeforeProgramStart', /function isBeforeProgramStart\([\s\S]*?\n\}/);
 const iphrSrc = grab('isProgramHistoryRow', /function isProgramHistoryRow\([\s\S]*?\n\}/);
 const cscSrc = grab('completedSessionCount', /function completedSessionCount\(\) \{[\s\S]*?\n\}/);
@@ -145,7 +147,7 @@ function buildContext() {
   vm.createContext(ctx);
   vm.runInContext(fixedDateSrc, ctx);
   vm.runInContext(
-    [oneoffSrc, recovSrc, mgflSrc, dtaSrc, cpdSrc, cwcSrc, localDateStrSrc, cdbSrc, ibpsSrc, iphrSrc, cscSrc, pqpSrc, npdkSrc, gwsSrc, odSrc,
+    [oneoffSrc, recovSrc, mgflSrc, dtaSrc, cpdSrc, cwcSrc, swSrc, localDateStrSrc, cdbSrc, ibpsSrc, iphrSrc, cscSrc, pqpSrc, npdkSrc, gwsSrc, odSrc,
      'this.Date = FixedDate;', // every extracted function below must see the fixed "now"
      'this.ONEOFF_SESSION_TYPE = ONEOFF_SESSION_TYPE;',
      'this.getOverdueDays = getOverdueDays; this.nextProgramDayKey = nextProgramDayKey;',

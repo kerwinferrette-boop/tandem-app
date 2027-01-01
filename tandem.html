@@ -4190,8 +4190,8 @@ function refreshDbCapNote(id) {
 // (getPhase + scaledPhases + findIndex) that no reader used: getProgram() reads only
 // rotation.week (BUG-108b moved selection onto the wall-clock week) and applyDeload()
 // reads only rotation.week. A reader that needs the phase derives it from the week.
-function rotationContext() {
-  return { week: currentWeek };
+function rotationContext(week = currentWeek) {
+  return { week };
 }
 // ═══ EPIC-031 — TECHNIQUE COACHING TIPS ═══
 // Rendered on authored-program exercise cards whose block technique is live
@@ -4219,7 +4219,7 @@ const TECHNIQUE_TIPS = {
 // Both resolve through the same bundle cache, which is why one branch serves
 // both. `generated` is everything else.
 const AUTHORED_SOURCES = ['library', 'template'];
-function getActiveProgram() {
+function getActiveProgram(week = currentWeek, liftHistory = _liftHistory) {
   // 'library' is a legal users.program_source value per the DB check constraint
   // (migrations/epic031_program_library.sql), and was silently falling through
   // to the generated engine because only 'template' was matched here.
@@ -4232,7 +4232,7 @@ function getActiveProgram() {
         // so an adopted program could hand the user a lift their injury profile
         // excludes or their gym doesn't have. Guarded by
         // scripts/authored-safety-smoke.mjs in `npm run verify`.
-        const p = materializeTemplate(tpl, currentWeek, {
+        const p = materializeTemplate(tpl, week, {
           tier: resolveEquipmentTier(),
           injuries: cfg.injuries,
           // Same reason as the one-off: an authored template's slots are filled from the
@@ -4261,7 +4261,7 @@ function getActiveProgram() {
   // vs goalWeight); read both so either flow's data reaches the gate. Neither being
   // finite leaves weightDeltaLbs null, which getProgram treats as "unknown" and keeps
   // cardio on — no regression for users who haven't entered a goal weight.
-  return getProgram(cfg.goal, cfg.days, cfg.weeks, cfg.sex, resolveEquipmentTier(), cfg.emphasis, cfg.injuries, resolveMaxDb(), rotationContext(), cfg.experience, _liftHistory, cfg.workout_duration_minutes, cfg.weight, (cfg.targetWeight ?? cfg.goalWeight));
+  return getProgram(cfg.goal, cfg.days, cfg.weeks, cfg.sex, resolveEquipmentTier(), cfg.emphasis, cfg.injuries, resolveMaxDb(), rotationContext(week), cfg.experience, liftHistory, cfg.workout_duration_minutes, cfg.weight, (cfg.targetWeight ?? cfg.goalWeight));
 }
 
 // ═══ EPIC-031 — PROGRAM LIBRARY (browse / adopt / revert) ═══
@@ -11450,7 +11450,9 @@ function canPlaceDay(placed, groups, dayIdx, slotIdx, sameGroupMinGap, maxConsec
 // respecting same-group recovery gaps and max-consecutive limits.
 // Example outputs: build_muscle 4-day → ['day1','day2','rest','day3','day4','rest','rest']
 //                  fat_burn 4-day    → ['day1','day2','day3','rest','day4','rest','rest']
-function computeWeekCadence(numDays, goal, dayObjects) {
+// `weeks`: every week of the program (scheduleWeeks). On 2-3 day weeks a day counts for every area it
+// trains in ANY of them, so the training days do not move from week to week. Omitted: this week only.
+function computeWeekCadence(numDays, goal, dayObjects, weeks = [dayObjects]) {
   numDays = Math.min(numDays, dayObjects.length); // BUG-321: never ask for a day the program does not have
   const rec = RECOVERY_PARAMS[goal] || RECOVERY_PARAMS.build_muscle;
   const sameGroupMinGap = Math.ceil(rec.sameGroupHours / 24); // hours → day slots
@@ -11467,7 +11469,7 @@ function computeWeekCadence(numDays, goal, dayObjects) {
   const primaryCap  = numDays >= 6 ? feasibleCap : rec.maxConsecutive;
   // A day with no big lift the bank knows falls back to its label bucket.
   const groups = dayObjects.map(d => {
-    const areas = numDays <= 3 ? dayTrainingAreas(d) : [];
+    const areas = numDays <= 3 ? [...new Set(weeks.flatMap(w => dayTrainingAreas(w.find(x => x.key === d.key))))] : [];
     return areas.length ? areas : muscleGroupFromLabel(d.label);
   });
   const slots  = Array(7).fill('rest');
@@ -11489,6 +11491,22 @@ function computeWeekCadence(numDays, goal, dayObjects) {
   return slots;
 }
 
+// BUG-164 (Kerwin, 2026-12-28, card bug-164-weeks A): one set of training days for the whole program,
+// spaced for its busiest week. Some weeks drop a lift (a short session, a deload), which used to move
+// the days. Returns every week of the running program, built WITHOUT lift history so that logging a
+// workout cannot move them either; changing goal, injuries, session length or equipment still can.
+// Only 2-3 day weeks are spaced by their lifts, so longer weeks skip the extra builds. Kept in memory
+// only, and rebuilt when any setting the program is built from changes.
+let _scheduleWeeks = { key: null, weeks: null };
+function scheduleWeeks(program) {
+  if (Math.min(cfg.days, program.length) > 3) return [program];
+  // Set fields only, in a fixed order: a cloud sync rebuilds cfg and must not repeat the work.
+  const key = JSON.stringify([Object.entries(cfg).filter(([, v]) => v != null).sort(), resolveEquipmentTier(), AUTHORED_SOURCES.includes(cfg.programSource) ? LS.get('tandem_adopted_program') : null]);
+  if (_scheduleWeeks.key !== key)
+    _scheduleWeeks = { key, weeks: Array.from({ length: cfg.weeks || 12 }, (_, i) => getActiveProgram(i + 1, null)) };
+  return _scheduleWeeks.weeks;
+}
+
 // ── getWeekSchedule() — the 7-day cycle, single source of truth ──
 // Kerwin (2026-07-23): show days "out of 7" (the cycle slot), not the workout number —
 // so a 4-day split reads Day 1, Day 2, [Day 3 rest], Day 4, Day 5, [Day 6/7 rest].
@@ -11502,7 +11520,7 @@ function getWeekSchedule() {
   if (diffDays < 0) return null;
   const program = getActiveProgram();
   if (!program?.length) return null;
-  const cadence = computeWeekCadence(cfg.days, cfg.goal, program);
+  const cadence = computeWeekCadence(cfg.days, cfg.goal, program, scheduleWeeks(program));
   const labelFor = key => key === 'rest' ? 'Rest'
     : (program.find(d => d.key === key)?.label || key).replace(/^Day\s*\d+\s*·\s*/, '');
   return { cadence, todayIndex: ((diffDays % 7) + 7) % 7, program, labelFor };
@@ -11807,7 +11825,7 @@ function getOverdueDays() {
   if (!cfg?.days || !cfg?.startDate) return 0;
   const program = getActiveProgram();
   if (!program?.length) return 0;
-  const cadence = computeWeekCadence(cfg.days, cfg.goal, program);
+  const cadence = computeWeekCadence(cfg.days, cfg.goal, program, scheduleWeeks(program));
   const tSlots = cadence.reduce((a, s, i) => (s !== 'rest' ? [...a, i] : a), []);
   let minGap = 7;
   for (let i = 1; i < tSlots.length; i++) minGap = Math.min(minGap, tSlots[i] - tSlots[i - 1]);

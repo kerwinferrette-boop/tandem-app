@@ -2,6 +2,8 @@
 // library-days-smoke.mjs — BUG-321: a program you adopt or build has its own days per week. Adopting it
 // must take that count, the weekly schedule must never throw, and going back to the generated plan must
 // give back the count you had.
+// BUG-164 (card bug-164-weeks A, 2026-12-28): on 2-3 day weeks the training days are the same every week
+// of a program, spaced for its busiest week, and logging workouts does not move them.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -46,6 +48,44 @@ try {
   // a saved setting that no longer matches the program must not throw
   const stale = await page.evaluate(() => { try { return { n: computeWeekCadence(5, 'build_muscle', [{ key: 'day1', label: 'Push' }, { key: 'day2', label: 'Pull' }]).filter(s => s !== 'rest').length }; } catch (e) { return { err: e.message }; } });
   check(stale.n === 2, 'a count larger than the program schedules what exists', stale);
+
+  // ── BUG-164: one set of training days for the whole program ──
+  const weeksOf = (over, trained) => page.evaluate(({ over, trained }) => {
+    getActiveProgram = window.__real || getActiveProgram;
+    cfg = { goal: 'build_muscle', days: 3, weeks: 12, sex: 'male', experience: 'intermediate', equipment: 'full_gym', emphasis: 'balanced', programSource: 'generated', startDate: localDateStr(), ...over };
+    const S = c => c.map(k => k === 'rest' ? '-' : k.slice(3)).join('');
+    _liftHistory = null;
+    if (trained) { _liftHistory = {}; for (let w = 1; w <= 12; w += 3) for (const d of getActiveProgram(w)) for (const b of d.blocks) for (const e of b.exs || []) _liftHistory[e.name] = w; }
+    const shown = [], alone = [];
+    for (currentWeek = 1; currentWeek <= cfg.weeks; currentWeek++) { shown.push(S(getWeekSchedule().cadence)); alone.push(S(computeWeekCadence(cfg.days, cfg.goal, getActiveProgram()))); }
+    currentWeek = 1; _liftHistory = null;
+    return { shown: [...new Set(shown)], alone: [...new Set(alone)] };
+  }, { over, trained });
+  const short = { injuries: 'shoulder impingement', workout_duration_minutes: 30 };
+  for (const [name, over] of [['Build Muscle', short], ['Build Muscle at a hotel', { ...short, equipment: 'home_dumbbells' }], ['Transform', { ...short, goal: 'transform' }]]) {
+    const r = await weeksOf(over);
+    check(r.alone.length > 1, `fixture: ${name}, 3 short days, shoulder injury: judged week by week, the days would move`, r);
+    check(r.shown.length === 1 && r.shown[0] === '1-23---', `${name}: the same days all 12 weeks, spaced for the busiest`, r);
+    const t = await weeksOf(over, true);
+    check(t.shown.length === 1 && t.shown[0] === r.shown[0], `${name}: still the same days once lifts are logged`, t);
+  }
+  for (const [name, over, want] of [['2 days', { days: 2 }, '1-2----'], ['3 days', {}, '1-23---'], ['3 days, Fat Burn', { goal: 'fat_burn' }, null], ['4 days', { days: 4 }, null]]) {
+    const r = await weeksOf(over);
+    check(r.shown.length === 1 && r.shown[0] === (want || r.alone[0]) && r.alone.length === 1, `${name}: unchanged, one set of days`, r);
+  }
+  // an adopted program whose second block trains the same area on days 1 and 2; then a different
+  // adopted program under the same settings must not be read from memory
+  const lib = await page.evaluate(() => {
+    const day = (key, lift) => ({ key, label: 'Full Body', blocks: [{ exs: [{ name: lift, compound: true }] }] });
+    const real = getActiveProgram, S = c => c.map(k => k === 'rest' ? '-' : k.slice(3)).join('');
+    cfg = { goal: 'build_muscle', days: 2, weeks: 8, programSource: 'library', startDate: localDateStr() };
+    getActiveProgram = (w = currentWeek) => [day('day1', 'Flat Barbell Press'), day('day2', w > 4 && LS.get('tandem_adopted_program').id === 'a' ? 'Flat Barbell Press' : 'Barbell Back Squat')];
+    const at = (id, w) => { LS.set('tandem_adopted_program', { id }); currentWeek = w; return S(getWeekSchedule().cadence); };
+    const out = [at('a', 1), at('a', 8), at('b', 1), at('b', 8)];
+    getActiveProgram = real; currentWeek = 1; LS.del('tandem_adopted_program');
+    return out;
+  });
+  check(lib.join() === '1-2----,1-2----,12-----,12-----', 'an adopted program is spaced for its busiest block from week 1, and a new one is read afresh', lib);
 } catch (e) { check(false, e.message.split('\n')[0]); }
 finally { await browser.close(); cloud.close(); }
 process.exit(failures ? 1 : 0);
