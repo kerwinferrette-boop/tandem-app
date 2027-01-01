@@ -3244,3 +3244,17 @@ it and every place that reads it, and name the exceptions in the same sentence. 
 another, list the cases that get worse beside the ones that get better.
 
 **Enforced by:** judgment, not mechanically checkable.
+
+## SC-116 — I timed a change on the easiest setup and wrote the cost for everyone (2027-01-01)
+
+BUG-164, same training days every week. My commit said the fix adds about 0.4 s to launch, or 1.4 s with a
+30-minute limit. I had timed "balanced" only. With a muscle emphasis each program build is several times slower,
+and the independent check measured launch going from 3.8 s to 22 s in Chromium slowed 4x. My cheaper version then
+looked right in 239 of 240 random setups. The fixed 450-setup grid showed it moving 42 schedules nobody asked to
+move: my random numbers came from a weak generator and had barely visited those setups.
+
+**Rule:** before writing a cost, time the slowest value of every input the code branches on, not the default.
+Before trusting a random sample, print how often it hit each value that matters, or run the fixed grid that
+already found the fault.
+
+**Enforced by:** judgment, not mechanically checkable. The change is held, not on main.
