@@ -136,9 +136,9 @@ async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_du
         text: c.querySelector('.po-reason')?.textContent || '' }];
     })), which);
     const V = '#workoutViews';
-    const full = await renderWith(page, { cap: 0, oneRM: 200, equipment: 'full_gym', seedAll: true });
+    const full = await renderWith(page, { cap: 0, oneRM: 200, seedAll: true });
     const fullReps = await repsOf(V);
-    const held = await renderWith(page, { cap: 25, oneRM: 200, equipment: 'full_gym', seedAll: true });
+    const held = await renderWith(page, { cap: 25, oneRM: 200, seedAll: true });
     const heldReps = await repsOf(V);
     const pairs = full.cards.map(f => ({ f, h: held.cards.find(c => c.id === f.id), fr: fullReps[f.id], hr: heldReps[f.id] }));
     const wasOver = pairs.filter(p => p.f.dumbbell && p.f.w > 25);
@@ -149,21 +149,69 @@ async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_du
 
     // [C2] a cap just under the target, so the matching reps are reachable
     const W = wasOver[0].f.w, R = wasOver[0].fr.reps[0];
-    await renderWith(page, { cap: W - 5, oneRM: 200, equipment: 'full_gym', seedAll: true });
+    await renderWith(page, { cap: W - 5, oneRM: 200, seedAll: true });
     const near = (await repsOf(V))[wasOver[0].f.id];
     const rm = await page.evaluate(([w, r, cw, cr]) => [calcRM(w, r), calcRM(cw, cr), calcRM(cw, cr - 1)], [W, R, W - 5, near.reps[0]]);
     check('[C2] the reps are the fewest that match the target\'s estimated 1RM', near.w[0] === W - 5 && near.reps[0] < 30 && rm[1] >= rm[0] && rm[2] < rm[0],
       `${W}x${R} -> ${near.w[0]}x${near.reps[0]}, 1RM ${rm.join(' / ')}`);
 
-    const others = pairs.filter(p => !p.f.dumbbell);
-    check(`[C3] the ${others.length} other cards are untouched`, others.some(p => p.f.w > 25) && others.every(p => Object.is(p.f.w, p.h.w) && !p.h.note && JSON.stringify(p.fr.reps) === JSON.stringify(p.hr.reps)),
-      JSON.stringify(others.filter(p => !(Object.is(p.f.w, p.h.w) && !p.h.note && JSON.stringify(p.fr.reps) === JSON.stringify(p.hr.reps)))).slice(0, 500));
+    // A rack beside limited dumbbells is a one-off at home (the weekly setups that have barbells never
+    // ask for a limit, BUG-329): only the dumbbell lifts may move.
+    const garage = (cap, swapTo) => page.evaluate(({ cap, swapTo }) => {
+      __setup({ cap: 0, cfgCap: 0, oneRM: 0, equipment: 'full_gym', seedAll: false });
+      LS.set('tandem_working1rm', Object.fromEntries(Object.values(EXERCISE_BANK).map(e => [e.name, { rm: 200, date: '2026-09-01', dir: 'earned' }])));
+      forgetWorkout('oneoff'); oneOffState.fromSaved = false; oneOffState.goal = 'build_muscle';
+      Object.assign(oneOffSpot, { place: 'home', has: ['dumbbell', 'barbell'], maxDb: cap });
+      renderOneOff('chest');
+      const host = document.getElementById('oneoffDay');
+      let id = null;
+      if (swapTo) { const c = __scan(host).find(c => bankEntryByName(c.name)?.equipment === 'barbell'); id = c?.id; if (id) applySwap(id, swapTo); LS.del('tandem_swaps_today'); }
+      const out = __scan(host).map(c => ({ ...c, reps: [...document.querySelectorAll(`#ec-${c.id} .set-row`)].map((_, i) => Number(document.getElementById(`${c.id}-r${i}`)?.value)) }));
+      oneOffSpot.place = null; oneOffSpot.has = ['dumbbell']; oneOffSpot.maxDb = 0;
+      return swapTo ? out.find(c => c.id === id) || null : out;
+    }, { cap, swapTo });
+    const gFree = await garage(0), gHeld = await garage(25);
+    const others = [...pairs.map(p => ({ f: { ...p.f, reps: p.fr.reps }, h: { ...p.h, reps: p.hr.reps } })), ...gFree.map(f => ({ f, h: gHeld.find(c => c.id === f.id) }))].filter(p => !p.f.dumbbell);
+    const sameCard = p => p.h && Object.is(p.f.w, p.h.w) && !p.h.note && JSON.stringify(p.f.reps) === JSON.stringify(p.h.reps);
+    check(`[C3] the ${others.length} other cards are untouched`, others.some(p => p.f.w > 25) && gHeld.some(c => c.dumbbell && c.w === 25) && others.every(sameCard), JSON.stringify(others.filter(p => !sameCard(p))).slice(0, 500));
 
     // BUG-318: the tab and the account can disagree; the cards follow the lower limit, either way round.
     for (const [cap, cfgCap] of [[25, 1000], [1000, 25]]) {
       const low = await renderWith(page, { cap, cfgCap, oneRM: 200 });
       check(`[C4] tab limit ${cap}, account limit ${cfgCap}: cards stop at 25`, low.cap === 25 && low.cards.some(c => c.dumbbell && c.w === 25) && low.cards.every(c => !c.dumbbell || !(c.w > 25)),
         `cap ${low.cap}; ${low.cards.filter(c => c.dumbbell).slice(0, 4).map(c => `${c.name} ${c.w}`).join(', ')}`);
+    }
+
+    // BUG-329: a limit belongs to the setups that ask for one. The REAL Setup card is driven: hotel
+    // with a limit, then every setup in turn. Setups that hide the field must end up with no limit
+    // and the cards they would show had none ever been set, before and after a reload of the tab's
+    // state; setups that show it keep it.
+    const moved = await page.evaluate(() => {
+      const pick = (t) => { const b = document.querySelector(`.eq-btn[data-tier="${t}"]`); selectEquipmentTier(b); };
+      const cards = () => __scan().map(c => [c.name, c.w]);
+      return [...document.querySelectorAll('.eq-btn')].map(b => b.dataset.tier).map(to => {
+        const seed = (cap) => { __setup({ cap: 0, cfgCap: 0, oneRM: 0, equipment: 'full_gym', seedAll: false });
+          LS.set('tandem_working1rm', Object.fromEntries(Object.values(EXERCISE_BANK).map(e => [e.name, { rm: 200, date: '2026-09-01', dir: 'earned' }])));
+          document.getElementById('eqDbWeight').value = '';
+          if (cap) { pick('hotel_small'); document.getElementById('eqDbWeight').value = '25'; applySetupSelection(); } };
+        seed(0); pick(to); applySetupSelection(); const never = cards();
+        seed(25); const hotelCap = resolveMaxDb();
+        pick(to); applySetupSelection();
+        const out = { to, asks: document.getElementById('eqDbRow').classList.contains('show'), hotelCap, cap: resolveMaxDb(), saved: cfg.maxDb, field: document.getElementById('eqDbWeight').value, same: JSON.stringify(cards()) === JSON.stringify(never), over: cards().filter(c => c[1] > 25).length };
+        sessionStorage.removeItem('eq_tier'); sessionStorage.removeItem('eq_tier_baseline'); sessionStorage.removeItem('eq_max_db');
+        cfg = LS.get('tandem_cfg'); renderTracker();
+        out.reloadCap = resolveMaxDb();
+        // another phone still holding the old limit: a cloud null does not clear it (cfgFromUserRow keeps its own)
+        cfg = cfgFromUserRow({ equipment: cfg.equipment, max_db: null, goal: cfg.goal }, { ...cfg, maxDb: 25 });
+        out.otherPhone = [cfg.maxDb, resolveMaxDb()];
+        return out;
+      });
+    });
+    check('[C7] fixture: every setup is driven, some ask for a limit and some do not, and the hotel limit took', moved.length === 6 && moved.some(m => m.asks) && moved.some(m => !m.asks) && moved.every(m => m.hotelCap === 25 && m.otherPhone[0] === 25), JSON.stringify(moved));
+    for (const m of moved) {
+      check(`[C7] hotel at 25 lb, then ${m.to}: ${m.asks ? 'the limit stays' : 'no limit is left, here, after a reload, or on another phone'}`,
+        m.asks ? m.cap === 25 && m.saved === 25 && m.reloadCap === 25 && m.otherPhone[1] === 25
+          : m.cap === 0 && m.saved === null && m.field === '' && m.same && m.reloadCap === 0 && m.otherPhone[1] === 0, JSON.stringify(m));
     }
 
     // A build_muscle chest one-off whose lifts each have a 60 lb earned 1RM.
@@ -195,12 +243,12 @@ async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_du
       };
       return { capped: run(25), free: run(0) };
     }, { o, from, to });
-    const homeO = { oneRM: 200, equipment: 'home_dumbbells', seedAll: false }, gymO = { oneRM: 200, equipment: 'full_gym', seedAll: true };
+    const homeO = { oneRM: 200, equipment: 'home_dumbbells', seedAll: false };
     const a = await swapCase(homeO, 'Step-Up', 'Barbell Back Squat');
     check('[C6a] dumbbell to barbell: same weight and reps as with no cap', !a.capped.missing && a.capped.w > 25 && a.capped.w === a.free.w && a.capped.reps === a.free.reps && !a.capped.note, JSON.stringify(a));
     const b = await swapCase(homeO, 'Alternating DB Bench Press', 'DB Bench Press');
     check('[C6b] dumbbell to dumbbell: held at the cap', !b.capped.missing && b.capped.w === 25 && b.free.w > 25 && !b.capped.note, JSON.stringify(b));
-    const c6 = await swapCase(gymO, 'Flat Barbell Press', 'DB Bench Press');
+    const c6 = { capped: await garage(25, 'DB Bench Press') || { missing: 'barbell card' }, free: await garage(0, 'DB Bench Press') || {} };
     check('[C6c] barbell to dumbbell: held at the cap', !c6.capped.missing && c6.capped.w === 25 && c6.free.w > 25 && !c6.capped.note, JSON.stringify(c6));
 
     // ── the notice ──

@@ -78,6 +78,9 @@ function resolved({ session, cfgMaxDb }) {
   const ctx = {
     sessionStorage: { getItem: (k) => (k === 'eq_max_db' && session != null ? String(session) : null) },
     cfg: { maxDb: cfgMaxDb },
+    // BUG-329: the limit counts only on a setup that asks for one; that rule is swept in
+    // equipment-tier-resolution-smoke [K3]. Here the setup is a hotel, which asks.
+    EQ_NEEDS_DB: ['hotel_small'], selectorTierForDisplay: () => 'hotel_small',
   };
   vm.createContext(ctx);
   new vm.Script(resolveSrc + '\nthis.__f = resolveMaxDb;').runInContext(ctx);
