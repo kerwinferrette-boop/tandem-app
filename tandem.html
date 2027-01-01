@@ -4219,7 +4219,7 @@ const TECHNIQUE_TIPS = {
 // Both resolve through the same bundle cache, which is why one branch serves
 // both. `generated` is everything else.
 const AUTHORED_SOURCES = ['library', 'template'];
-function getActiveProgram(week = currentWeek, liftHistory = _liftHistory) {
+function getActiveProgram(week = currentWeek, liftHistory = _liftHistory, minutes = cfg.workout_duration_minutes) {
   // 'library' is a legal users.program_source value per the DB check constraint
   // (migrations/epic031_program_library.sql), and was silently falling through
   // to the generated engine because only 'template' was matched here.
@@ -4261,7 +4261,7 @@ function getActiveProgram(week = currentWeek, liftHistory = _liftHistory) {
   // vs goalWeight); read both so either flow's data reaches the gate. Neither being
   // finite leaves weightDeltaLbs null, which getProgram treats as "unknown" and keeps
   // cardio on — no regression for users who haven't entered a goal weight.
-  return getProgram(cfg.goal, cfg.days, cfg.weeks, cfg.sex, resolveEquipmentTier(), cfg.emphasis, cfg.injuries, resolveMaxDb(), rotationContext(week), cfg.experience, liftHistory, cfg.workout_duration_minutes, cfg.weight, (cfg.targetWeight ?? cfg.goalWeight));
+  return getProgram(cfg.goal, cfg.days, cfg.weeks, cfg.sex, resolveEquipmentTier(), cfg.emphasis, cfg.injuries, resolveMaxDb(), rotationContext(week), cfg.experience, liftHistory, minutes, cfg.weight, (cfg.targetWeight ?? cfg.goalWeight));
 }
 
 // ═══ EPIC-031 — PROGRAM LIBRARY (browse / adopt / revert) ═══
@@ -5114,9 +5114,9 @@ function applySetupSelection() {
   const active = document.querySelector('.eq-btn.active');
   const tier = active ? active.dataset.tier : 'full_gym';
   const dbInput = document.getElementById('eqDbWeight');
-  // BUG-329: a setup that hides the limit field clears it, so the last hotel's number is not saved.
-  if (dbInput && !EQ_NEEDS_DB.includes(tier)) dbInput.value = '';
-  const maxDb = dbInput ? parseInt(dbInput.value) || 0 : 0;
+  // BUG-329: a setup that hides the limit field saves no limit. The number stays in the field, so going
+  // back to a hotel in this tab shows it again instead of silently having none.
+  const maxDb = dbInput && EQ_NEEDS_DB.includes(tier) ? parseInt(dbInput.value) || 0 : 0;
   sessionStorage.setItem('eq_tier', tier);
   sessionStorage.setItem('eq_max_db', maxDb);
   // EPIC-18 Slice 1 / BUG-107 follow-up: persist through the SAME durable path
@@ -11450,7 +11450,7 @@ function canPlaceDay(placed, groups, dayIdx, slotIdx, sameGroupMinGap, maxConsec
 // respecting same-group recovery gaps and max-consecutive limits.
 // Example outputs: build_muscle 4-day → ['day1','day2','rest','day3','day4','rest','rest']
 //                  fat_burn 4-day    → ['day1','day2','day3','rest','day4','rest','rest']
-// `weeks`: every week of the program (scheduleWeeks). On 2-3 day weeks a day counts for every area it
+// `weeks`: what to space the days by (scheduleWeeks). On 2-3 day weeks a day counts for every area it
 // trains in ANY of them, so the training days do not move from week to week. Omitted: this week only.
 function computeWeekCadence(numDays, goal, dayObjects, weeks = [dayObjects]) {
   numDays = Math.min(numDays, dayObjects.length); // BUG-321: never ask for a day the program does not have
@@ -11492,18 +11492,22 @@ function computeWeekCadence(numDays, goal, dayObjects, weeks = [dayObjects]) {
 }
 
 // BUG-164 (Kerwin, 2026-12-28, card bug-164-weeks A): one set of training days for the whole program,
-// spaced for its busiest week. Some weeks drop a lift (a short session, a deload), which used to move
-// the days. Returns every week of the running program, built WITHOUT lift history so that logging a
-// workout cannot move them either; changing goal, injuries, session length or equipment still can.
-// Only 2-3 day weeks are spaced by their lifts, so longer weeks skip the extra builds. Kept in memory
-// only, and rebuilt when any setting the program is built from changes.
+// spaced for its busiest week. Some weeks of a short session drop a lift, which used to move the days.
+// Returns what the days are spaced by, and it does not depend on the week or on logged workouts:
+//   generated plan: its full-length version (no time limit, no lift history), which holds the lifts a
+//     short week drops. One build. Building every week instead froze launch for over 10 seconds on a slow
+//     phone with a muscle emphasis. It can add a rest day where every short week drops the same lift.
+//   adopted program: every week of it, which is cheap because nothing is generated.
+// Changing goal, injuries, emphasis or equipment can still move the days. Only 2-3 day weeks are spaced by
+// their lifts, so longer weeks skip this. In memory only.
 let _scheduleWeeks = { key: null, weeks: null };
 function scheduleWeeks(program) {
   if (Math.min(cfg.days, program.length) > 3) return [program];
+  const tpl = AUTHORED_SOURCES.includes(cfg.programSource) ? LS.get('tandem_adopted_program') : null;
   // Set fields only, in a fixed order: a cloud sync rebuilds cfg and must not repeat the work.
-  const key = JSON.stringify([Object.entries(cfg).filter(([, v]) => v != null).sort(), resolveEquipmentTier(), AUTHORED_SOURCES.includes(cfg.programSource) ? LS.get('tandem_adopted_program') : null]);
+  const key = JSON.stringify([Object.entries(cfg).filter(([, v]) => v != null).sort(), resolveEquipmentTier(), tpl]);
   if (_scheduleWeeks.key !== key)
-    _scheduleWeeks = { key, weeks: Array.from({ length: cfg.weeks || 12 }, (_, i) => getActiveProgram(i + 1, null)) };
+    _scheduleWeeks = { key, weeks: Array.from({ length: tpl ? cfg.weeks || 12 : 1 }, (_, i) => getActiveProgram(i + 1, null, null)) };
   return _scheduleWeeks.weeks;
 }
 

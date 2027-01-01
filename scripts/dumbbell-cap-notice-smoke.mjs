@@ -198,6 +198,8 @@ async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_du
         seed(25); const hotelCap = resolveMaxDb();
         pick(to); applySetupSelection();
         const out = { to, asks: document.getElementById('eqDbRow').classList.contains('show'), hotelCap, cap: resolveMaxDb(), saved: cfg.maxDb, field: document.getElementById('eqDbWeight').value, same: JSON.stringify(cards()) === JSON.stringify(never), over: cards().filter(c => c[1] > 25).length };
+        pick('hotel_small'); applySetupSelection(); out.back = resolveMaxDb(); // back to the hotel, nothing retyped
+        pick(to); applySetupSelection();
         sessionStorage.removeItem('eq_tier'); sessionStorage.removeItem('eq_tier_baseline'); sessionStorage.removeItem('eq_max_db');
         cfg = LS.get('tandem_cfg'); renderTracker();
         out.reloadCap = resolveMaxDb();
@@ -209,9 +211,9 @@ async function renderWith(page, { cap, cfgCap = cap, oneRM, equipment = 'home_du
     });
     check('[C7] fixture: every setup is driven, some ask for a limit and some do not, and the hotel limit took', moved.length === 6 && moved.some(m => m.asks) && moved.some(m => !m.asks) && moved.every(m => m.hotelCap === 25 && m.otherPhone[0] === 25), JSON.stringify(moved));
     for (const m of moved) {
-      check(`[C7] hotel at 25 lb, then ${m.to}: ${m.asks ? 'the limit stays' : 'no limit is left, here, after a reload, or on another phone'}`,
+      check(`[C7] hotel at 25 lb, then ${m.to}: ${m.asks ? 'the limit stays' : 'no limit is left, here, after a reload, or once another phone has pulled the account; a hotel shows it again'}`,
         m.asks ? m.cap === 25 && m.saved === 25 && m.reloadCap === 25 && m.otherPhone[1] === 25
-          : m.cap === 0 && m.saved === null && m.field === '' && m.same && m.reloadCap === 0 && m.otherPhone[1] === 0, JSON.stringify(m));
+          : m.cap === 0 && m.saved === null && m.field === '25' && m.back === 25 && m.same && m.reloadCap === 0 && m.otherPhone[1] === 0, JSON.stringify(m));
     }
 
     // A build_muscle chest one-off whose lifts each have a 60 lb earned 1RM.

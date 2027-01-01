@@ -73,6 +73,15 @@ try {
     const r = await weeksOf(over);
     check(r.shown.length === 1 && r.shown[0] === (want || r.alone[0]) && r.alone.length === 1, `${name}: unchanged, one set of days`, r);
   }
+  // The days must not cost a build per week: with a muscle emphasis each build is slow, and launch waits for it.
+  const builds = await page.evaluate(() => {
+    const real = getProgram; let depth = 0, n = 0;
+    getProgram = (...a) => { if (!depth) n++; depth++; try { return real(...a); } finally { depth--; } };
+    cfg = { goal: 'build_muscle', days: 3, weeks: 24, sex: 'female', experience: 'intermediate', equipment: 'full_gym', emphasis: 'glute_focused', injuries: 'shoulder impingement', workout_duration_minutes: 30, programSource: 'generated', startDate: localDateStr() };
+    getWeekSchedule(); const first = n; cfg = { ...cfg }; getWeekSchedule(); getOverdueDays(); getProgram = real;
+    return { first, later: n - first };
+  });
+  check(builds.first === 2 && builds.later === 2, 'one extra program build for the days, once; later reads build only the week shown', builds);
   // an adopted program whose second block trains the same area on days 1 and 2; then a different
   // adopted program under the same settings must not be read from memory
   const lib = await page.evaluate(() => {
